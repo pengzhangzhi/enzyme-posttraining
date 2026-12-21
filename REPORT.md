@@ -6,6 +6,55 @@ Date: 2026-12-21. Hardware: 1 × NVIDIA H200 (141 GB), Duke DCC
 This report separates **verified results** from **hypotheses and speculation**.
 Anything not marked as verified is an observation or a guess.
 
+## Summary of findings
+
+1. **Experiment A is supported, with complete seed separation (§4.1).** At step
+   500 over three seeds, mean-reward and best-of-10 post-training separate on
+   *both* headline metrics in *opposite* directions, with non-overlapping seed
+   ranges: mean activity −0.667 ± 0.018 vs −0.956 ± 0.017, expected best-of-10
+   1.1708 ± 0.0049 vs 1.2516 ± 0.0306. Best-of-N drives the mean *below* the
+   base model while raising the expected maximum. Same model, optimizer and η —
+   only the per-sample weight differs.
+2. **The best-of-N crossover is clean (Figure B2).** The gain from mean-reward
+   training falls monotonically with screening budget (+0.309 → +0.144 from
+   N = 1 to 100) while the gain from best-of-N training rises monotonically
+   (+0.020 → +0.414). The curves cross at N ≈ 5, just below the N = 10 the
+   model was trained for. Neither model dominates across budgets.
+3. **The η = 0 null moves the wrong way on every axis (§4.2).** Reward-blind
+   self-training degrades activity by −0.396 and *flattens* the distribution
+   (9.18 → 16.36 effective substitutions per position). So no part of the gain
+   is self-distillation sharpening, the entropy collapse is reward-driven, and
+   every base-relative number here understates the effect.
+4. **The single most important methodological finding (§4.3, §4.1).** The `1` in
+   the weight `1 + η·ĝ` *is* the null update, and the null is actively harmful.
+   At η = 1 the marginal-reward objectives have mean weight ~1.03, so **~97% of
+   their gradient is that harmful baseline**. This one mechanism explains the
+   η = 0 degradation, best-of-N's instability past step 500, and Experiment B's
+   apparent failure.
+5. **Experiment B reverses once that confound is removed (§4.4).** At η = 1 the
+   hypervolume objective loses to fixed 0.5/0.5 scalarization (0.46420 vs
+   0.47615). At η = 3 it wins outright (**0.49214**, the best of any method)
+   while still carrying a weaker signal. Raising η likewise made best-of-N both
+   much better (1.4376) and completely stable.
+6. **The brief's multi-objective caution is vindicated sharply (§4.4).**
+   Scalarization has better mean activity *and* better mean expression than
+   η = 3 hypervolume, yet loses to it on expected hypervolume. Dominating on
+   both means does not imply a larger Pareto-dominated region.
+7. **88–97% of the reward gain survives cross-fold evaluation (§5)** under the
+   four predictors that never influenced training — and the failures transfer
+   too. But the folds share 4/5 of their data and agree at Spearman 0.94, so
+   this is a consistency check, **not** evidence about biological fitness.
+8. **The biggest caveat is the predictor, not the algorithm (§5).** Per-position
+   held-out accuracy has median Spearman 0.25 with 37% of positions *negative*,
+   and that within-position signal is exactly what the generator learns. 96% of
+   generated mass sits on mutations the predictor was fit on.
+
+The two things to fix before this becomes a paper: **match the mean training
+weight across objectives** (or center the marginal reward) so comparisons are
+matched-effort, and **re-run Experiment A's headline at matched weight**, where
+the measured advantage is probably understated. Both are §9 recommendations 1
+and 2.
+
 ---
 
 ## 1. What has been implemented
