@@ -1,0 +1,4 @@
+# Optional diagnostic baseline for Experiment B: expression only.
+_base_: default.yaml
+run_name: mean_expression
+objective: mean_expression

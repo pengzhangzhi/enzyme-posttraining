@@ -1,0 +1,26 @@
+# --- environments -----------------------------------------------------------
+env/
+env_multifit/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- never commit model weights or the 11 GB predictor archive --------------
+*.pth
+*.safetensors
+*.bin
+*.zip
+results/*/checkpoint*/
+slurm/*.out
+
+# --- predictor-derived data stays local -------------------------------------
+# The cached reward table is the collaborator's unpublished predictor output.
+# Regenerate it with scripts/prepare_rewards.py; see README "Reward table".
+data/predictions_fold*.csv
+data/predictions_fold*.meta.json
+data/raw_predictor_output_fold*.csv
+data/measured_labels_fold*.csv
+data/all_single_mutants.csv
+data/splits_fold*/
+results/*/mutation_distribution.csv

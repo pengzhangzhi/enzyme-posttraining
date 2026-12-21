@@ -1,0 +1,4 @@
+# Experiment A baseline: maximise the expected predicted activity.
+_base_: default.yaml
+run_name: mean_activity
+objective: mean_activity

@@ -1,0 +1,7 @@
+# Experiment B: maximise the expected hypervolume of 10 generated mutants.
+_base_: default.yaml
+run_name: hypervolume
+objective: hypervolume
+N: 10
+M: 32
+reference_point: [0.0, 0.0]

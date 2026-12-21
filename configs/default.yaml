@@ -1,0 +1,42 @@
+# Shared settings.  The objective-specific configs inherit from this via `_base_`
+# and change only `run_name` and the objective block -- the model, optimizer and
+# training loop are identical across objectives.
+run_name: default
+seed: 42                       # additional seeds for replicates: 43, 44
+device: cuda
+
+model_name: facebook/esm2_t12_35M_UR50D
+wild_type_fasta: data/wild_type.fasta
+predictions_csv: data/predictions_fold0.csv
+predictor_fold: 0
+
+objective: mean_activity       # mean_activity | mean_expression | best_of_n | scalarized | hypervolume
+eta: 1.0                       # training weights live in [1, 1+eta]
+N: 10                          # downstream screening budget (NOT the batch size)
+M: 32                          # reference groups for the marginal-reward estimator
+alpha: 0.5                     # scalarization weight on activity
+reference_point: [0.0, 0.0]    # hypervolume reference point, both objectives maximised
+
+batch_size: 256                # rollout batch size B
+micro_batch_size: 256          # gradient accumulation chunk; must divide batch_size
+learning_rate: 1.0e-5
+weight_decay: 0.0
+num_steps: 100                 # pilot budget; 1000 for the full runs
+temperature: 1.0
+amp: true                      # bf16 autocast for rollouts/training; eval stays fp32/fp64
+grad_clip: null                # no clipping by default (gradient norm is still logged)
+max_forward_batch: 128
+
+log_interval: 10
+eval_interval: 25
+checkpoint_interval: 100
+results_dir: results
+
+eval:
+  n_values: [1, 2, 5, 10, 20, 50, 100]
+  hv_groups: 2000              # during training
+  hv_groups_final: 10000       # final evaluation
+  hv_seed: 12345               # common random numbers across all models
+  exact_hv: true               # also compute exact E[HV] at the end
+  threshold_quantiles: [0.9, 0.99]
+  primary_N: 10
