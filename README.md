@@ -293,6 +293,13 @@ Ablations are config changes only:
 `batch_size`, and accumulation reproduces the full weighted batch mean exactly
 (tested).
 
+**GPU memory.** ESM2 attention is O(B · heads · L²) and L = 366 here, so a
+training step holds roughly 60 GB with the default `max_forward_batch: 128`.
+That fits one H200 or A100-80GB comfortably but only one run per GPU. Lower
+`max_forward_batch` (it only chunks forward passes and does not change the
+result) or `micro_batch_size` if you are memory-constrained; a 24 GB card wants
+`max_forward_batch: 32` or less.
+
 ---
 
 ## 10. Tests

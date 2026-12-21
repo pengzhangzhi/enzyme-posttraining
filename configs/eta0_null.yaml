@@ -1,0 +1,10 @@
+# The null control.  eta = 0 makes every training weight exactly 1, so the
+# update is reward-blind: plain maximum likelihood on the model's own samples
+# (self-distillation).  Any metric that still improves here is explained by
+# distribution sharpening, NOT by the reward.
+#
+# Run this before believing any reported reward gain.
+_base_: default.yaml
+run_name: eta0_null
+objective: mean_activity    # irrelevant at eta = 0; kept for a matched comparison
+eta: 0.0

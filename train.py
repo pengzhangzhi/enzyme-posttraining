@@ -255,13 +255,19 @@ def main() -> None:
         weight_decay=cfg.weight_decay,
     )  # constant learning rate, no schedule
 
+    # Thresholds come from the *pretrained* model's reward quantiles, computed
+    # before any update, so they are identical across methods by construction.
+    # This must happen BEFORE a resume swaps in the fine-tuned weights,
+    # otherwise a resumed run would silently use different thresholds.
+    thresholds = pick_thresholds(gen, table, ev["threshold_quantiles"])
+
     start_step = 0
     if args.resume and (run_dir / "checkpoint_last" / "optimizer.pt").exists():
-        state = torch.load(run_dir / "checkpoint_last" / "optimizer.pt",
-                           map_location=device, weights_only=False)
-        gen.model.from_pretrained(run_dir / "checkpoint_last")
+        ck = run_dir / "checkpoint_last"
+        state = torch.load(ck / "optimizer.pt", map_location=device,
+                           weights_only=False)
         gen = ESM2MutationGenerator(
-            wild_type, model_name=str(run_dir / "checkpoint_last"), device=device,
+            wild_type, model_name=str(ck), device=device,
             temperature=cfg.temperature, max_forward_batch=cfg.max_forward_batch,
             amp_dtype=amp_dtype,
         )
@@ -271,10 +277,9 @@ def main() -> None:
         optimizer.load_state_dict(state["optimizer"])
         start_step = state["step"]
         print(f"resumed from step {start_step}")
-
-    # Thresholds come from the *pretrained* model's reward quantiles, computed
-    # before any update, so they are identical across methods by construction.
-    thresholds = pick_thresholds(gen, table, ev["threshold_quantiles"])
+    elif args.resume:
+        print(f"--resume given but no checkpoint in {run_dir / 'checkpoint_last'}; "
+              "starting from the pretrained model")
 
     # ------------------------------------------------------- provenance
     meta = {
@@ -316,14 +321,23 @@ def main() -> None:
         return {f"eval/{k}": v for k, v in m.items() if not isinstance(v, (list, dict))}
 
     t0 = time.time()
-    base_eval = do_eval(0)
-    print("step    0 (pretrained baseline)  " + "  ".join(
-        f"{k.split('/')[-1]}={v:.5g}" for k, v in base_eval.items()
-        if k.split("/")[-1] in ("mean_activity", "mean_expression",
-                                "expected_max_activity_N10", "expected_hypervolume_N10",
-                                "joint_entropy_nats")))
-    rows.append({"step": 0, "wall_clock_s": 0.0, **base_eval})
-    pd.DataFrame(rows).to_csv(metrics_path, index=False)
+    if start_step == 0:
+        base_eval = do_eval(0)
+        print("step    0 (pretrained baseline)  " + "  ".join(
+            f"{k.split('/')[-1]}={v:.5g}" for k, v in base_eval.items()
+            if k.split("/")[-1] in ("mean_activity", "mean_expression",
+                                    "expected_max_activity_N10",
+                                    "expected_hypervolume_N10",
+                                    "joint_entropy_nats")))
+        rows.append({"step": 0, "wall_clock_s": 0.0, **base_eval})
+        pd.DataFrame(rows).to_csv(metrics_path, index=False)
+    else:
+        # Keep the ORIGINAL step-0 row as the baseline; re-evaluating here would
+        # record the resumed model and silently corrupt every reported delta.
+        base_row = next((r for r in rows if r.get("step") == 0), {})
+        base_eval = {k: v for k, v in base_row.items()
+                     if isinstance(k, str) and k.startswith("eval/")}
+        print(f"resuming at step {start_step}; keeping the original step-0 baseline")
 
     for step in range(start_step + 1, cfg.num_steps + 1):
         stats = train_step(gen, table, optimizer, cfg, rng)
