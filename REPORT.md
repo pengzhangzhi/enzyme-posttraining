@@ -198,7 +198,46 @@ function of the distribution and changes only when the mass crosses a landscape
 value. `E[best-of-N]` is smooth in the distribution and is the statistic that
 should carry the claim.
 
-### 4.2 The objectives do not get comparable learning signals at matched η
+### 4.2 The η = 0 null control — the gains are reward-driven, and so is the collapse
+
+With η = 0 the weight is identically 1 (verified: `weight_mean` is exactly 1.0
+at every logged step), so the update is plain maximum-likelihood training on the
+model's own samples with the reward never consulted. This isolates how much of
+any result comes from the reward and how much from self-distillation. 1,000
+steps, seed 42, identical to the other runs in every other respect.
+
+| vs base ESM2 | Δ mean activity | Δ E[best-of-10] | Δ entropy | Δ eff. subs/position |
+|---|---|---|---|---|
+| **η = 0 null** | **−0.3958** | **−0.2930** | **+0.577** | **+7.17** |
+| mean reward | +0.3226 | +0.2437 | −1.413 | −6.95 |
+| best-of-10 | +0.0053 | +0.3247 | −1.131 | −6.22 |
+
+The null moves in the **opposite direction on every axis**. Reward-blind
+self-training does not sharpen the model toward anything useful — it *flattens*
+it, from 9.18 to 16.36 effective substitutions per position against a ceiling of
+19, approaching uniform over the non-wild-type amino acids, and it makes both
+properties substantially worse (mean activity −1.3717, below the base −0.9759).
+
+Two consequences, both of which strengthen the rest of this report:
+
+1. **No part of the reward gain is self-distillation sharpening.** There is
+   nothing to subtract: the no-reward baseline drifts backwards. Measured
+   against the correct control rather than against the base model, mean-reward
+   post-training is worth **+0.719** in mean activity, not +0.323. Comparisons
+   to base ESM2 throughout this report therefore *understate* every effect,
+   because the control itself degrades over 1,000 steps.
+2. **The entropy collapse in §4.5 is caused by the reward, not by training on
+   self-samples.** η = 0 raises entropy. So the collapse is the reward weighting
+   concentrating mass on high-reward substitutions — the method doing its job —
+   rather than an artifact of the self-sampling loop. It is a real cost, but it
+   is the cost of the thing working.
+
+This is the control the brief asks for before any reward gain is reported, and
+it should be rerun alongside any future change to the algorithm. Note also that
+it makes the weaker objectives look better than they are: best-of-N's +0.005 on
+mean activity is a **+0.40** improvement over the null, not a wash.
+
+### 4.3 The objectives do not get comparable learning signals at matched η
 
 This is the most consequential methodological finding here, and it affects how
 the comparison should be framed.
@@ -222,10 +261,10 @@ So **"identical η" is not an equal-effort comparison.** Two consequences:
 
 1. Best-of-N wins the tail in §4.1 *despite* a ~14× weaker effective signal.
    The result is, if anything, understated.
-2. The hypervolume result in §4.3 cannot yet be read as a statement about the
+2. The hypervolume result in §4.4 cannot yet be read as a statement about the
    objective.
 
-### 4.3 Experiment B — the hypothesis is not supported, but the test is underpowered
+### 4.4 Experiment B — the hypothesis is not supported, but the test is underpowered
 
 At 1,000 steps, seed 42, exact expected hypervolume of 10 (reference point
 (0, 0), fixed normalization):
@@ -256,7 +295,7 @@ Also as the brief cautioned: **maximizing hypervolume did not raise the
 individual means.** The hypervolume run ended with the lowest mean activity
 (−1.0089) and lowest mean expression (−0.9346) of any method, both below base.
 
-### 4.4 Entropy cost and the useful training budget
+### 4.5 Entropy cost and the useful training budget
 
 Mean-reward post-training at 1,000 steps takes expected activity from −0.976 to
 −0.653, but the reward gain plateaus around step 400–500 (−0.676 at step 500 vs
@@ -279,7 +318,7 @@ term, no reference anchor and no entropy bonus, does eventually collapse the
 conditional distribution — which is a result about the simplest form, and the
 clearest motivation for the regularizers the brief deliberately deferred.
 
-### 4.5 The 100-step pilots
+### 4.6 The 100-step pilots
 
 Reported for completeness; superseded by the full budget above. All five
 objectives, seed 42, 65–86 s each on one H200.
@@ -295,7 +334,7 @@ objectives, seed 42, 65–86 s each on one H200.
 Sanity check that held everywhere: `E[best-of-1]` equals `mean activity` to every
 printed digit, for every model.
 
-### 4.6 What the pipeline checks confirmed
+### 4.7 What the pipeline checks confirmed
 
 - Training loss finite throughout; gradient norms stable (3.5–12.1 over 1,000 steps).
 - Weights occupied exactly [1.00, 2.00] every step, as η = 1 requires.
@@ -483,7 +522,7 @@ have" — they are needed before the Experiment B comparison means anything.
    removes the moving target; failing that, a lower learning rate or a trust
    region. If this works it is a genuine contribution, not just a fix.
 3. **Settle the training budget.** Reward gain plateaus at ~400–500 steps while
-   entropy keeps falling (§4.4). Run the main comparison at 500 steps with three
+   entropy keeps falling (§4.5). Run the main comparison at 500 steps with three
    seeds; it is also where best-of-N is still stable. 1,000 steps costs diversity
    for no reward.
 4. **Five-fold ensemble reward** (`configs/ensemble_*.yaml`, table already
@@ -498,7 +537,7 @@ have" — they are needed before the Experiment B comparison means anything.
    should determine where on the curve each model wins. This is the cleanest
    available test of the distribution-level claim and the pilot already shows the
    crossover shape (Figure B, middle panel).
-7. **Entropy or KL regularization.** §4.4 shows the simplest form collapses the
+7. **Entropy or KL regularization.** §4.5 shows the simplest form collapses the
    conditional distribution from ~9 to ~2.2 effective substitutions per position.
    The brief deliberately excluded these for v1; the data now motivates adding
    them.

@@ -1,0 +1,19 @@
+/work/zp70/enzyme-posttraining/env/lib/python3.11/site-packages/transformers/utils/hub.py:111: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+run_dir: /work/zp70/enzyme-posttraining/results/eta3_hypervolume
+objective=hypervolume eta=3.0 N=10 M=32 B=256 lr=1e-05 steps=1000 seed=42
+step    0 (pretrained baseline)  mean_activity=-0.97589  mean_expression=-0.77933  expected_max_activity_N10=1.0049  expected_hypervolume_N10=0.45338  joint_entropy_nats=8.1143
+step   10  loss=2.4320  gnorm=3.48  w=[1.00,4.00] uniq=243  t=5s
+step   20  loss=2.4086  gnorm=3.31  w=[1.00,4.00] uniq=239  t=9s
+step   30  loss=2.2318  gnorm=3.26  w=[1.00,4.00] uniq=242  t=14s
+step   40  loss=2.1318  gnorm=3.44  w=[1.00,4.00] uniq=230  t=18s
+step   50  loss=1.9840  gnorm=3.24  w=[1.00,4.00] uniq=235  t=23s  | act=-0.90230 bo10=1.07537 hv10=0.46048 H=7.8433
+step   60  loss=1.8699  gnorm=3.13  w=[1.00,4.00] uniq=231  t=28s
+step   70  loss=1.9107  gnorm=3.35  w=[1.00,4.00] uniq=229  t=32s
+step   80  loss=1.9403  gnorm=3.23  w=[1.00,4.00] uniq=233  t=37s
+step   90  loss=2.0519  gnorm=3.82  w=[1.00,4.00] uniq=235  t=41s
+step  100  loss=1.9064  gnorm=3.19  w=[1.00,4.00] uniq=235  t=45s  | act=-0.84414 bo10=1.19929 hv10=0.47349 H=7.7449
+step  110  loss=1.7827  gnorm=3.81  w=[1.00,4.00] uniq=225  t=50s
+step  120  loss=1.8912  gnorm=3.86  w=[1.00,4.00] uniq=233  t=55s
+step  130  loss=1.7487  gnorm=3.58  w=[1.00,4.00] uniq=233  t=60s
+step  140  loss=1.7912  gnorm=3.86  w=[1.00,4.00] uniq=227  t=64s
