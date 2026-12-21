@@ -1,3 +1,44 @@
 starting eta0 on visible device 0
 /work/zp70/enzyme-posttraining/env/lib/python3.11/site-packages/transformers/utils/hub.py:111: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
   warnings.warn(
+run_dir: /work/zp70/enzyme-posttraining/results/full_eta0_null
+objective=mean_activity eta=0.0 N=10 M=32 B=256 lr=1e-05 steps=1000 seed=42
+step    0 (pretrained baseline)  mean_activity=-0.97589  mean_expression=-0.77933  expected_max_activity_N10=1.0049  expected_hypervolume_N10=0.45338  joint_entropy_nats=8.1143
+step   10  loss=2.2053  gnorm=2.75  w=[1.00,1.00] uniq=242  t=11s
+step   20  loss=2.0227  gnorm=3.06  w=[1.00,1.00] uniq=234  t=20s
+step   30  loss=2.1167  gnorm=3.09  w=[1.00,1.00] uniq=240  t=31s
+step   40  loss=2.1288  gnorm=3.59  w=[1.00,1.00] uniq=232  t=40s
+step   50  loss=2.0276  gnorm=2.89  w=[1.00,1.00] uniq=233  t=49s  | act=-1.00233 bo10=0.98303 hv10=0.45216 H=7.9049
+step   60  loss=1.9956  gnorm=2.87  w=[1.00,1.00] uniq=236  t=59s
+step   70  loss=2.1132  gnorm=3.14  w=[1.00,1.00] uniq=241  t=69s
+step   80  loss=2.1698  gnorm=3.11  w=[1.00,1.00] uniq=237  t=79s
+step   90  loss=2.2252  gnorm=2.69  w=[1.00,1.00] uniq=240  t=89s
+step  100  loss=2.1346  gnorm=2.82  w=[1.00,1.00] uniq=235  t=98s  | act=-1.06167 bo10=0.97276 hv10=0.45058 H=7.9962
+step  110  loss=2.2073  gnorm=2.9  w=[1.00,1.00] uniq=240  t=109s
+step  120  loss=2.2951  gnorm=2.75  w=[1.00,1.00] uniq=246  t=119s
+step  130  loss=2.2442  gnorm=2.83  w=[1.00,1.00] uniq=240  t=129s
+step  140  loss=2.2817  gnorm=2.78  w=[1.00,1.00] uniq=241  t=139s
+step  150  loss=2.2318  gnorm=2.54  w=[1.00,1.00] uniq=242  t=148s  | act=-1.09089 bo10=0.97441 hv10=0.44973 H=8.1264
+step  160  loss=2.2781  gnorm=2.81  w=[1.00,1.00] uniq=240  t=158s
+step  170  loss=2.2315  gnorm=2.25  w=[1.00,1.00] uniq=237  t=167s
+step  180  loss=2.3016  gnorm=2.29  w=[1.00,1.00] uniq=241  t=177s
+step  190  loss=2.2775  gnorm=2.21  w=[1.00,1.00] uniq=242  t=187s
+step  200  loss=2.2825  gnorm=2.26  w=[1.00,1.00] uniq=245  t=196s  | act=-1.11643 bo10=0.95732 hv10=0.44657 H=8.2186
+step  210  loss=2.2152  gnorm=2.05  w=[1.00,1.00] uniq=237  t=207s
+step  220  loss=2.2517  gnorm=2.56  w=[1.00,1.00] uniq=245  t=217s
+step  230  loss=2.3010  gnorm=2.75  w=[1.00,1.00] uniq=243  t=227s
+step  240  loss=2.3755  gnorm=2.18  w=[1.00,1.00] uniq=243  t=237s
+step  250  loss=2.3907  gnorm=2.18  w=[1.00,1.00] uniq=246  t=246s  | act=-1.09589 bo10=0.96538 hv10=0.44788 H=8.2453
+step  260  loss=2.4332  gnorm=2.11  w=[1.00,1.00] uniq=244  t=252s
+step  270  loss=2.3266  gnorm=2.03  w=[1.00,1.00] uniq=244  t=256s
+step  280  loss=2.3078  gnorm=1.83  w=[1.00,1.00] uniq=241  t=261s
+step  290  loss=2.5515  gnorm=2.11  w=[1.00,1.00] uniq=247  t=265s
+step  300  loss=2.2742  gnorm=1.77  w=[1.00,1.00] uniq=242  t=270s  | act=-1.12745 bo10=0.94178 hv10=0.44646 H=8.2971
+step  310  loss=2.3719  gnorm=2  w=[1.00,1.00] uniq=246  t=275s
+step  320  loss=2.3438  gnorm=2.14  w=[1.00,1.00] uniq=245  t=279s
+step  330  loss=2.2793  gnorm=1.8  w=[1.00,1.00] uniq=242  t=284s
+step  340  loss=2.4173  gnorm=2.05  w=[1.00,1.00] uniq=244  t=288s
+step  350  loss=2.3201  gnorm=1.74  w=[1.00,1.00] uniq=248  t=292s  | act=-1.12357 bo10=0.95256 hv10=0.44691 H=8.2625
+step  360  loss=2.4816  gnorm=1.82  w=[1.00,1.00] uniq=242  t=297s
+step  370  loss=2.3668  gnorm=1.73  w=[1.00,1.00] uniq=244  t=301s
+step  380  loss=2.3494  gnorm=1.74  w=[1.00,1.00] uniq=237  t=306s

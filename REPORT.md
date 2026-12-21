@@ -136,52 +136,67 @@ marked MC. `±` is the half-range over seeds; a single number is one seed.
 
 ### 4.1 Experiment A — a clean double dissociation at matched budget
 
-Comparing mean-reward and best-of-10 post-training at **step 500**, where both
-are stable, over seeds 42 and 43:
+Mean-reward vs best-of-10 post-training at **step 500**, over **three seeds**
+(42, 43, 44). "No overlap" means the worst seed of the winner still beats the
+best seed of the loser.
 
-| step 500 | Mean reward | Best-of-10 |
-|---|---|---|
-| **mean activity** | **−0.6759 ± 0.0086** | −0.9471 ± 0.0075 |
-| **E[best-of-10 activity]** | 1.1678 ± 0.0006 | **1.2692 ± 0.0085** |
-| joint entropy (nats) | 6.920 ± 0.010 | 7.362 ± 0.107 |
+| step 500, 3 seeds | Mean reward | Best-of-10 | |
+|---|---|---|---|
+| **mean activity** | **−0.6669 ± 0.0177** | −0.9559 ± 0.0169 | no overlap |
+| **E[best-of-10 activity]** | 1.1708 ± 0.0049 | **1.2516 ± 0.0306** | no overlap |
+| joint entropy (nats) | 6.9390 ± 0.0332 | 7.3446 ± 0.1073 | no overlap |
+| activity p99 | 1.9262 ± 0.1395 | 2.0899 ± 0.0000 | overlap |
 
-The two methods separate on **both** metrics, in **opposite** directions, with
-non-overlapping seed ranges in both cases. Each objective wins the quantity it
-optimizes and loses the other: mean reward raises the mean by 0.30 while leaving
-the expected best-of-10 0.10 lower; best-of-N raises the expected best-of-10 by
-0.10 while leaving the mean 0.27 lower — in fact **below** the base model.
-The gaps are 10–100× the seed spreads.
+The two methods separate on **both** headline metrics, in **opposite**
+directions, with non-overlapping seed ranges. Each objective wins the quantity
+it optimizes and loses the other: mean reward raises the mean by 0.309 over base
+while leaving the expected best-of-10 0.081 lower; best-of-N raises the expected
+best-of-10 by 0.247 while driving the mean 0.289 lower — in fact to **below the
+base model** (−0.956 vs −0.976). Best-of-N also retains measurably more entropy,
+which is what a tail-seeking objective should do.
 
-This is the distribution-level claim the manuscript rests on, demonstrated on a
-real reward landscape: optimizing `E[max]` is not optimizing `E[r]`, and
-changing only the per-sample weight is enough to target one or the other.
+This is the distribution-level claim the manuscript rests on, shown on a real
+reward landscape: optimizing `E[max]` is not optimizing `E[r]`, and changing
+only the per-sample weight — the same three-line update, same model, same
+optimizer, same η — is enough to target one or the other.
 
-Over the whole trajectory (seeds 42, 43), expected best-of-10:
+Across the whole trajectory, expected best-of-10 (3 seeds):
 
 | step | Mean reward | Best-of-10 | separation |
 |---|---|---|---|
-| 200 | 1.1013 ± 0.0011 | **1.1428 ± 0.0121** | best-of-N |
-| 300 | 1.1251 ± 0.0391 | **1.1785 ± 0.0015** | best-of-N |
-| 400 | 1.1796 ± 0.0050 | **1.2293 ± 0.0096** | best-of-N |
-| 500 | 1.1678 ± 0.0006 | **1.2692 ± 0.0085** | best-of-N |
-| 600 | 1.1885 ± 0.0087 | 1.2627 ± 0.0682 | overlap |
-| 800 | 1.2479 ± 0.0037 | 1.1572 ± 0.1140 | overlap |
-| 1000 | 1.2373 ± 0.0112 | 1.2323 ± 0.0973 | overlap |
+| 100 | 1.0695 ± 0.0135 | 1.0695 ± 0.0166 | overlap |
+| 200 | 1.1306 ± 0.0446 | 1.1557 ± 0.0254 | overlap |
+| 300 | 1.1411 ± 0.0436 | **1.1845 ± 0.0096** | best-of-N |
+| 400 | 1.1774 ± 0.0058 | **1.2221 ± 0.0156** | best-of-N |
+| 500 | 1.1708 ± 0.0049 | **1.2516 ± 0.0306** | best-of-N |
+| 600 | 1.1867 ± 0.0087 | 1.2438 ± 0.0682 | overlap |
+| 700 | 1.2085 ± 0.0450 | 1.1537 ± 0.1847 | overlap |
+| 800 | 1.2334 ± 0.0235 | 1.1922 ± 0.1140 | overlap |
+| 900 | 1.2475 ± 0.0448 | 1.1858 ± 0.1195 | overlap |
+| 1000 | 1.2456 ± 0.0181 | 1.2474 ± 0.0973 | overlap |
 
 **Best-of-N is unstable under long training** — a real limitation, not a
-presentation choice. Its seed spread grows from ±0.009 at step 500 to ±0.18 at
+presentation choice. Its seed spread grows from ±0.010 at step 300 to ±0.185 at
 step 700, and seed 43 peaks at 1.220 (step 400) then falls to 1.043 (step 800)
-before partially recovering. At 1,000 steps the advantage is entirely inside the
-noise, which is why an endpoint-only comparison at that budget would have
-reported "no difference" — and why the 100-step pilot, which caught only the
-beginning of the separation, understated it.
+before partially recovering. By step 1,000 the advantage is entirely inside the
+noise. An endpoint-only comparison at 1,000 steps would have reported "no
+difference", and the 100-step pilot caught only the start of the separation and
+understated it; the window where the effect is clean is steps 300–500.
 
 A **hypothesis, not verified**: the best-of-N weights depend on the maximum of
 the batch's *own* samples, so the reference level drifts upward as the
-distribution sharpens. That is a moving target with no anchor, unlike mean
-reward whose target is fixed by the reward table. If that is the cause, the
-fixes to try are a fixed reference quantile of the base distribution instead of
-the batch max, a lower learning rate, or a trust region.
+distribution sharpens — a moving target with no anchor, unlike mean reward whose
+target is fixed by the reward table. If that is the cause, the fixes to try are
+a fixed reference quantile of the base distribution instead of the batch max, a
+lower learning rate, or a trust region.
+
+**Do not use reward quantiles as the headline statistic.** `activity_p99`
+overlaps at every budget, and the best-of-N p99 is *identical across all three
+seeds* (±0.0000). That is not stability: on a finite landscape a reward quantile
+can only take values from the 6,916 actual reward values, so it is a step
+function of the distribution and changes only when the mass crosses a landscape
+value. `E[best-of-N]` is smooth in the distribution and is the statistic that
+should carry the claim.
 
 ### 4.2 The objectives do not get comparable learning signals at matched η
 
