@@ -23,6 +23,7 @@ __all__ = [
     "discovery_probability",
     "expected_hypervolume_mc",
     "exact_expected_hypervolume",
+    "exact_expected_hypervolume_multi",
     "entropy_metrics",
     "expected_unique_mutations",
     "amino_acid_frequencies",
@@ -153,6 +154,51 @@ def expected_hypervolume_mc(
         pts = rewards.double()[idx]                      # [chunk, N, 2]
         total += float(hypervolume_2d(pts, reference_point).sum())
     return total / n_groups
+
+
+def exact_expected_hypervolume_multi(
+    probs: torch.Tensor,
+    rewards: torch.Tensor,
+    n_values: list[int] | tuple[int, ...],
+    reference_point: tuple[float, float] = (0.0, 0.0),
+    max_cells: int = 120_000_000,
+) -> dict[int, float] | None:
+    """`exact_expected_hypervolume` for several `N`, building the grid once.
+
+    The survival grid `S` does not depend on `N`, so evaluating a whole
+    budget sweep costs barely more than a single `N`.
+    """
+    p = probs.double().flatten()
+    r = rewards.double().reshape(-1, 2)
+    keep = (p > 0) & (r[:, 0] > reference_point[0]) & (r[:, 1] > reference_point[1])
+    p, r = p[keep], r[keep]
+    if p.numel() == 0:
+        return {int(N): 0.0 for N in n_values}
+
+    xs, xi = torch.unique(r[:, 0], return_inverse=True)   # ascending
+    ys, yi = torch.unique(r[:, 1], return_inverse=True)
+    A, B = xs.numel(), ys.numel()
+    if A * B > max_cells:
+        return None
+
+    P = torch.zeros((A, B), dtype=torch.float64, device=p.device)
+    P.index_put_((xi, yi), p, accumulate=True)
+
+    # S[a, b] = sum_{a' >= a, b' >= b} P[a', b']  (2-D suffix sum).
+    S = P.flip(0).cumsum(0).flip(0)
+    S = S.flip(1).cumsum(1).flip(1)
+    S = S.clamp(0.0, 1.0)
+    del P
+
+    dx = xs - torch.cat([xs.new_tensor([reference_point[0]]), xs[:-1]])
+    dy = ys - torch.cat([ys.new_tensor([reference_point[1]]), ys[:-1]])
+    area = dx[:, None] * dy[None, :]
+    one_minus_S = 1.0 - S
+
+    return {
+        int(N): float((area * (1.0 - one_minus_S.pow(int(N)))).sum())
+        for N in n_values
+    }
 
 
 def exact_expected_hypervolume(

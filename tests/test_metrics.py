@@ -207,3 +207,24 @@ def test_flatten():
     x = torch.zeros(5, 20, 2)
     assert M.flatten(x).shape == (100, 2)
     assert M.flatten(torch.zeros(5, 20)).shape == (100,)
+
+
+def test_exact_hypervolume_multi_matches_single_n():
+    """Building the survival grid once must give identical results."""
+    torch.manual_seed(8)
+    K = 40
+    p = torch.rand(K, dtype=torch.float64)
+    p /= p.sum()
+    r = torch.rand(K, 2, dtype=torch.float64)
+    n_values = [1, 2, 5, 10, 20, 50, 100]
+    multi = M.exact_expected_hypervolume_multi(p, r, n_values)
+    assert set(multi) == set(n_values)
+    for N in n_values:
+        single = M.exact_expected_hypervolume(p, r, N)
+        assert math.isclose(multi[N], single, rel_tol=1e-12), (N, multi[N], single)
+
+
+def test_exact_hypervolume_multi_respects_the_cell_budget():
+    p = torch.full((2000,), 1 / 2000, dtype=torch.float64)
+    r = torch.rand(2000, 2, dtype=torch.float64)
+    assert M.exact_expected_hypervolume_multi(p, r, [5], max_cells=1000) is None

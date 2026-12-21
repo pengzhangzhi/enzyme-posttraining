@@ -137,11 +137,11 @@ def evaluate_generator(
             reference_point=reference_point,
         )
     if exact_hv:
-        for N in n_values:
-            v = M.exact_expected_hypervolume(
-                probs, rew_n, N, reference_point=reference_point
-            )
-            if v is not None:
+        exact = M.exact_expected_hypervolume_multi(
+            probs, rew_n, n_values, reference_point=reference_point
+        )
+        if exact is not None:
+            for N, v in exact.items():
                 out[f"exact_expected_hypervolume_N{N}"] = v
 
     # 9.6 diversity

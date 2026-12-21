@@ -24,3 +24,4 @@ data/measured_labels_fold*.csv
 data/all_single_mutants.csv
 data/splits_fold*/
 results/*/mutation_distribution.csv
+results/per_position_accuracy_fold*.csv

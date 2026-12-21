@@ -226,22 +226,21 @@ def figure_c_multi_objective(runs: list[Run], base: Run | None, n_values: list[i
         h.set_alpha(1.0)
 
     ax = axes[1]
+    # A single sampled Pareto front over a discrete space collapses to two or
+    # three points and tells you nothing.  The budget-aware comparison is the
+    # *median attainment surface*: draw many independent groups of N, and for
+    # each activity level record the best expression attainable in that group.
+    budget = 10
+    grid = np.linspace(0.0, 1.0, 80)
     for r in series:
         if r.dist is None:
             continue
-        p = r.dist["prob_joint"].to_numpy()
-        p = p / p.sum()
-        idx = rng.choice(len(p), size=n_samples, replace=True, p=p)
-        d = r.dist.iloc[idx]
-        pts = d[["activity_normalized", "expression_normalized"]].to_numpy()
-        front = pareto_front(pts)
-        front = front[np.argsort(front[:, 0])]
-        ax.step(front[:, 0], front[:, 1], where="post", lw=1.8, color=r.color,
-                label=r.label)
-        ax.scatter(front[:, 0], front[:, 1], s=14, color=r.color)
-    ax.set_xlabel("normalized activity")
-    ax.set_ylabel("normalized expression")
-    ax.set_title(f"Sampled Pareto frontier (equal $n={n_samples}$)")
+        med = median_attainment_surface(r.dist, budget, grid, seed=seed)
+        ax.plot(grid, med, lw=1.8, color=r.color, label=r.label)
+    ax.set_xlabel("normalized activity level $a$")
+    ax.set_ylabel("median best expression with activity $\\geq a$")
+    ax.set_title(f"Median attainment surface ($N={budget}$, equal groups)")
+    ax.legend(loc="lower left")
 
     ax = axes[2]
     for r in series:
@@ -256,6 +255,31 @@ def figure_c_multi_objective(runs: list[Run], base: Run | None, n_values: list[i
                  "(reference point $(0,0)$, fixed normalization)",
                  y=1.05, fontsize=11)
     save(fig, out_dir, "figureC_multi_objective")
+
+
+
+def median_attainment_surface(dist: pd.DataFrame, budget: int, grid: np.ndarray,
+                              n_groups: int = 4000, seed: int = 7) -> np.ndarray:
+    """Median over groups of `budget` draws of
+    `max{expression_i : activity_i >= a}`, as a function of `a`.
+
+    Common random numbers across models: the uniforms depend only on
+    `(seed, n_groups, budget)`, so each model is evaluated on the same
+    randomness and the curves are directly comparable.
+    """
+    p = dist["prob_joint"].to_numpy()
+    p = p / p.sum()
+    cdf = np.cumsum(p)
+    cdf[-1] = 1.0
+    u = np.random.default_rng(seed).random((n_groups, budget))
+    idx = np.searchsorted(cdf, u)
+    act = dist["activity_normalized"].to_numpy()[idx]      # [G, N]
+    exp = dist["expression_normalized"].to_numpy()[idx]
+
+    # [G, N, J] -> best expression among points clearing each activity level
+    ok = act[:, :, None] >= grid[None, None, :]
+    vals = np.where(ok, exp[:, :, None], 0.0)
+    return np.median(vals.max(axis=1), axis=0)
 
 
 def pareto_front(points: np.ndarray) -> np.ndarray:
@@ -318,18 +342,23 @@ def figure_d_diagnostics(runs: list[Run], base: Run | None, out_dir: Path,
     ax = axes[1]
     if base is not None and base.dist is not None:
         base_h = conditional_entropy_by_position(base.dist)
-        for r in runs:
+        shown = [r for r in runs if r.key in ("mean_activity", "best_of_n")] or runs
+        for r in shown:
             if r.dist is None:
                 continue
             h = conditional_entropy_by_position(r.dist)
             common = base_h.index.intersection(h.index)
-            ax.plot(common, (h[common] - base_h[common]).to_numpy(), lw=0.8,
-                    alpha=0.85, color=r.color, label=r.label)
+            ax.scatter(base_h[common].to_numpy(),
+                       (h[common] - base_h[common]).to_numpy(),
+                       s=7, alpha=0.5, edgecolors="none", color=r.color,
+                       label=f"{r.label} (mean {np.mean(h[common] - base_h[common]):+.2f})")
         ax.axhline(0, ls="--", lw=1, color=PALETTE["base"])
-        ax.legend(loc="lower left")
-    ax.set_xlabel("residue position")
+        leg = ax.legend(loc="lower left", markerscale=2.5)
+        for hh in leg.legend_handles:
+            hh.set_alpha(1.0)
+    ax.set_xlabel("base ESM2 conditional entropy (nats)")
     ax.set_ylabel("$\\Delta$ entropy vs base (nats)")
-    ax.set_title("Change in conditional amino-acid entropy")
+    ax.set_title("Entropy change by position\n(sharpening vs where ESM2 was uncertain)")
 
     # --- predicted fitness across positions
     ax = axes[2]
