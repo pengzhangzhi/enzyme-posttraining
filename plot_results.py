@@ -31,7 +31,7 @@ PALETTE = {
     "scalarized": "#059669",      # green
     "hypervolume": "#7c3aed",     # violet
     "mean_expression": "#d97706",  # amber
-    "eta0": "#be123c",            # rose   - the reward-blind null control
+    "eta0": "#0f172a",            # near-black - the reward-blind null control
     "eta3_best_of_n": "#f472b6",  # pink   - best-of-N at eta=3
     "eta3_hypervolume": "#0891b2",  # cyan - hypervolume at eta=3
 }
@@ -145,7 +145,9 @@ def figure_a_training_curves(runs: list[Run], base: Run | None, out_dir: Path) -
                        label="Base ESM2" if ax is axes[0] else None)
         ax.set_xlabel("training step")
         ax.set_title(title)
-    axes[0].legend(loc="best")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=min(len(labels), 4),
+               bbox_to_anchor=(0.5, -0.20))
     fig.suptitle("Figure A — training curves (exact distribution-level metrics)",
                  y=1.04, fontsize=11)
     save(fig, out_dir, "figureA_training_curves")
@@ -304,6 +306,43 @@ def pareto_front(points: np.ndarray) -> np.ndarray:
 # -------------------------------------------------------------- Figure D
 
 
+def figure_b2_crossover(groups: dict[str, list[Path]], base: Run, out_dir: Path,
+                        step: int, n_values: list[int]) -> None:
+    """Expected best-of-N gain vs screening budget, aggregated over seeds.
+
+    Reads the N sweep out of each run's `metrics.csv` at a chosen step rather
+    than from `final_metrics.json`, so the comparison can be made at the budget
+    where training is still stable instead of only at the end of the run. Bands
+    are the full seed range, not a standard error: with three seeds the range is
+    the honest summary.
+    """
+    fig, ax = plt.subplots(figsize=(5.0, 3.6))
+    base_vals = np.array([base.final.get(f"expected_max_activity_N{n}", np.nan)
+                          for n in n_values])
+
+    for key, paths in groups.items():
+        rows = []
+        for path in paths:
+            m = pd.read_csv(Path(path) / "metrics.csv").set_index("step")
+            rows.append([m[f"eval/expected_max_activity_N{n}"].dropna()[step]
+                         for n in n_values])
+        g = np.array(rows) - base_vals
+        colour = PALETTE.get(key, "#111827")
+        label = LABELS.get(key, key)
+        ax.plot(n_values, g.mean(axis=0), "o-", color=colour, lw=1.8, ms=5,
+                label=f"{label} (n={len(paths)} seeds)")
+        ax.fill_between(n_values, g.min(axis=0), g.max(axis=0),
+                        color=colour, alpha=0.18, lw=0)
+
+    ax.axhline(0, ls="--", lw=1.1, color=PALETTE["base"])
+    ax.set_xscale("log")
+    ax.set_xlabel("screening budget $N$")
+    ax.set_ylabel("gain in expected best-of-$N$ over base ESM2")
+    ax.set_title(f"Crossover at step {step}\n(bands = full seed range)")
+    ax.legend(loc="upper left")
+    save(fig, out_dir, "figureB2_crossover")
+
+
 def figure_d_diagnostics(runs: list[Run], base: Run | None, out_dir: Path,
                          measured_csv: Path | None, fold: int = 0) -> None:
     """Predictor accuracy by position (where labels exist), entropy change by
@@ -408,6 +447,10 @@ def main() -> None:
     ap.add_argument("--measured-labels", default=str(REPO / "data" / "measured_labels_fold0.csv"))
     ap.add_argument("--fold", type=int, default=0)
     ap.add_argument("--figures", nargs="+", default=["A", "B", "C", "D"])
+    ap.add_argument("--crossover-step", type=int, default=None,
+                    help="for figure B2: step at which to read the N sweep")
+    ap.add_argument("--crossover-group", action="append", default=[],
+                    help="for figure B2: KEY=run1,run2,... (repeatable)")
     args = ap.parse_args()
 
     rd = Path(args.results_dir)
@@ -423,6 +466,15 @@ def main() -> None:
         figure_a_training_curves(runs, base, out_dir)
     if "B" in args.figures:
         figure_b_best_of_n(act_runs or runs, base, args.n_values, out_dir)
+    if "B2" in args.figures:
+        if not args.crossover_group or args.crossover_step is None:
+            raise SystemExit("figure B2 needs --crossover-step and --crossover-group")
+        groups = {}
+        for spec in args.crossover_group:
+            key, _, names = spec.partition("=")
+            groups[key] = [rd / n for n in names.split(",") if n]
+        figure_b2_crossover(groups, base, out_dir, args.crossover_step,
+                            args.n_values)
     if "C" in args.figures:
         figure_c_multi_objective(
             [r for r in (mo_runs or runs) if r.key != "mean_activity"] or runs,

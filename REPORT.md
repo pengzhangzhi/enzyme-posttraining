@@ -175,6 +175,31 @@ Across the whole trajectory, expected best-of-10 (3 seeds):
 | 900 | 1.2475 ± 0.0448 | 1.1858 ± 0.1195 | overlap |
 | 1000 | 1.2456 ± 0.0181 | 1.2474 ± 0.0973 | overlap |
 
+**The crossover (Figure B2).** Reading the whole best-of-N curve at step 500
+across three seeds, gain over base ESM2:
+
+| N | base E[best-of-N] | Mean reward gain | Best-of-10 gain | winner |
+|---|---|---|---|---|
+| 1 | −0.976 | **+0.3090 ± 0.0177** | +0.0200 ± 0.0169 | mean reward |
+| 2 | −0.197 | **+0.2427 ± 0.0101** | +0.0748 ± 0.0169 | mean reward |
+| 5 | +0.565 | +0.1856 ± 0.0102 | +0.1748 ± 0.0286 | crossover |
+| 10 | +1.005 | +0.1659 ± 0.0049 | **+0.2467 ± 0.0306** | best-of-N |
+| 20 | +1.392 | +0.1548 ± 0.0094 | **+0.2994 ± 0.0285** | best-of-N |
+| 50 | +1.891 | +0.1459 ± 0.0351 | **+0.3574 ± 0.0316** | best-of-N |
+| 100 | +2.292 | +0.1442 ± 0.0598 | **+0.4141 ± 0.0371** | best-of-N |
+
+The two curves cross cleanly, with non-overlapping seed ranges on both ends, and
+**the crossover sits at N ≈ 5, just below the N = 10 the best-of-N model was
+trained with.** The gain from mean-reward training *decreases* monotonically with
+screening budget (+0.309 → +0.144) while the gain from best-of-N training
+*increases* monotonically (+0.020 → +0.414). This is the strongest single piece
+of evidence here for the distribution-level account: the screening budget the
+objective is built around determines where on the best-of-N curve the resulting
+model is better, and neither model dominates across budgets.
+
+The natural follow-up — training at several N and checking that the crossover
+moves with training-N — is recommendation 6 in §9 and was not run here.
+
 **Best-of-N is unstable under long training** — a real limitation, not a
 presentation choice. Its seed spread grows from ±0.010 at step 300 to ±0.185 at
 step 700, and seed 43 peaks at 1.220 (step 400) then falls to 1.043 (step 800)
@@ -433,12 +458,25 @@ budgets throughout).
 - **Figure A** — training curves for mean activity, expected best-of-10,
   expected hypervolume and entropy, with the pretrained model as a dashed
   baseline.
-- **Figure B** — the clearest result in this report. Left: expected best-of-N
-  activity against budget. **Middle: the gain over base ESM2 crosses over.**
-  Mean-reward post-training wins at N = 1 and decays with N; best-of-10
-  post-training starts lower and peaks at N ≈ 10–20 — the budget it was trained
-  for — crossing mean reward at N ≈ 5. Right: probability-weighted activity
-  distributions on a log scale.
+- **Figure B** — single-seed view at 1,000 steps. Left: expected best-of-N
+  activity against budget. Middle: the gain over base ESM2 crosses over. Right:
+  probability-weighted activity distributions on a log scale. Note this is the
+  1,000-step endpoint of **one** seed, which §4.1 shows is past the point where
+  best-of-N is stable — prefer Figure B2.
+- **Figure B2** — **the clearest result in this report.** The same crossover at
+  step 500 with all three seeds and bands showing the full seed range. The gain
+  from mean-reward training falls monotonically with screening budget
+  (+0.309 → +0.144) while the gain from best-of-N training rises monotonically
+  (+0.020 → +0.414); the curves cross at N ≈ 5, just below the N = 10 the
+  best-of-N model was trained for, and the seed ranges do not overlap at either
+  end. Regenerate with:
+
+  ```bash
+  python plot_results.py --figures B2 --crossover-step 500 \
+      --crossover-group "mean_activity=full_mean_activity,full_mean_activity_seed43,full_mean_activity_seed44" \
+      --crossover-group "best_of_n=full_best_of_n,full_best_of_n_seed43,full_best_of_n_seed44" \
+      --runs full_mean_activity --base full_base_esm2
+  ```
 - **Figure C** — multi-objective. The middle panel is the **median attainment
   surface** at N = 10 (for each activity level, the best expression attainable
   in a group of 10, median over 4,000 groups with common random numbers). A
@@ -505,7 +543,7 @@ budgets throughout).
 Reordered after the full-budget runs. The first two are no longer "nice to
 have" — they are needed before the Experiment B comparison means anything.
 
-1. **Fix the matched-η confound (§4.2).** At η = 1 the marginal-reward
+1. **Fix the matched-η confound (§4.3).** At η = 1 the marginal-reward
    objectives get ~14× less signal than the direct ones, so the current
    cross-objective comparison is partly a comparison of effective learning
    rates. Two options, both cheap:
@@ -516,7 +554,7 @@ have" — they are needed before the Experiment B comparison means anything.
 
    An η = 3 re-test of hypervolume and best-of-N is already configured
    (`--eta 3`) and is the minimal version of this.
-2. **Stabilize best-of-N (§4.1).** Its advantage is clear at steps 200–500 and
+2. **Stabilize best-of-N (§4.1).** Its advantage is clear at steps 300–500 and
    gone by step 1,000 because the seed spread explodes. Try a fixed reference
    quantile of the *base* distribution instead of the batch's own maximum, which
    removes the moving target; failing that, a lower learning rate or a trust
@@ -528,10 +566,12 @@ have" — they are needed before the Experiment B comparison means anything.
 4. **Five-fold ensemble reward** (`configs/ensemble_*.yaml`, table already
    built). Tests whether the ranking of objectives survives a reward model that
    has not memorised three quarters of the search space (§5).
-5. **η sweep {0, 0.1, 0.5, 1, 3}** at the chosen budget. The η = 0 null
-   (`configs/eta0_null.yaml`) is the essential one: it isolates how much of any
-   gain is reward-driven versus plain self-distillation sharpening. Do not
-   publish a reward gain without it.
+5. **η sweep {0.1, 0.5, 1, 3}** at the chosen budget. The η = 0 end is already
+   done (§4.2) and settled the self-distillation question; what remains is
+   whether gains are monotone in η or peak somewhere, and the η = 3 re-test
+   above is the first point of that curve. Rerun the η = 0 null alongside any
+   future change to the algorithm — it is the control the reward gain is
+   measured against, and it is not stationary.
 6. **Screening-budget ablation** on best-of-N: train with N ∈ {1, 5, 10, 20, 50}
    and evaluate the whole best-of-N curve. If the theory is right, training-N
    should determine where on the curve each model wins. This is the cleanest

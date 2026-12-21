@@ -17,3 +17,40 @@ step  110  loss=1.7827  gnorm=3.81  w=[1.00,4.00] uniq=225  t=50s
 step  120  loss=1.8912  gnorm=3.86  w=[1.00,4.00] uniq=233  t=55s
 step  130  loss=1.7487  gnorm=3.58  w=[1.00,4.00] uniq=233  t=60s
 step  140  loss=1.7912  gnorm=3.86  w=[1.00,4.00] uniq=227  t=64s
+step  150  loss=1.9427  gnorm=4  w=[1.00,4.00] uniq=238  t=68s  | act=-0.81604 bo10=1.27925 hv10=0.47884 H=7.5543
+step  160  loss=1.8013  gnorm=3.68  w=[1.00,4.00] uniq=234  t=73s
+step  170  loss=1.7741  gnorm=2.9  w=[1.00,4.00] uniq=233  t=77s
+step  180  loss=1.7056  gnorm=3.08  w=[1.00,4.00] uniq=229  t=82s
+step  190  loss=1.7929  gnorm=4.67  w=[1.00,4.00] uniq=231  t=86s
+step  200  loss=1.6546  gnorm=3.99  w=[1.00,4.00] uniq=227  t=90s  | act=-0.81452 bo10=1.32800 hv10=0.48316 H=7.4620
+step  210  loss=1.6460  gnorm=3.09  w=[1.00,4.00] uniq=225  t=96s
+step  220  loss=1.9292  gnorm=3.93  w=[1.00,4.00] uniq=235  t=100s
+step  230  loss=1.8188  gnorm=3.12  w=[1.00,4.00] uniq=230  t=105s
+step  240  loss=1.4909  gnorm=3.29  w=[1.00,4.00] uniq=223  t=109s
+step  250  loss=1.5009  gnorm=3.15  w=[1.00,4.00] uniq=232  t=114s  | act=-0.81077 bo10=1.34533 hv10=0.48621 H=7.3703
+step  260  loss=1.5879  gnorm=3.53  w=[1.00,4.00] uniq=225  t=118s
+step  270  loss=1.3992  gnorm=3.53  w=[1.00,4.00] uniq=222  t=123s
+step  280  loss=1.5071  gnorm=3.98  w=[1.00,4.00] uniq=216  t=127s
+step  290  loss=1.5485  gnorm=3.88  w=[1.00,4.00] uniq=230  t=132s
+step  300  loss=1.5358  gnorm=3.64  w=[1.00,4.00] uniq=226  t=136s  | act=-0.84054 bo10=1.35628 hv10=0.48783 H=7.3296
+step  310  loss=1.5878  gnorm=3.28  w=[1.00,4.00] uniq=225  t=141s
+step  320  loss=1.5077  gnorm=2.88  w=[1.00,4.00] uniq=220  t=146s
+step  330  loss=1.3114  gnorm=3.23  w=[1.00,4.00] uniq=221  t=150s
+step  340  loss=1.2656  gnorm=3.08  w=[1.00,4.00] uniq=215  t=155s
+step  350  loss=1.4950  gnorm=3.2  w=[1.00,4.00] uniq=220  t=159s  | act=-0.83871 bo10=1.36226 hv10=0.48972 H=7.3073
+step  360  loss=1.4378  gnorm=3.11  w=[1.00,4.00] uniq=228  t=164s
+step  370  loss=1.4763  gnorm=3.82  w=[1.00,4.00] uniq=220  t=168s
+step  380  loss=1.3683  gnorm=3.39  w=[1.00,4.00] uniq=220  t=173s
+step  390  loss=1.3316  gnorm=3.2  w=[1.00,4.00] uniq=216  t=177s
+step  400  loss=1.4041  gnorm=4.29  w=[1.00,4.00] uniq=221  t=181s  | act=-0.86211 bo10=1.35026 hv10=0.48734 H=7.2738
+step  410  loss=1.7100  gnorm=4.68  w=[1.00,4.00] uniq=238  t=186s
+step  420  loss=1.7213  gnorm=4.64  w=[1.00,4.00] uniq=229  t=191s
+step  430  loss=1.5378  gnorm=3.79  w=[1.00,4.00] uniq=226  t=195s
+step  440  loss=1.6357  gnorm=4.14  w=[1.00,4.00] uniq=227  t=200s
+step  450  loss=1.6390  gnorm=3.76  w=[1.00,4.00] uniq=217  t=204s  | act=-0.88456 bo10=1.33611 hv10=0.48495 H=7.4403
+step  460  loss=1.6397  gnorm=3.35  w=[1.00,4.00] uniq=227  t=209s
+step  470  loss=1.4624  gnorm=3.76  w=[1.00,4.00] uniq=222  t=213s
+step  480  loss=1.4996  gnorm=3.71  w=[1.00,4.00] uniq=229  t=218s
+step  490  loss=1.2033  gnorm=3.3  w=[1.00,4.00] uniq=217  t=222s
+step  500  loss=1.3327  gnorm=3.85  w=[1.00,4.00] uniq=213  t=226s  | act=-0.88030 bo10=1.35343 hv10=0.48670 H=7.3203
+step  510  loss=1.4386  gnorm=5.45  w=[1.00,4.00] uniq=221  t=232s
