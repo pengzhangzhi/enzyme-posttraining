@@ -202,6 +202,17 @@ Two honest framings to keep: the hypervolume spread across all methods is small
 Experiment A separation is large and consistent across metrics; the Experiment B
 ordering is not something to build a claim on either way yet.
 
+### Two observations from the training curves (Figure A)
+
+- **Every metric was still improving at step 100** for every objective. The
+  pilots are budget-limited, not converged, which is the main reason to run the
+  full 1,000-step comparison before drawing conclusions.
+- **Hypervolume post-training did not raise the individual means.** Its expected
+  hypervolume rose monotonically while its mean activity *fell slightly* between
+  step 25 and step 100 (−0.9570 → −0.9691). This is the behaviour the brief
+  warned against promising: maximizing hypervolume need not increase the mean of
+  either property, and here it did not.
+
 ### What the pipeline checks confirmed
 
 - Training loss finite throughout; gradient norms stable at ≈4–6 with no spikes.

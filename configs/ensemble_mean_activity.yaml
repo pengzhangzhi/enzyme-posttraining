@@ -1,0 +1,10 @@
+# Mean activity, but rewarded by the FIVE-FOLD ENSEMBLE instead of one fold.
+# Any single fold has seen ~74% of the 19L space as training data; the ensemble
+# removes the per-fold memorisation advantage (every mutation is held out in
+# exactly one fold).  Build the table first:
+#     python scripts/make_ensemble_rewards.py
+_base_: default.yaml
+run_name: ensemble_mean_activity
+objective: mean_activity
+predictions_csv: data/predictions_ensemble.csv
+predictor_fold: -1          # -1 = ensemble of folds 0-4

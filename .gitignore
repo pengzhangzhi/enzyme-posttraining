@@ -17,8 +17,8 @@ slurm/*.out
 # --- predictor-derived data stays local -------------------------------------
 # The cached reward table is the collaborator's unpublished predictor output.
 # Regenerate it with scripts/prepare_rewards.py; see README "Reward table".
-data/predictions_fold*.csv
-data/predictions_fold*.meta.json
+data/predictions_*.csv
+data/predictions_*.meta.json
 data/raw_predictor_output_fold*.csv
 data/measured_labels_fold*.csv
 data/all_single_mutants.csv

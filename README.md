@@ -116,6 +116,25 @@ checkpoint, and writes:
 Useful flags: `--fold {0..4}`, `--device`, `--batch-size`,
 `--skip-predict` (rebuild the table from an existing raw output).
 
+### Five-fold ensemble reward
+
+Any single fold has already seen ~74% of the 19L search space as training data
+(see [`REPORT.md`](REPORT.md) section 5), so a single-fold reward is partly a
+memorised surface. After scoring all five folds, build the ensemble:
+
+```bash
+for f in 0 1 2 3 4; do
+    python scripts/prepare_rewards.py --predictor-dir /path/to/predictor --fold $f
+done
+python scripts/make_ensemble_rewards.py          # -> data/predictions_ensemble.csv
+python train.py --config configs/ensemble_mean_activity.yaml
+python train.py --config configs/ensemble_best_of_n.yaml
+```
+
+The ensemble table also carries `activity_std_across_folds` /
+`expression_std_across_folds` — the only uncertainty handle available. The folds
+share 4/5 of their training data, so that spread understates true uncertainty.
+
 **The prediction CSVs are gitignored** — they are the collaborator's
 unpublished predictor output. Regenerate them locally with the command above.
 
@@ -327,7 +346,8 @@ metrics.py      expected reward, exact best-of-N, discovery probability,
 train.py        shared post-training loop, config, checkpointing, logging
 evaluate.py     full checkpoint evaluation, distribution export
 plot_results.py figures A-D from saved results
-scripts/        prepare_rewards.py (predictor integration), run_pilots.sh
+scripts/        prepare_rewards.py (predictor integration),
+                make_ensemble_rewards.py, predictor_analysis.py, run_pilots.sh
 configs/        default.yaml + one per objective
 tests/          unit tests
 ```
