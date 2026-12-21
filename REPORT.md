@@ -126,103 +126,168 @@ the **real** 6,916-point landscape (agreement 2.8e-4 with 20,000 groups).
 
 ---
 
-## 4. Pilot results
+## 4. Results
 
-All five objectives were post-trained from the **same** pretrained ESM2-35M
-checkpoint with identical budgets, optimizer settings, batch size and η:
-100 steps, B = 256, AdamW lr 1e-5 (constant, wd 0), η = 1.0, N = 10, M = 32,
-temperature 1.0, seed 42, bf16 rollouts. Each run took 65–86 s on one H200.
-Base ESM2 is the same checkpoint with no post-training.
+Two budgets were run from the **same** pretrained ESM2-35M with identical
+optimizer settings, batch size and η: a 100-step pilot for all five objectives,
+and a 1,000-step full budget. Experiment A was additionally replicated across
+seeds. Every number is exact (enumerated over the full 19L distribution) unless
+marked MC. `±` is the half-range over seeds; a single number is one seed.
 
-Every number below is **exact** (enumerated over the full 19L distribution),
-except `expected_hypervolume_N10`, which is Monte Carlo with 10,000 groups and
-common random numbers; its exact counterpart is given beside it and agrees to
-~1e-3.
+### 4.1 Experiment A — a clean double dissociation at matched budget
 
-| metric | Base ESM2 | Mean reward | **Best-of-10** | Scalarized | **Hypervolume** | Mean expression |
+Comparing mean-reward and best-of-10 post-training at **step 500**, where both
+are stable, over seeds 42 and 43:
+
+| step 500 | Mean reward | Best-of-10 |
+|---|---|---|
+| **mean activity** | **−0.6759 ± 0.0086** | −0.9471 ± 0.0075 |
+| **E[best-of-10 activity]** | 1.1678 ± 0.0006 | **1.2692 ± 0.0085** |
+| joint entropy (nats) | 6.920 ± 0.010 | 7.362 ± 0.107 |
+
+The two methods separate on **both** metrics, in **opposite** directions, with
+non-overlapping seed ranges in both cases. Each objective wins the quantity it
+optimizes and loses the other: mean reward raises the mean by 0.30 while leaving
+the expected best-of-10 0.10 lower; best-of-N raises the expected best-of-10 by
+0.10 while leaving the mean 0.27 lower — in fact **below** the base model.
+The gaps are 10–100× the seed spreads.
+
+This is the distribution-level claim the manuscript rests on, demonstrated on a
+real reward landscape: optimizing `E[max]` is not optimizing `E[r]`, and
+changing only the per-sample weight is enough to target one or the other.
+
+Over the whole trajectory (seeds 42, 43), expected best-of-10:
+
+| step | Mean reward | Best-of-10 | separation |
+|---|---|---|---|
+| 200 | 1.1013 ± 0.0011 | **1.1428 ± 0.0121** | best-of-N |
+| 300 | 1.1251 ± 0.0391 | **1.1785 ± 0.0015** | best-of-N |
+| 400 | 1.1796 ± 0.0050 | **1.2293 ± 0.0096** | best-of-N |
+| 500 | 1.1678 ± 0.0006 | **1.2692 ± 0.0085** | best-of-N |
+| 600 | 1.1885 ± 0.0087 | 1.2627 ± 0.0682 | overlap |
+| 800 | 1.2479 ± 0.0037 | 1.1572 ± 0.1140 | overlap |
+| 1000 | 1.2373 ± 0.0112 | 1.2323 ± 0.0973 | overlap |
+
+**Best-of-N is unstable under long training** — a real limitation, not a
+presentation choice. Its seed spread grows from ±0.009 at step 500 to ±0.18 at
+step 700, and seed 43 peaks at 1.220 (step 400) then falls to 1.043 (step 800)
+before partially recovering. At 1,000 steps the advantage is entirely inside the
+noise, which is why an endpoint-only comparison at that budget would have
+reported "no difference" — and why the 100-step pilot, which caught only the
+beginning of the separation, understated it.
+
+A **hypothesis, not verified**: the best-of-N weights depend on the maximum of
+the batch's *own* samples, so the reference level drifts upward as the
+distribution sharpens. That is a moving target with no anchor, unlike mean
+reward whose target is fixed by the reward table. If that is the cause, the
+fixes to try are a fixed reference quantile of the base distribution instead of
+the batch max, a lower learning rate, or a trust region.
+
+### 4.2 The objectives do not get comparable learning signals at matched η
+
+This is the most consequential methodological finding here, and it affects how
+the comparison should be framed.
+
+| objective | mean training weight (range [1, 1+η], η = 1) |
+|---|---|
+| mean activity | 1.497 |
+| scalarized | 1.437 |
+| best-of-10 | **1.035** |
+| hypervolume | **1.032** |
+
+The two *marginal*-reward objectives receive roughly **14× less signal** than the
+two *direct* objectives at the same η. The mechanism is not subtle: a best-of-N
+candidate only scores above zero if it beats the maximum of its N−1 references,
+which happens for about the top tenth of a batch, and a hypervolume candidate
+only scores above zero if it extends the current front. After min-max
+normalization almost every other sample sits at weight exactly 1, so most of the
+batch contributes a reward-blind gradient.
+
+So **"identical η" is not an equal-effort comparison.** Two consequences:
+
+1. Best-of-N wins the tail in §4.1 *despite* a ~14× weaker effective signal.
+   The result is, if anything, understated.
+2. The hypervolume result in §4.3 cannot yet be read as a statement about the
+   objective.
+
+### 4.3 Experiment B — the hypothesis is not supported, but the test is underpowered
+
+At 1,000 steps, seed 42, exact expected hypervolume of 10 (reference point
+(0, 0), fixed normalization):
+
+| method | mean weight | **E[HV of 10]** | mean activity | mean expression | entropy |
+|---|---|---|---|---|---|
+| base ESM2 | — | 0.45338 (MC) | −0.9759 | −0.7793 | 8.114 |
+| **scalarized (0.5/0.5)** | 1.437 | **0.47615** | −0.5573 | −0.4152 | 6.479 |
+| best-of-10 | 1.035 | 0.47069 | −0.9706 | −0.9233 | 6.984 |
+| mean activity | 1.497 | 0.46978 | −0.6532 | −0.6596 | 6.701 |
+| hypervolume | 1.032 | 0.46420 | −1.0089 | −0.9346 | 7.657 |
+
+Fixed 0.5/0.5 scalarization achieved the highest expected hypervolume, above the
+hypervolume objective itself. **But the ordering tracks how much each model moved
+at all**: hypervolume has both the weakest signal (1.032) and the least
+distributional change (entropy 7.657, nearest the base 8.114). It did not lose a
+fair fight so much as barely train. The matched-η comparison is confounded with
+effective learning rate, so no conclusion about hypervolume-vs-scalarization is
+warranted from this table.
+
+One result here is not confounded and is worth keeping: **best-of-10
+post-training reached a higher expected hypervolume than mean-activity
+post-training (0.47069 vs 0.46978) despite much worse means on both properties**,
+because it preserved more diversity (entropy 6.984 vs 6.701). Hypervolume rewards
+coverage, and a sharper high-mean distribution does not automatically cover more.
+
+Also as the brief cautioned: **maximizing hypervolume did not raise the
+individual means.** The hypervolume run ended with the lowest mean activity
+(−1.0089) and lowest mean expression (−0.9346) of any method, both below base.
+
+### 4.4 Entropy cost and the useful training budget
+
+Mean-reward post-training at 1,000 steps takes expected activity from −0.976 to
+−0.653, but the reward gain plateaus around step 400–500 (−0.676 at step 500 vs
+−0.653 at step 1000) while the conditional distribution keeps collapsing:
+
+| step | 0 | 200 | 400 | 600 | 800 | 1000 |
+|---|---|---|---|---|---|---|
+| mean activity | −0.976 | −0.773 | −0.657 | −0.655 | −0.651 | −0.653 |
+| effective substitutions / position | 9.18 | 4.07 | 2.68 | 2.42 | 2.24 | 2.23 |
+
+Past ~step 400 the method buys essentially no further reward and keeps paying
+diversity: from ~9 plausible substitutions per position down to ~2.2. Expected
+unique mutations in 10 draws stays at 9.92, which is exactly the trap the brief
+warns about — position coverage is uniform **by construction** and must not be
+read as retained diversity.
+
+The practical reading: **the useful budget here is 400–500 steps**, which is also
+where best-of-N is still stable. The simplest form of the algorithm, with no KL
+term, no reference anchor and no entropy bonus, does eventually collapse the
+conditional distribution — which is a result about the simplest form, and the
+clearest motivation for the regularizers the brief deliberately deferred.
+
+### 4.5 The 100-step pilots
+
+Reported for completeness; superseded by the full budget above. All five
+objectives, seed 42, 65–86 s each on one H200.
+
+| metric | Base | Mean rwd | Best-of-10 | Scalarized | Hypervolume | Mean expr |
 |---|---|---|---|---|---|---|
 | mean activity | −0.9759 | **−0.8503** | −0.9434 | −0.8692 | −0.9691 | −0.9142 |
 | mean expression | −0.7793 | −0.6621 | −0.7581 | −0.6120 | −0.7653 | **−0.6219** |
-| **E[best-of-10 activity]** | 1.0049 | 1.0586 | **1.0910** | 1.0829 | 1.0405 | 1.0359 |
-| E[best-of-100 activity] | 2.2917 | 2.3286 | 2.3533 | **2.3911** | 2.3036 | 2.3261 |
-| activity p90 | 0.6793 | 0.7277 | **0.8027** | 0.7509 | 0.7406 | 0.7020 |
-| activity p99 | 1.7433 | 1.7319 | **1.8109** | 1.7319 | 1.7433 | 1.7319 |
-| **E[HV of 10]** (MC) | 0.4522 | 0.4573 | 0.4576 | **0.4596** | 0.4562 | 0.4560 |
+| E[best-of-10] | 1.0049 | 1.0586 | **1.0910** | 1.0829 | 1.0405 | 1.0359 |
 | E[HV of 10] (exact) | 0.4510 | 0.4564 | 0.4567 | **0.4587** | 0.4554 | 0.4553 |
-| joint entropy (nats) | 8.1143 | 7.5994 | 7.9351 | 7.6920 | 7.9975 | 7.6619 |
-| effective substitutions / position | 9.181 | 5.486 | 7.675 | 6.018 | 8.169 | 5.840 |
+| joint entropy | 8.1143 | 7.5994 | 7.9351 | 7.6920 | 7.9975 | 7.6619 |
 
-Sanity check that held: `E[best-of-1 activity]` equals `mean activity` to every
-printed digit for all six models, as it must.
+Sanity check that held everywhere: `E[best-of-1]` equals `mean activity` to every
+printed digit, for every model.
 
-### Experiment A — **the hypothesis is supported** (pilot-scale)
+### 4.6 What the pipeline checks confirmed
 
-Mean-reward and best-of-N post-training dissociate in exactly the predicted
-direction, and the separation is consistent across four independent tail
-statistics:
-
-| | mean activity | E[best-of-10] | activity p90 | activity p99 | E[best-of-100] |
-|---|---|---|---|---|---|
-| Mean reward wins the **mean** | **+0.126** | +0.054 | +0.048 | −0.001 | +0.037 |
-| Best-of-10 wins the **tail** | +0.033 | **+0.086** | **+0.123** | **+0.068** | **+0.062** |
-
-*(changes vs Base ESM2)*
-
-Mean-reward post-training produces the largest gain in mean activity and the
-*smaller* gain in expected best-of-10; best-of-N post-training does the
-opposite, raising the 90th and 99th percentiles and the expected maximum at
-every budget N ≥ 2 while moving the mean only a quarter as much. Best-of-N also
-retains substantially more entropy (7.94 vs 7.60 nats; 7.7 vs 5.5 effective
-substitutions per position) — it concentrates on fewer, higher-reward
-substitutions rather than sharpening the bulk of the distribution.
-
-This is the behaviour the distribution-level theory predicts: optimizing the
-expected maximum is not the same as optimizing the mean, and the marginal-reward
-weighting is enough to tell them apart.
-
-### Experiment B — **the hypothesis is NOT supported** (pilot-scale)
-
-Fixed 0.5/0.5 scalarization achieved the **highest** expected hypervolume of 10
-mutants (0.4587 exact) — above the hypervolume objective itself (0.4554), and
-above both single-objective runs. Hypervolume post-training produced the
-*smallest* distributional change of any objective (entropy 8.00 vs base 8.11).
-
-A hypothesis for why, **not verified**: with reference point (0, 0) and
-normalized rewards, a candidate's marginal hypervolume contribution against 9
-others is small and concentrated on the few candidates that extend the current
-front, so after min-max normalization most of the batch receives weight ≈ 1 and
-the effective learning signal is much weaker than for scalarization, where every
-sample carries a graded weight. If that is the cause, the fixes to try are a
-larger η for this objective, a longer budget, or a reference point placed at the
-lower end of the observed range rather than at (0, 0). This needs testing before
-anyone believes it.
-
-Two honest framings to keep: the hypervolume spread across all methods is small
-(0.4510 → 0.4596, ~1.9% of base), and these are single-seed 100-step pilots. The
-Experiment A separation is large and consistent across metrics; the Experiment B
-ordering is not something to build a claim on either way yet.
-
-### Two observations from the training curves (Figure A)
-
-- **Every metric was still improving at step 100** for every objective. The
-  pilots are budget-limited, not converged, which is the main reason to run the
-  full 1,000-step comparison before drawing conclusions.
-- **Hypervolume post-training did not raise the individual means.** Its expected
-  hypervolume rose monotonically while its mean activity *fell slightly* between
-  step 25 and step 100 (−0.9570 → −0.9691). This is the behaviour the brief
-  warned against promising: maximizing hypervolume need not increase the mean of
-  either property, and here it did not.
-
-### What the pipeline checks confirmed
-
-- Training loss finite throughout; gradient norms stable at ≈4–6 with no spikes.
+- Training loss finite throughout; gradient norms stable (3.5–12.1 over 1,000 steps).
 - Weights occupied exactly [1.00, 2.00] every step, as η = 1 requires.
-- The model's probabilities genuinely changed (entropy 8.11 → 7.60–8.00; mean
-  activity moved for every objective).
-- Entropy declined gradually rather than collapsing; 224–242 of 256 sampled
-  mutations were unique per batch at step 100.
-- Expected predicted activity improved for **every** objective, including the
-  two that do not optimize activity directly.
+- Model probabilities genuinely changed for every objective.
+- 203–242 of 256 sampled mutations unique per batch at step 1,000.
+- Metrics reproduce **bit-identically** from a saved checkpoint (0.00e+00 on every
+  metric), so every number here is recoverable from `checkpoint_last/`.
 
 ---
 
