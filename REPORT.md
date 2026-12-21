@@ -544,7 +544,11 @@ budgets throughout).
 
 - **Figure A** — training curves for mean activity, expected best-of-10,
   expected hypervolume and entropy, with the pretrained model as a dashed
-  baseline.
+  baseline. Read the three groups: the **η = 0 null (black)** moves the wrong
+  way on every reward panel and *upward* on entropy; the **η = 3 runs (pink,
+  cyan)** dominate the best-of-10 and hypervolume panels; the **η = 1
+  marginal-reward runs (red, violet)** sit in between, which is the
+  signal-strength story of §4.3 in one picture.
 - **Figure B** — single-seed view at 1,000 steps. Left: expected best-of-N
   activity against budget. Middle: the gain over base ESM2 crosses over. Right:
   probability-weighted activity distributions on a log scale. Note this is the

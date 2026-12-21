@@ -147,7 +147,7 @@ def figure_a_training_curves(runs: list[Run], base: Run | None, out_dir: Path) -
         ax.set_title(title)
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=min(len(labels), 4),
-               bbox_to_anchor=(0.5, -0.20))
+               bbox_to_anchor=(0.5, -0.30))
     fig.suptitle("Figure A — training curves (exact distribution-level metrics)",
                  y=1.04, fontsize=11)
     save(fig, out_dir, "figureA_training_curves")
