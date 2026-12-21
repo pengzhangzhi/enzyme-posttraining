@@ -208,12 +208,42 @@ noise. An endpoint-only comparison at 1,000 steps would have reported "no
 difference", and the 100-step pilot caught only the start of the separation and
 understated it; the window where the effect is clean is steps 300–500.
 
-A **hypothesis, not verified**: the best-of-N weights depend on the maximum of
-the batch's *own* samples, so the reference level drifts upward as the
-distribution sharpens — a moving target with no anchor, unlike mean reward whose
-target is fixed by the reward table. If that is the cause, the fixes to try are
-a fixed reference quantile of the base distribution instead of the batch max, a
-lower learning rate, or a trust region.
+**The instability is a signal-strength pathology, and raising η removes it.**
+Re-running best-of-N at η = 3, changing nothing else:
+
+| step | 200 | 400 | 500 | 700 | 1000 |
+|---|---|---|---|---|---|
+| best-of-N, **η = 3** | **1.391** | **1.427** | **1.401** | **1.392** | **1.438** |
+| best-of-N, η = 1 (3 seeds, range) | 1.13–1.18 | 1.21–1.24 | 1.22–1.28 | 0.93–1.30 | 1.14–1.33 |
+| mean reward, η = 1 | 1.100 | 1.175 | 1.167 | 1.176 | 1.249 |
+
+η = 3 is both **much better** (final E[best-of-10] 1.4376, against 1.330 for the
+best η = 1 seed and 1.249 for mean reward) and **completely stable** — no decay
+anywhere, including the step-700 region where η = 1 seed 43 collapsed to 0.928.
+It also lifts mean activity to −0.7962, well above every η = 1 best-of-N run.
+
+An earlier hypothesis in this report — that the batch's own running maximum is a
+moving target and causes the instability — is **not supported** by this, since
+that reference is equally a moving target at η = 3. The η = 0 null supplies a
+better explanation. Writing the weight as `1 + η·ĝ`, the uniform `1` component
+*is* the null update, and §4.2 shows the null is not neutral: it actively
+degrades rewards and flattens the distribution. At η = 1 best-of-N's mean weight
+is 1.035, so roughly **97% of its gradient is the harmful null update** and only
+~3% is reward signal; the run is a weak reward signal fighting a strong
+degrading baseline, and which one wins on a given step is close to a coin flip.
+At η = 3 the reward fraction roughly triples and the pathology disappears.
+
+This single mechanism accounts for the η = 0 degradation (§4.2), the weak-weight
+diagnostic (§4.3), best-of-N's instability here, and Experiment B's reversal
+(§4.4). It also implies a concrete algorithmic fix, which is recommendation 1 in
+§9: the uniform component should not be left to dominate. Centering the marginal
+reward, or normalizing so that the *mean weight* is matched across objectives,
+would remove the problem at its root rather than by tuning η per objective.
+
+Caveat: the η = 3 best-of-N run is **one seed**. It is strong evidence that the
+instability is signal-strength-driven and removable, but the three-seed
+replication in §4.1's main table was done at η = 1, and the headline Experiment A
+comparison above should be re-run at matched mean weight before publication.
 
 **Do not use reward quantiles as the headline statistic.** `activity_p99`
 overlaps at every budget, and the best-of-N p99 is *identical across all three
@@ -600,22 +630,26 @@ budgets throughout).
 Reordered after the full-budget runs. The first two are no longer "nice to
 have" — they are needed before the Experiment B comparison means anything.
 
-1. **Fix the matched-η confound (§4.3).** At η = 1 the marginal-reward
-   objectives get ~14× less signal than the direct ones, so the current
-   cross-objective comparison is partly a comparison of effective learning
-   rates. Two options, both cheap:
-   - normalize the marginal reward by its **mean** (or standardize it) instead
-     of min-max, so that the average weight is comparable across objectives; or
-   - tune η per objective to match the mean training weight (already logged as
-     `weight_mean` in every `metrics.csv`), then compare.
+1. **Stop the uniform component from dominating.** This is the single most
+   important change, and the evidence for it is now direct: the `1` in
+   `1 + η·ĝ` is the η = 0 null update, which §4.2 shows actively degrades
+   rewards and flattens the distribution. For the marginal-reward objectives
+   the mean weight is ~1.03, so ~97% of the gradient is that harmful baseline.
+   Raising η to 3 reversed Experiment B (§4.4) and both improved *and*
+   stabilized best-of-N (§4.1). Two better fixes than tuning η per objective:
+   - **center** the marginal reward (use `ĝ − mean(ĝ)`, allowing weights below
+     1) so the reward-blind component cancels in expectation; or
+   - normalize so the **mean weight is matched** across objectives (already
+     logged as `weight_mean` in every `metrics.csv`), making matched-η a
+     matched-effort comparison.
 
-   The η = 3 re-test of hypervolume (§4.4) is the minimal version of this and
-   already reversed Experiment B's verdict, so this is not hypothetical.
-2. **Stabilize best-of-N (§4.1).** Its advantage is clear at steps 300–500 and
-   gone by step 1,000 because the seed spread explodes. Try a fixed reference
-   quantile of the *base* distribution instead of the batch's own maximum, which
-   removes the moving target; failing that, a lower learning rate or a trust
-   region. If this works it is a genuine contribution, not just a fix.
+   Either one removes the problem at its root. Note that centering means
+   allowing negative weights, which the brief deliberately excluded from v1 —
+   this result is the argument for revisiting that.
+2. **Re-run the Experiment A headline at matched mean weight, with seeds.**
+   §4.1's three-seed table is at η = 1, where best-of-N is signal-starved; the
+   single η = 3 run suggests the measured advantage is substantially
+   understated. The crossover (Figure B2) should also be regenerated this way.
 3. **Settle the training budget.** Reward gain plateaus at ~400–500 steps while
    entropy keeps falling (§4.5). Run the main comparison at 500 steps with three
    seeds; it is also where best-of-N is still stable. 1,000 steps costs diversity
