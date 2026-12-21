@@ -216,6 +216,21 @@ reward-table sha256, code version, hardware and dependency versions.
 
 ---
 
+### Comparing runs across seeds
+
+```bash
+python scripts/summarize_runs.py --runs results/full_* \
+    --baseline results/full_base_esm2 --markdown
+```
+
+Runs whose names differ only by a `_seed<NN>` suffix are grouped and reported as
+`mean ± half-range`, so a gap between methods can be read against the
+seed-to-seed spread of the same method. Tail statistics in particular
+(`activity_p99`) are noisy enough across seeds that single-run differences
+should not be trusted.
+
+---
+
 ## 7. Evaluating a checkpoint
 
 ```bash

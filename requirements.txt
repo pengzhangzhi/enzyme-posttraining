@@ -11,6 +11,7 @@ pytest>=8.0
 tqdm>=4.66
 pymoo>=0.6            # independent cross-check of the 2-D hypervolume
 biopython>=1.83
+tabulate>=0.9          # scripts/summarize_runs.py --markdown
 
 # The frozen fitness predictor runs in a SEPARATE environment (./env_multifit).
 # transformers MUST stay pinned at 4.42.4 there: the collaborator's model.py

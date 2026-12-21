@@ -226,3 +226,26 @@ def test_synthetic_best_of_n_favours_the_upper_tail():
     uniform = float(rewards.mean())
     assert float((p_mean * rewards).sum()) > uniform
     assert float((p_bon * rewards).sum()) > uniform
+
+
+def test_deduplication_gives_identical_gradients(gen, toy_table):
+    """Deduplicating repeated positions is an optimization, not a change of
+    objective: the accumulated gradient must match the un-deduplicated one,
+    including the multiplicity of repeated mutations."""
+    pos = torch.tensor([3, 3, 7, 3, 7, 1], device=gen.device)
+    aa = torch.tensor([1, 1, 2, 4, 2, 0], device=gen.device)
+    w = torch.tensor([1.0, 2.0, 1.5, 1.0, 1.2, 1.8], device=gen.device)
+
+    def grads(dedup: bool):
+        gen.model.zero_grad(set_to_none=True)
+        logits = gen._logits_for_batch(pos, deduplicate=dedup, amp=False)
+        ce = F.cross_entropy(logits, aa, reduction="none")
+        (w * ce).mean().backward()
+        g = torch.cat([p.grad.flatten().clone()
+                       for p in gen.model.parameters() if p.grad is not None])
+        gen.model.zero_grad(set_to_none=True)
+        return g
+
+    a, b = grads(True), grads(False)
+    assert torch.allclose(a, b, atol=1e-5, rtol=1e-3), \
+        f"max abs diff {float((a - b).abs().max()):.3e}"

@@ -31,6 +31,7 @@ PALETTE = {
     "scalarized": "#059669",      # green
     "hypervolume": "#7c3aed",     # violet
     "mean_expression": "#d97706",  # amber
+    "eta0": "#be123c",            # rose   - the reward-blind null control
 }
 LABELS = {
     "base": "Base ESM2 (no post-training)",
@@ -39,6 +40,7 @@ LABELS = {
     "scalarized": "Scalarized (0.5/0.5)",
     "hypervolume": "Hypervolume",
     "mean_expression": "Mean expression",
+    "eta0": "Null control ($\\eta=0$)",
 }
 
 plt.rcParams.update({
@@ -84,7 +86,7 @@ class Run:
         self.dist = pd.read_csv(dp) if dp.exists() else None
 
     def _infer_key(self) -> str:
-        for k in ("mean_expression", "mean_activity", "best_of_n",
+        for k in ("eta0", "mean_expression", "mean_activity", "best_of_n",
                   "scalarized", "hypervolume", "base"):
             if k in self.name:
                 return k
