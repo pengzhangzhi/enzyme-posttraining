@@ -288,6 +288,11 @@ printed digit, for every model.
 - 203–242 of 256 sampled mutations unique per batch at step 1,000.
 - Metrics reproduce **bit-identically** from a saved checkpoint (0.00e+00 on every
   metric), so every number here is recoverable from `checkpoint_last/`.
+- The base model was evaluated twice in two independent runs (the 100-step and
+  1,000-step sweeps, separate processes). **All 63 metrics agreed to
+  0.000e+00.** Because evaluation enumerates the whole 19L distribution rather
+  than sampling it, every reported quantity is exactly reproducible, not
+  reproducible up to Monte-Carlo error.
 
 ---
 

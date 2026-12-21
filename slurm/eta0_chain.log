@@ -1,0 +1,3 @@
+starting eta0 on visible device 0
+/work/zp70/enzyme-posttraining/env/lib/python3.11/site-packages/transformers/utils/hub.py:111: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
