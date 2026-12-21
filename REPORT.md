@@ -443,28 +443,48 @@ budgets throughout).
 
 ## 9. Recommended next experiments
 
-In priority order.
+Reordered after the full-budget runs. The first two are no longer "nice to
+have" — they are needed before the Experiment B comparison means anything.
 
-1. **1,000 steps × 3 seeds for all objectives** (~25 GPU-minutes total at the
-   measured throughput). This is the main comparison and the pilots are too
-   short to separate the methods confidently.
-2. **η sweep {0, 0.1, 0.5, 1, 3}** at the full budget. η = 0 is the essential
-   null: it isolates how much of any change is reward-driven versus plain
-   self-training sharpening.
-3. **Five-fold-ensemble reward** vs single fold, same objectives. Directly
-   addresses the coverage problem in section 5, and tests whether the ranking of
-   objectives is robust to the reward model.
-4. **Screening-budget ablation** on the best-of-N objective: train with
-   N ∈ {1, 5, 10, 20, 50} and evaluate the whole best-of-N curve. If the theory
-   is right, training-N should determine where on the curve a model wins; this
-   is the cleanest test of the paper's distribution-level claim.
-5. **Reference groups M ∈ {8, 32, 128}** — cheap, and tells you how much
-   estimator variance matters.
-6. **Held-out-evaluation reward**: evaluate every post-trained model's
-   probability mass against the fold-0 **test** labels only, reporting coverage
-   alongside, to see whether predictor-reward gains survive on honest data.
+1. **Fix the matched-η confound (§4.2).** At η = 1 the marginal-reward
+   objectives get ~14× less signal than the direct ones, so the current
+   cross-objective comparison is partly a comparison of effective learning
+   rates. Two options, both cheap:
+   - normalize the marginal reward by its **mean** (or standardize it) instead
+     of min-max, so that the average weight is comparable across objectives; or
+   - tune η per objective to match the mean training weight (already logged as
+     `weight_mean` in every `metrics.csv`), then compare.
 
----
+   An η = 3 re-test of hypervolume and best-of-N is already configured
+   (`--eta 3`) and is the minimal version of this.
+2. **Stabilize best-of-N (§4.1).** Its advantage is clear at steps 200–500 and
+   gone by step 1,000 because the seed spread explodes. Try a fixed reference
+   quantile of the *base* distribution instead of the batch's own maximum, which
+   removes the moving target; failing that, a lower learning rate or a trust
+   region. If this works it is a genuine contribution, not just a fix.
+3. **Settle the training budget.** Reward gain plateaus at ~400–500 steps while
+   entropy keeps falling (§4.4). Run the main comparison at 500 steps with three
+   seeds; it is also where best-of-N is still stable. 1,000 steps costs diversity
+   for no reward.
+4. **Five-fold ensemble reward** (`configs/ensemble_*.yaml`, table already
+   built). Tests whether the ranking of objectives survives a reward model that
+   has not memorised three quarters of the search space (§5).
+5. **η sweep {0, 0.1, 0.5, 1, 3}** at the chosen budget. The η = 0 null
+   (`configs/eta0_null.yaml`) is the essential one: it isolates how much of any
+   gain is reward-driven versus plain self-distillation sharpening. Do not
+   publish a reward gain without it.
+6. **Screening-budget ablation** on best-of-N: train with N ∈ {1, 5, 10, 20, 50}
+   and evaluate the whole best-of-N curve. If the theory is right, training-N
+   should determine where on the curve each model wins. This is the cleanest
+   available test of the distribution-level claim and the pilot already shows the
+   crossover shape (Figure B, middle panel).
+7. **Entropy or KL regularization.** §4.4 shows the simplest form collapses the
+   conditional distribution from ~9 to ~2.2 effective substitutions per position.
+   The brief deliberately excluded these for v1; the data now motivates adding
+   them.
+8. **Held-out-only evaluation**: score each post-trained model's probability mass
+   against fold-0 **test** labels alone, reporting the 18.4% coverage alongside,
+   to see whether predictor-reward gains survive on honest data.
 
 ## 10. Reproducing everything
 
