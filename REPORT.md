@@ -421,29 +421,56 @@ of positions. This is the quantified version of the collaborator's warning that
 and it is the main reason not to read these reward gains as biology.
 Per-position values are in `results/per_position_accuracy_fold0.csv`.
 
-### Coverage of the generated distribution — **verified**
-
-For the mean-reward model, 95.9 % of generated probability mass lands on
-mutations that have *some* measured label, but only **18.4 %** on honestly
-held-out ones. Conditional-on-measured metrics therefore describe almost the
-whole distribution; conditional-on-held-out metrics describe less than a fifth
-of it, and are reported with that coverage attached in
-`results/predictor_analysis_fold0.json`.
-
 ### The improvement does transfer across folds — **verified, with a caveat**
 
-Mean-reward post-training was scored under the other folds' predictors
-(all five folds are cached over the full 19L space):
+Every post-trained model was re-scored under all five folds' predictors (all
+five are cached over the full 19L space). Fold 0 was the training reward;
+folds 1–4 never influenced training. Δ mean activity vs base ESM2, 1,000 steps:
 
-| reward used for evaluation | Δ mean activity vs base | Δ mean expression vs base |
-|---|---|---|
-| fold 0 (**the training reward**) | +0.1256 | +0.1172 |
-| fold 1 | +0.1263 | +0.1023 |
-| fold 2 | +0.1415 | +0.1162 |
+| method | fold 0 (training) | fold 1 | fold 2 | fold 3 | fold 4 | mean of 1–4 | retained |
+|---|---|---|---|---|---|---|---|
+| scalarized | +0.4186 | +0.3916 | +0.4322 | +0.3761 | +0.4181 | **+0.4045** | 97% |
+| mean reward | +0.3226 | +0.2704 | +0.2815 | +0.3003 | +0.2862 | **+0.2846** | 88% |
+| best-of-10 | +0.0053 | +0.0066 | +0.0088 | −0.0189 | −0.0303 | −0.0085 | — |
+| hypervolume | −0.0330 | −0.0487 | −0.0432 | −0.0805 | −0.0902 | −0.0656 | — |
+| **η = 0 null** | **−0.3958** | −0.3823 | −0.4534 | −0.4076 | −0.4286 | **−0.4180** | — |
 
-The gain is not an artefact of the particular fold being optimized. **Caveat:**
-the five cross-validation folds share 4/5 of their training data, so this is a
-consistency check, not independent validation.
+**88–97% of the reward gain survives evaluation under predictors that were not
+used to produce it**, so the improvement is not an artefact of optimizing one
+particular fold's idiosyncrasies. Best-of-N's ~zero and hypervolume's slightly
+negative mean-activity change also reproduce across folds, as does the null
+control's degradation — the method's failures transfer as reliably as its
+successes, which is what makes the transfer measurement credible.
+
+**Caveat, and it is a real one:** the five cross-validation folds are splits of
+the *same* 6,387 measured variants and share 4/5 of their training data, and
+their predictions agree at Spearman 0.94. This is therefore a consistency check
+against predictor-fitting noise, **not** independent validation and **not**
+evidence about true biological fitness. A higher cross-fold reward does not
+establish higher activity in the assay.
+
+### Coverage of the generated distribution — **verified**
+
+Around 96% of generated probability mass lands on mutations that have *some*
+measured label, but only ~18–20% on honestly held-out ones. Conditional-on-
+measured metrics therefore describe almost the whole distribution;
+conditional-on-held-out metrics describe less than a fifth of it, and are
+reported with that coverage attached in `results/predictor_analysis_full.json`.
+Post-training barely moves these numbers:
+
+| model | mass on measured | mass on held-out | mass on never-measured |
+|---|---|---|---|
+| base ESM2 | 0.9575 | 0.1849 | 0.0425 |
+| mean reward | 0.9584 | 0.1975 | 0.0416 |
+| best-of-10 | 0.9663 | 0.1890 | 0.0337 |
+| η = 0 null | 0.9448 | 0.1861 | 0.0552 |
+
+Post-training does not move mass into the unmeasured 7.6% of the mutation
+space — if anything it moves slightly *away* from it. So the reward gains are
+being realised on mutations the predictor has seen, which is exactly where
+§5's per-position accuracy numbers say it is least trustworthy at the
+within-position level. Any conditional metric above must be read together with
+the 18–20% held-out coverage.
 
 Held-out labels were used for analysis only. They were never used during
 post-training, and no checkpoint was selected using them (fixed training
@@ -601,15 +628,26 @@ STEPS=1000 bash scripts/run_pilots.sh             # full budget
 
 # 4. figures
 python plot_results.py \
-    --runs pilot_mean_activity pilot_best_of_n pilot_scalarized pilot_hypervolume \
-    --base pilot_base_esm2 --out results/figures
+    --runs full_mean_activity full_best_of_n full_scalarized full_hypervolume \
+           full_mean_expression full_eta0_null \
+    --base full_base_esm2 --out results/figures
 
-# 5. predictor generalization analysis
+# the crossover figure: reads the N sweep at step 500 and bands the seed range
+python plot_results.py --figures B2 --crossover-step 500 \
+    --crossover-group "mean_activity=full_mean_activity,full_mean_activity_seed43,full_mean_activity_seed44" \
+    --crossover-group "best_of_n=full_best_of_n,full_best_of_n_seed43,full_best_of_n_seed44" \
+    --runs full_mean_activity --base full_base_esm2
+
+# 5. predictor generalization analysis, scored under all five folds
 python scripts/predictor_analysis.py \
-    --runs results/pilot_mean_activity results/pilot_best_of_n \
-           results/pilot_scalarized results/pilot_hypervolume \
-    --base results/pilot_base_esm2 --fold 0 \
-    --out results/predictor_analysis_fold0.json
+    --runs results/full_mean_activity results/full_best_of_n \
+           results/full_scalarized results/full_hypervolume results/full_eta0_null \
+    --base results/full_base_esm2 --fold 0 --other-folds 0 1 2 3 4 \
+    --out results/predictor_analysis_full.json
+
+# 6. cross-seed summary table
+python scripts/summarize_runs.py --runs results/full_* \
+    --baseline results/full_base_esm2 --markdown
 ```
 
 Exact per-run provenance (seed, model, predictor checkpoint and fold, reward
