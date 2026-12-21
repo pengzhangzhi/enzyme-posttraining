@@ -80,7 +80,9 @@ def reward_quantile(probs: torch.Tensor, values: torch.Tensor, q: float) -> floa
     order = torch.argsort(r)
     r, p = r[order], p[order]
     cdf = (p.cumsum(0) / p.sum())
-    idx = int(torch.searchsorted(cdf, torch.tensor(q, dtype=torch.float64)))
+    idx = int(torch.searchsorted(
+        cdf, torch.tensor(q, dtype=torch.float64, device=cdf.device)
+    ))
     return float(r[min(idx, r.numel() - 1)])
 
 

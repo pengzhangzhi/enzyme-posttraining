@@ -1,0 +1,336 @@
+# Post-training generative models for scientific discovery — enzyme engineering
+
+Reward-weighted post-training of ESM2 for **single-point enzyme mutation
+design**, where the *same* algorithm optimizes different scientific-discovery
+objectives and only the per-sample reward weight changes.
+
+Target: **OXDA_RHOTO** (D-amino acid oxidase, *Rhodotorula toruloides*), two
+objectives — enzyme **activity** and **expression**.
+
+Supporting experiments for the manuscript *How to Post-Train Generative Models
+for Scientific Discovery?*
+
+---
+
+## 1. The hypotheses we are testing
+
+Different downstream applications want different *properties of the generated
+distribution*, not just a higher mean:
+
+| Experiment | Objective | Hypothesis |
+|---|---|---|
+| **A** | expected best-of-$N$ activity | Best-of-$N$ post-training produces a more favourable **upper tail** of the activity distribution than mean-reward post-training, which is what matters when you screen $N$ candidates. |
+| **B** | expected hypervolume of $N$ mutants | Hypervolume post-training captures **complementary activity/expression trade-offs** better than a fixed 0.5/0.5 scalarization. |
+
+Neither is assumed. Both are tested, and mean-reward maximization is the
+baseline that has to be beaten.
+
+### The whole method
+
+```python
+x    = generator.sample(B)                                  # fresh on-policy rollout
+g    = objective.marginal_reward(reward_fn(x))              # objective-specific
+loss = ((1 + eta * minmax_norm(g)) * generator.ce_loss(x)).mean()
+```
+
+That is all of it (`train.py::train_step`). Weights always lie in
+$[1, 1+\eta]$ and are always detached. There is deliberately **no** KL
+regularizer, PPO/GRPO, replay buffer, negative weight, reference anchor or
+entropy bonus — we are testing the simplest form first. Everything else in this
+repository is predictor integration, evaluation and experiment infrastructure.
+
+---
+
+## 2. How the predictor is integrated
+
+The reward is the collaborator's frozen **MultiFit 2-head joint model** (shared
+`esm2_t33_650M_UR50D` encoder, one LM head per assay), distributed as
+`multifit_OXDA_RHOTO_for_fred.zip` with five cross-validation folds.
+
+It is **never imported**. `scripts/prepare_rewards.py` shells out to the
+collaborator's own `code/predict.py` in a separate, pinned environment
+(`transformers==4.42.4` — `model.py` subclasses transformers' internal ESM
+classes, so the pin is load-bearing), scores every mutant once, and writes a
+CSV. Post-training then only reads that table.
+
+```
+scripts/prepare_rewards.py  ->  data/predictions_fold0.csv  ->  rewards.RewardTable
+         (env_multifit)                  (cached)                    (env)
+```
+
+Because generation is restricted to single substitutions, the search space is
+only $19L = 19 \times 364 = 6{,}916$ sequences, so caching is exact and
+complete — the predictor never runs during ESM2 training.
+
+### Reward interface
+
+```python
+class RewardTable:
+    def __call__(self, positions, amino_acids) -> Tensor:   # [B, 2] activity, expression
+    def normalize(self, rewards)             -> Tensor      # fixed min-max bounds
+```
+
+To swap in a different fold, a five-fold ensemble, improved predictors,
+experimental measurements, or another enzyme target, replace the CSV. Nothing
+in `generator.py`, `objectives.py`, `metrics.py` or `train.py` changes.
+
+---
+
+## 3. Setup
+
+```bash
+# post-training environment (ESM2-35M, torch 2.6, transformers 4.54.1)
+micromamba create -y -p ./env -c conda-forge python=3.11 pip
+./env/bin/pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+./env/bin/pip install transformers==4.54.1 pandas numpy scipy matplotlib pyyaml pytest tqdm pymoo biopython
+
+# predictor environment (pinned; only needed to build the reward table)
+micromamba create -y -p ./env_multifit -c conda-forge python=3.10 pip
+./env_multifit/bin/pip install torch --index-url https://download.pytorch.org/whl/cu121
+./env_multifit/bin/pip install "transformers==4.42.4" "numpy<2" "pandas>=2.1,<3" \
+    "scikit-learn>=1.3,<1.7" "scipy>=1.11" pyyaml tqdm
+```
+
+`requirements.txt` lists the post-training dependencies.
+
+---
+
+## 4. Preparing or replacing the reward table
+
+```bash
+python scripts/prepare_rewards.py \
+    --predictor-dir /path/to/multifit_OXDA_RHOTO_for_fred \
+    --fold 0
+```
+
+This enumerates all 6,916 single mutants, scores them with that fold's
+checkpoint, and writes:
+
+| file | contents |
+|---|---|
+| `data/predictions_fold0.csv` | `mutation,position,wt_aa,mut_aa,sequence,activity,expression,activity_normalized,expression_normalized` |
+| `data/predictions_fold0.meta.json` | wild-type checksum, checkpoint + its sha256, fold, score directions, fixed normalization bounds, counts, environment, split recipe |
+| `data/raw_predictor_output_fold0.csv` | the predictor's own output, unmodified |
+| `data/measured_labels_fold0.csv` | ProteinGym labels + that fold's train/val/test membership (**never used during post-training**) |
+
+Useful flags: `--fold {0..4}`, `--device`, `--batch-size`,
+`--skip-predict` (rebuild the table from an existing raw output).
+
+**The prediction CSVs are gitignored** — they are the collaborator's
+unpublished predictor output. Regenerate them locally with the command above.
+
+### What is validated before training can start
+
+`RewardTable` refuses to load a table that fails any of:
+
+- every sequence exactly one substitution from wild type, at the annotated position;
+- `wt_aa` annotations consistent with the wild-type sequence (catches off-by-one indexing);
+- mutation ids consistent with their own fields;
+- all 19L mutations present — **missing predictions raise, they are never
+  silently given zero reward**;
+- no duplicate mutation ids, no wild-type "mutations", no non-canonical residues;
+- all rewards finite.
+
+Normalization bounds are computed once from the full table and stay fixed; the
+two properties are never normalized per batch.
+
+---
+
+## 5. How mutation sampling works
+
+$p(\text{position},\text{aa}) = p(\text{position}) \cdot p_\theta(\text{aa}\mid\text{position})$
+with $p(\text{position}) = 1/L$ **fixed by construction**. Post-training learns
+*which substitution* to propose at a position, never which position to mutate.
+
+Per sample: pick a position uniformly → replace it with `<mask>` → run ESM2 →
+take the logits at the masked token → exclude the wild-type residue and all
+non-canonical tokens → softmax over the remaining **19** amino acids → sample.
+
+Implementation details that matter:
+
+- the residue→token offset is **inferred and verified**, not assumed (BOS/EOS);
+- sampling and `ce_loss` use the identical amino-acid restriction and temperature,
+  so the cross entropy is the exact NLL of the sampling distribution;
+- cross entropy is computed only at the masked residue and returned **per sample**;
+- sampling runs under `no_grad`; logits are recomputed with gradients for training;
+- dropout is disabled permanently (`model.eval()`) so sampling and training
+  distributions match;
+- no gradient flows through the sampled amino-acid identity;
+- repeated positions in a batch are deduplicated for the forward pass while the
+  multiplicity of sampled mutations is preserved in the objective.
+
+---
+
+## 6. Running each objective
+
+```bash
+python train.py --config configs/mean_activity.yaml     # expected activity
+python train.py --config configs/best_of_n.yaml         # expected best-of-10 activity
+python train.py --config configs/scalarized.yaml        # 0.5 activity + 0.5 expression
+python train.py --config configs/hypervolume.yaml       # expected hypervolume of 10
+python train.py --config configs/mean_expression.yaml   # expression-only diagnostic
+```
+
+All pilots plus the base-ESM2 baseline in one go:
+
+```bash
+bash scripts/run_pilots.sh                     # 100 steps, seed 42
+STEPS=1000 bash scripts/run_pilots.sh          # full budget
+STEPS=1000 SEED=43 bash scripts/run_pilots.sh  # replicate seeds: 43, 44
+```
+
+CLI overrides: `--run-name`, `--seed`, `--num-steps`, `--eta`, `--resume`.
+
+Every run writes `results/<run_name>/`:
+
+```
+config.yaml              run_metadata.json     metrics.csv
+final_metrics.json       summary.md            mutation_distribution.csv
+checkpoint_last/         figures/
+```
+
+`metrics.csv` logs step, weighted loss, gradient norm, weight mean/min/max,
+batch activity and expression, number of unique sampled mutations, wall-clock
+time, and every evaluation metric at the evaluation interval.
+`run_metadata.json` records seed, model id, predictor checkpoint and fold,
+reward-table sha256, code version, hardware and dependency versions.
+
+---
+
+## 7. Evaluating a checkpoint
+
+```bash
+python evaluate.py --checkpoint results/best_of_n/checkpoint_last --exact-hv \
+    --out metrics.json --export-distribution dist.csv
+python evaluate.py --base          # the pretrained ESM2 baseline
+```
+
+The mutation space is small enough to enumerate, so **most metrics are exact**,
+with no sampling noise:
+
+- `generator.enumerate_probabilities()` → the full $[L, 20]$ conditional
+  distribution, asserted to sum to one per position, to sum to one jointly, to
+  put exactly zero mass on wild-type substitutions, and to keep the position
+  marginal uniform;
+- **expected reward** — $\sum p\cdot r$;
+- **expected best-of-$N$** — exactly, via $\sum_i r_{(i)}(F_i^N - F_{i-1}^N)$,
+  for $N \in \{1,2,5,10,20,50,100\}$, in float64;
+- **discovery probability** — $1-(1-p_{\text{success}})^N$ at thresholds taken
+  from the *pretrained* model's reward quantiles before training, so they are
+  identical across methods;
+- **expected hypervolume** — Monte Carlo with ≥10,000 groups and **common random
+  numbers** across models, plus an exact finite-landscape computation
+  ($\mathbb{E}[\mathrm{HV}] = \sum_{a,b} \Delta x_a \Delta y_b (1-(1-S_{ab})^N)$);
+- **diversity** — joint entropy, mean conditional amino-acid entropy, effective
+  support size, expected unique mutations within a budget, substitution
+  frequencies. The position distribution is fixed, so uniform position coverage
+  is *not* learned diversity and is reported only as the constant $\log L$ term.
+
+---
+
+## 8. Figures
+
+```bash
+python plot_results.py \
+    --runs pilot_mean_activity pilot_best_of_n pilot_scalarized pilot_hypervolume \
+    --base pilot_base_esm2 \
+    --out results/figures
+```
+
+PDF and PNG are written for each: **A** training curves, **B** best-of-$N$
+results, **C** multi-objective results and Pareto fronts, **D** distribution
+diagnostics (predictor accuracy by position, entropy change by position,
+predicted fitness across positions).
+
+---
+
+## 9. Changing hyperparameters
+
+Edit `configs/default.yaml` (all objective configs inherit from it via `_base_`)
+or override on the CLI. Initial settings:
+
+| parameter | value | | parameter | value |
+|---|---|---|---|---|
+| generator | ESM2-35M, full fine-tune | | reward weight $\eta$ | 1.0 |
+| mutations / sequence | 1 | | screening budget $N$ | 10 |
+| position sampling | uniform | | reference groups $M$ | 32 |
+| temperature | 1.0 | | pilot / full steps | 100 / 1000 |
+| rollout batch $B$ | 256 | | log / eval / ckpt interval | 10 / 25 / 100 |
+| learning rate | 1e-5 constant | | seeds | 42, 43, 44 |
+| optimizer | AdamW, wd 0 | | mixed precision | bf16 rollouts+training |
+
+Ablations are config changes only:
+
+| ablation | values |
+|---|---|
+| `eta` | 0, 0.1, 0.5, 1, 3 |
+| `N` (budget) | 1, 5, 10, 20, 50 |
+| `batch_size` | 64, 128, 256, 512 |
+| `M` | 8, 32, 128 |
+| `learning_rate` | 3e-6, 1e-5, 3e-5 |
+| `predictions_csv` | single fold vs five-fold ensemble |
+
+`micro_batch_size` controls gradient accumulation; it must divide
+`batch_size`, and accumulation reproduces the full weighted batch mean exactly
+(tested).
+
+---
+
+## 10. Tests
+
+```bash
+./env/bin/python -m pytest tests/ -q
+```
+
+Covers mutation validity, uniform positions, wild-type exclusion, sampling/loss
+agreement, reward lookup and every validation failure mode, weight bounds,
+best-of-$N$ reduction at $N=1$ and monotonicity, hypervolume against
+hand-computed examples and **pymoo**, exact-vs-Monte-Carlo agreement, gradient
+finiteness and detachment, gradient-accumulation equivalence, and the
+$\eta = 0$ null. Synthetic cases validate the implementation only — they are
+never used as scientific results.
+
+---
+
+## 11. Current limitations
+
+- **Predictor rewards are not measured fitness.** A higher training-predictor
+  reward does not establish higher true biological fitness.
+- **The predictor has seen most of the search space.** All 6,387 measured
+  variants are single mutants inside the 19L space (92.3% coverage), and 5,109
+  of them are in fold 0's train+val split. Post-training reward is therefore
+  largely an in-distribution quantity for the reward model. Held-out labels are
+  never used for training or checkpoint selection, but the honest
+  generalization check is the fold-0 **test** split (1,278 variants) and the
+  other folds.
+- Predictor accuracy varies by residue position; `evaluate.py`/Figure D report
+  it per position where ≥5 held-out labels exist.
+- Cross-validation folds share training data, so cross-fold agreement is **not**
+  independent validation.
+- Single substitutions only; no indels or length changes.
+- Position distribution is uniform and fixed — this framework does not learn
+  where to mutate.
+- One seed per objective in the pilots; replicate seeds are configured but the
+  reported pilots are single-seed.
+
+---
+
+## 12. Layout
+
+```
+generator.py    ESM2 init, mutation sampling, masked CE, exact enumeration
+rewards.py      cached landscape, coverage validation, fixed normalization
+objectives.py   mean / best-of-N / scalarized / hypervolume marginal rewards,
+                reference sampling, exact 2-D hypervolume
+metrics.py      expected reward, exact best-of-N, discovery probability,
+                expected hypervolume, entropy and diversity
+train.py        shared post-training loop, config, checkpointing, logging
+evaluate.py     full checkpoint evaluation, distribution export
+plot_results.py figures A-D from saved results
+scripts/        prepare_rewards.py (predictor integration), run_pilots.sh
+configs/        default.yaml + one per objective
+tests/          unit tests
+```
+
+See [`REPORT.md`](REPORT.md) for what has been run, what was verified, the pilot
+results and the outstanding tasks.

@@ -1,0 +1,19 @@
+# Post-training environment (./env).  Install torch first from the CUDA index:
+#   pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+torch==2.6.0
+transformers==4.54.1
+numpy>=1.26
+pandas>=2.0
+scipy>=1.11
+matplotlib>=3.8
+pyyaml>=6.0
+pytest>=8.0
+tqdm>=4.66
+pymoo>=0.6            # independent cross-check of the 2-D hypervolume
+biopython>=1.83
+
+# The frozen fitness predictor runs in a SEPARATE environment (./env_multifit).
+# transformers MUST stay pinned at 4.42.4 there: the collaborator's model.py
+# subclasses transformers' internal ESM classes.  See README section 3.
+#   torch (cu121), transformers==4.42.4, numpy<2, pandas>=2.1,<3,
+#   scikit-learn>=1.3,<1.7, scipy>=1.11, pyyaml, tqdm
