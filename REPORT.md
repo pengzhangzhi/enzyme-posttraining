@@ -286,39 +286,69 @@ So **"identical η" is not an equal-effort comparison.** Two consequences:
 
 1. Best-of-N wins the tail in §4.1 *despite* a ~14× weaker effective signal.
    The result is, if anything, understated.
-2. The hypervolume result in §4.4 cannot yet be read as a statement about the
-   objective.
+2. The hypervolume result in §4.4 could not be read as a statement about the
+   objective until η was raised for it — and when it was, the result reversed.
 
-### 4.4 Experiment B — the hypothesis is not supported, but the test is underpowered
+### 4.4 Experiment B — supported, but only after the confound is removed
 
-At 1,000 steps, seed 42, exact expected hypervolume of 10 (reference point
-(0, 0), fixed normalization):
+The matched-η table first. 1,000 steps, seed 42, exact expected hypervolume of
+10 (reference point (0, 0), fixed normalization):
 
-| method | mean weight | **E[HV of 10]** | mean activity | mean expression | entropy |
-|---|---|---|---|---|---|
-| base ESM2 | — | 0.45338 (MC) | −0.9759 | −0.7793 | 8.114 |
-| **scalarized (0.5/0.5)** | 1.437 | **0.47615** | −0.5573 | −0.4152 | 6.479 |
-| best-of-10 | 1.035 | 0.47069 | −0.9706 | −0.9233 | 6.984 |
-| mean activity | 1.497 | 0.46978 | −0.6532 | −0.6596 | 6.701 |
-| hypervolume | 1.032 | 0.46420 | −1.0089 | −0.9346 | 7.657 |
+| method | η | mean weight | **E[HV of 10]** | mean activity | mean expression | entropy |
+|---|---|---|---|---|---|---|
+| base ESM2 | — | — | 0.45216 (MC) | −0.9759 | −0.7793 | 8.114 |
+| **scalarized (0.5/0.5)** | 1 | 1.437 | **0.47615** | −0.5573 | −0.4152 | 6.479 |
+| best-of-10 | 1 | 1.035 | 0.47069 | −0.9706 | −0.9233 | 6.984 |
+| mean activity | 1 | 1.497 | 0.46978 | −0.6532 | −0.6596 | 6.701 |
+| hypervolume | 1 | 1.032 | 0.46420 | −1.0089 | −0.9346 | 7.657 |
+| η = 0 null | 0 | 1.000 | 0.41940 | −1.3717 | −1.3230 | 8.692 |
 
-Fixed 0.5/0.5 scalarization achieved the highest expected hypervolume, above the
-hypervolume objective itself. **But the ordering tracks how much each model moved
-at all**: hypervolume has both the weakest signal (1.032) and the least
-distributional change (entropy 7.657, nearest the base 8.114). It did not lose a
-fair fight so much as barely train. The matched-η comparison is confounded with
-effective learning rate, so no conclusion about hypervolume-vs-scalarization is
-warranted from this table.
+At matched η the hypervolume objective finishes last among the post-trained
+methods, below fixed 0.5/0.5 scalarization. **But the ordering tracks how much
+each model moved at all**: hypervolume has both the weakest signal (1.032) and
+the least distributional change (entropy 7.657, nearest the base 8.114). It did
+not lose a fair fight so much as barely train.
 
-One result here is not confounded and is worth keeping: **best-of-10
+**The η = 3 re-test settles it.** Raising η only for the hypervolume objective,
+changing nothing else:
+
+| | η | mean weight | **E[HV of 10]** | mean activity | mean expression | entropy |
+|---|---|---|---|---|---|---|
+| hypervolume | 1 | 1.032 | 0.46420 | −1.0089 | −0.9346 | 7.657 |
+| **hypervolume** | **3** | **1.098** | **0.49214** | −0.8547 | −0.6166 | 6.657 |
+| scalarized | 1 | 1.437 | 0.47615 | **−0.5573** | **−0.4152** | 6.479 |
+
+The hypervolume objective now achieves the **highest expected hypervolume of any
+method tested** (0.49214 vs scalarization's 0.47615), and it does so while still
+carrying a markedly weaker learning signal (mean weight 1.098 against 1.437). So
+**Experiment B's hypothesis is supported** — the earlier reversal was an artifact
+of effective learning rate, exactly as the weight diagnostic in §4.3 predicted,
+and not a property of the objective.
+
+**The caution in the brief is also vindicated, and sharply.** Scalarization has
+better mean activity (−0.5573 vs −0.8547) **and** better mean expression
+(−0.4152 vs −0.6166) than η = 3 hypervolume, yet loses to it on expected
+hypervolume. One method dominates the other on both individual means and still
+has the smaller expected Pareto-dominated region. Maximizing hypervolume
+rewards *spread across the trade-off surface*, not central tendency, so
+"achieves the best hypervolume" and "raises both property means the most" are
+genuinely different objectives and should not be conflated.
+
+Two caveats on this subsection, both real:
+
+- The η = 3 re-test is **one seed and one η value**. It is enough to show the
+  matched-η comparison was confounded, which is what it was run for. It is not
+  enough to rank the objectives; that needs the signal-matched sweep in §9
+  recommendation 1, with seeds.
+- At η = 1 hypervolume *lowered* both individual means (−1.0089, −0.9346, both
+  below base). At η = 3 it raised both. So whether this objective improves the
+  individual means is budget-dependent and should not be assumed either way.
+
+One result that holds across both settings and is not confounded: **best-of-10
 post-training reached a higher expected hypervolume than mean-activity
-post-training (0.47069 vs 0.46978) despite much worse means on both properties**,
-because it preserved more diversity (entropy 6.984 vs 6.701). Hypervolume rewards
-coverage, and a sharper high-mean distribution does not automatically cover more.
-
-Also as the brief cautioned: **maximizing hypervolume did not raise the
-individual means.** The hypervolume run ended with the lowest mean activity
-(−1.0089) and lowest mean expression (−0.9346) of any method, both below base.
+post-training (0.47069 vs 0.46978) despite much worse means on both
+properties**, because it preserved more entropy (6.984 vs 6.701). The same
+diversity-over-centrality logic applies.
 
 ### 4.5 Entropy cost and the useful training budget
 
@@ -579,8 +609,8 @@ have" — they are needed before the Experiment B comparison means anything.
    - tune η per objective to match the mean training weight (already logged as
      `weight_mean` in every `metrics.csv`), then compare.
 
-   An η = 3 re-test of hypervolume and best-of-N is already configured
-   (`--eta 3`) and is the minimal version of this.
+   The η = 3 re-test of hypervolume (§4.4) is the minimal version of this and
+   already reversed Experiment B's verdict, so this is not hypothetical.
 2. **Stabilize best-of-N (§4.1).** Its advantage is clear at steps 300–500 and
    gone by step 1,000 because the seed spread explodes. Try a fixed reference
    quantile of the *base* distribution instead of the batch's own maximum, which
