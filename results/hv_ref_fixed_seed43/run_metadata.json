@@ -1,14 +1,14 @@
 {
   "config": {
-    "run_name": "dettest_A",
-    "seed": 42,
+    "run_name": "hv_ref_fixed_seed43",
+    "seed": 43,
     "device": "cuda",
     "model_name": "facebook/esm2_t12_35M_UR50D",
     "wild_type_fasta": "data/wild_type.fasta",
     "predictions_csv": "data/predictions_fold0.csv",
     "predictor_fold": 0,
-    "objective": "best_of_n",
-    "eta": 100.0,
+    "objective": "hypervolume",
+    "eta": 60.0,
     "N": 10,
     "M": 32,
     "alpha": 0.5,
@@ -16,14 +16,14 @@
       0.0,
       0.0
     ],
-    "reference_mode": "onpolicy",
+    "reference_mode": "fixed",
     "reference_update_interval": 100,
     "weighting": "affine",
     "batch_size": 256,
     "micro_batch_size": 256,
     "learning_rate": 1e-05,
     "weight_decay": 0.0,
-    "num_steps": 30,
+    "num_steps": 500,
     "temperature": 1.0,
     "amp": true,
     "grad_clip": null,
@@ -31,8 +31,8 @@
     "log_interval": 10,
     "eval_interval": 25,
     "checkpoint_interval": 100,
-    "snapshot_interval": 0,
-    "deterministic": true,
+    "snapshot_interval": 100,
+    "deterministic": false,
     "results_dir": "results",
     "eval": {
       "n_values": [
@@ -82,12 +82,12 @@
     "expression_q0.99": 2.03667950630188
   },
   "environment": {
-    "code_version": "d7fb4e0-dirty",
+    "code_version": "1314e21-dirty",
     "python": "3.11.18",
     "torch": "2.6.0+cu124",
     "transformers": "4.54.1",
     "platform": "Linux-5.14.0-687.66.1.el9_8.x86_64-x86_64-with-glibc2.34",
-    "node": "dcc-h200-gpu-ferc-l-e36-1",
+    "node": "dcc-h200-gpu-ferc-l-ac46-17",
     "cuda_available": true,
     "gpu": "NVIDIA H200",
     "gpu_count": 1

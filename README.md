@@ -385,6 +385,37 @@ scientific results.
 
 ---
 
+### Reproducibility: the seed is not enough
+
+`seed` is recorded in every run's config, but on its own it does **not**
+reproduce a run. `train.py` sets `torch.manual_seed`, while CUDA reductions
+and atomics stay non-deterministic by default. Measured: `bon_eta100` at
+seed 42 gave E[best-of-10] = 1.59222 on one run and 1.57898 on another, with
+identical config, seed, torch build and GPU model. That gap is two thirds of
+the three-seed standard deviation, so most of the apparent seed variance in
+the reported numbers is run-to-run non-determinism, not seed.
+
+Set `deterministic: true` to pin a run. It sets `CUBLAS_WORKSPACE_CONFIG`,
+enables `torch.use_deterministic_algorithms(..., warn_only=True)` and disables
+`cudnn.benchmark`:
+
+```bash
+./env/bin/python train.py --config configs/sweep/dettest.yaml \
+    --num-steps 30 --run-name dettest_A
+./env/bin/python train.py --config configs/sweep/dettest.yaml \
+    --num-steps 30 --run-name dettest_B
+diff <(cut -d, -f1,2 --complement results/dettest_A/metrics.csv) \
+     <(cut -d, -f1,2 --complement results/dettest_B/metrics.csv)
+```
+
+Verified on an H200: the two runs' metrics are byte-identical apart from
+`step` and `wall_clock_s`, and no `warn_only` fallback was triggered, so every
+op used had a deterministic kernel. It is **off by default** so that existing
+results stay comparable and nothing gets slower; turn it on when you need a
+run to be reproducible rather than merely seeded.
+
+---
+
 ## 11. Current limitations
 
 - **Predictor rewards are not measured fitness.** A higher training-predictor
@@ -403,8 +434,11 @@ scientific results.
 - Single substitutions only; no indels or length changes.
 - Position distribution is uniform and fixed — this framework does not learn
   where to mutate.
-- One seed per objective in the pilots; replicate seeds are configured but the
-  reported pilots are single-seed.
+- One seed per objective in the pilots; the Phase 2 headline configurations
+  are reported over three seeds (`ABLATIONS.md` §0), the exploratory ablation
+  arms are single-seed and labelled as such.
+- A run is not reproducible from its seed alone unless `deterministic: true`
+  is set; see above.
 
 ---
 
