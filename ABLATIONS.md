@@ -301,39 +301,80 @@ Two honest caveats on this table:
   numerically meaningless and its apparent non-monotonicity in the figure
   should not be read as a finding.
 
-### Does the feedback improve the objective? -- **preliminary, one seed**
+### Does the feedback improve the objective? -- **no. Verified at three seeds; this is a negative result**
 
-The mechanism being real does not by itself mean it helps, and that is a
-separate measurement. Four arms at eta = 60 on the hypervolume objective,
-identical but for the reference distribution, 500 steps:
+The mechanism being real does not mean it helps, and it does not. Four arms at
+eta = 60 on the hypervolume objective, identical but for the reference
+distribution, all pinned at step 500 (seed 42):
 
-| arm | E[HV@10] | E[HV@50] | gain over base | mean act | mean exp | entropy |
-|---|---:|---:|---:|---:|---:|---:|
-| base ESM2 | 0.45338 | -- | -- | -0.9759 | -- | 8.114 |
-| **on-policy** (ours) | **0.51254** | **0.64510** | **+0.05916** | -0.5390 | -0.2919 | 6.394 |
-| periodic, every 100 | 0.51053 | 0.64304 | +0.05715 | -0.5415 | -0.2765 | 6.417 |
-| periodic, every 25 | *running* | | | | | |
-| fixed (drawn once) | 0.50774 | 0.63086 | +0.05436 | -0.4253 | -0.2006 | 6.277 |
+| arm | E[HV@10] | mean act | mean exp |
+|---|---:|---:|---:|
+| base ESM2 | 0.45338 | -0.9759 | -0.7793 |
+| on-policy (ours) | 0.51309 | -0.5390 | -0.2919 |
+| periodic, every 100 | 0.51106 | -0.5415 | -0.2765 |
+| periodic, every 25 | 0.50899 | -0.4775 | -0.3084 |
+| fixed (drawn once) | 0.50819 | -0.4253 | -0.2006 |
 
-The ordering is the one the mechanism predicts -- on-policy > periodic-100 >
-fixed, i.e. monotone in how closely the reference tracks the current
-generator -- and it holds at both N = 10 and N = 50.
+At one seed this looked like a clean monotone ordering in how closely the
+reference tracks the generator. **It was noise.** Repeating the decisive
+contrast at three seeds:
 
-**But this is one seed, and the gap does not yet support a claim.** On-policy
-beats fixed by 0.0048, which is 8.1% of the total gain over the base
-generator. For scale, adjacent eta values in the §0 sweep differ by
-0.002-0.005 on this same metric, so a single run cannot separate this effect
-from run-to-run variation. Seeds 43 and 44 of the on-policy and fixed arms are
-queued; until they land the honest statement is that **the ordering is
-consistent with the mechanism and the magnitude is unresolved.**
+| | seed 42 | seed 43 | seed 44 | mean ± std |
+|---|---:|---:|---:|---:|
+| on-policy | 0.51309 | 0.50809 | 0.50887 | 0.51002 ± 0.00269 |
+| fixed | 0.50819 | 0.50838 | 0.51278 | 0.50978 ± 0.00260 |
+| **paired difference** | **+0.00490** | **-0.00029** | **-0.00390** | **+0.00023 ± 0.00442** |
 
-Note also that the fixed arm reaches a *better* mean activity (-0.425 vs
--0.539) and mean expression (-0.201 vs -0.292) while reaching a *worse*
-hypervolume. That is what a reference distribution that cannot adapt should
-do: without the self-limiting feedback, nothing stops the generator from
-piling onto the same high-reward region, which raises the marginal means and
-costs front coverage. It is a second, independent signature of the mechanism,
-and it is visible even at one seed.
+On-policy wins in **1 of 3 seeds**, and the mean paired difference is
+0.00023 against a paired std of 0.00442 (t = 0.09, p = 0.94). **There is no
+measurable hypervolume advantage to the on-policy reference at this budget.**
+The seed-42 gap of 0.0049 that the single-seed table showed is entirely
+within run-to-run variation.
+
+### But the mechanism does leave a consistent distributional signature -- **verified**
+
+The same three seeds, every tracked quantity (paired, n = 3; the t-tests have
+df = 2 and are weak, so the sign consistency is the stronger statement):
+
+| quantity | on-policy | fixed | paired difference | on-policy higher in | p |
+|---|---:|---:|---:|---:|---:|
+| E[HV@10] | 0.5100 ± 0.0027 | 0.5098 ± 0.0026 | **+0.0002 ± 0.0044** | 1/3 | 0.94 |
+| mean activity | -0.5191 ± 0.0288 | -0.4283 ± 0.0059 | **-0.0908 ± 0.0347** | **0/3** | 0.045 |
+| mean expression | -0.2893 ± 0.0084 | -0.2039 ± 0.0107 | **-0.0854 ± 0.0191** | **0/3** | 0.016 |
+| joint entropy | 6.4043 ± 0.0171 | 6.2798 ± 0.0387 | **+0.1245 ± 0.0538** | **3/3** | 0.057 |
+
+Unanimous in sign on all three secondary quantities, and in exactly the
+direction the feedback predicts: the on-policy reward stops paying for
+candidates whose trade-off is already covered, so the generator spreads out
+(**+0.12 nats**) instead of piling onto one high-reward region, which costs
+it marginal means (**-0.09 activity, -0.09 expression**).
+
+So the feedback **does** change the learned distribution, measurably and
+reproducibly. It simply does not convert that change into hypervolume here.
+
+### Interpretation, and what this does not say
+
+Taking §2 as a whole: the self-limiting feedback is real (established exactly,
+without training, and confirmed along a real trajectory to within 0.013 on the
+two high-activity candidates), and it demonstrably reshapes the learned
+distribution. The claim it does **not** support is the one that would have
+been most useful to the paper -- that on-policy marginal rewards produce a
+better Pareto front than a fixed reference.
+
+Honest limits on the negative result:
+
+- It is a null at **one budget** (500 steps), **one eta** (60), **one
+  objective** (hypervolume) and **n = 3**. With a paired std of 0.0044,
+  three seeds can only exclude effects larger than roughly 0.007 -- about 12%
+  of the total gain over the base generator. A smaller real effect would not
+  have been detected.
+- The fixed arm's reference pool is drawn from the *pretrained* generator,
+  which on this landscape is already a reasonable reference. A worse or
+  adversarially chosen fixed reference might well separate the two.
+- Entropy differing while hypervolume does not means the two arms reach
+  *different distributions of equal front quality*. That may matter for
+  downstream use even though the metric does not see it, and it is not
+  captured by either objective.
 
 ## 3. Experiment 3: reward strength and optimisation dynamics
 
