@@ -1,0 +1,10 @@
+# Sweep: best-of-10 activity -- N5_eta20
+_base_: ../default.yaml
+run_name: bon_N5_eta20
+objective: best_of_n
+M: 32
+N: 5
+batch_size: 256
+eta: 20.0
+learning_rate: 1.0000000000e-05
+micro_batch_size: 256

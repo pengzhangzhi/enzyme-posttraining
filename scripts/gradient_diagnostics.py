@@ -76,12 +76,23 @@ def main() -> None:
                     help="independent on-policy batches to average over")
     ap.add_argument("--seed", type=int, default=9001,
                     help="diagnostic RNG; deliberately distinct from the training seed")
+    ap.add_argument("--micro-batch", type=int, default=None,
+                    help="override micro_batch_size; this only changes memory "
+                         "use, since gradient accumulation reproduces the full "
+                         "weighted batch mean exactly (up to float summation "
+                         "order).  Lets the diagnostics run on smaller GPUs.")
+    ap.add_argument("--max-forward-batch", type=int, default=None,
+                    help="override the rollout forward chunk; memory only")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
     run = Path(a.run) if a.run else None
     cfg_path = a.config or (run / "config.yaml" if run else "configs/default.yaml")
     cfg = Config.load(cfg_path)
+    if a.micro_batch:
+        cfg.micro_batch_size = a.micro_batch
+    if a.max_forward_batch:
+        cfg.max_forward_batch = a.max_forward_batch
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     _, wild_type = load_wild_type(REPO / cfg.wild_type_fasta)

@@ -16,11 +16,14 @@
       0.0,
       0.0
     ],
+    "reference_mode": "onpolicy",
+    "reference_update_interval": 100,
+    "weighting": "affine",
     "batch_size": 256,
     "micro_batch_size": 256,
     "learning_rate": 1e-05,
     "weight_decay": 0.0,
-    "num_steps": 500,
+    "num_steps": 2000,
     "temperature": 1.0,
     "amp": true,
     "grad_clip": null,
@@ -77,7 +80,7 @@
     "expression_q0.99": 2.03667950630188
   },
   "environment": {
-    "code_version": "5b404fa-dirty",
+    "code_version": "57b8f89-dirty",
     "python": "3.11.18",
     "torch": "2.6.0+cu124",
     "transformers": "4.54.1",
