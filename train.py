@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import platform
 import subprocess
 import time
@@ -80,6 +81,7 @@ class Config:
     eval_interval: int = 25
     checkpoint_interval: int = 100
     snapshot_interval: int = 0        # >0: also keep numbered checkpoints
+    deterministic: bool = False       # seed alone does not reproduce a run
     results_dir: str = "results"
     eval: dict = field(default_factory=dict)
 
@@ -307,6 +309,17 @@ def main() -> None:
     (run_dir / "figures").mkdir(parents=True, exist_ok=True)
 
     torch.manual_seed(cfg.seed)
+    if cfg.deterministic:
+        # The seed alone does NOT reproduce a run: CUDA reductions and atomics
+        # are non-deterministic by default, and two runs of this code at a
+        # fixed seed on the same GPU model differed by 0.013 in
+        # E[best-of-10] (1.59222 vs 1.57898).  Opt-in, because it is slower
+        # and because turning it on would make existing results
+        # non-comparable.  warn_only so an op without a deterministic kernel
+        # degrades to a warning instead of killing a queued job.
+        os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+        torch.use_deterministic_algorithms(True, warn_only=True)
+        torch.backends.cudnn.benchmark = False
     device = torch.device(
         cfg.device if (cfg.device != "cuda" or torch.cuda.is_available()) else "cpu"
     )
