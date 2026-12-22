@@ -272,16 +272,39 @@ Two honest caveats on this table:
   numerically meaningless and its apparent non-monotonicity in the figure
   should not be read as a finding.
 
-### Still pending
+### Does the feedback improve the objective? -- **preliminary, one seed**
 
-The four training arms (on-policy, fixed, periodic-25, periodic-100) are
-running and will say whether this mechanism translates into a *hypervolume
-difference*, which is the part that matters for the paper's claim. The
-analysis above establishes that the feedback exists and is substantial in the
-operating regime; it does **not** yet establish that it improves the final
-objective. Those are separate claims and the second one is not yet measured.
+The mechanism being real does not by itself mean it helps, and that is a
+separate measurement. Four arms at eta = 60 on the hypervolume objective,
+identical but for the reference distribution, 500 steps:
 
----
+| arm | E[HV@10] | E[HV@50] | gain over base | mean act | mean exp | entropy |
+|---|---:|---:|---:|---:|---:|---:|
+| base ESM2 | 0.45338 | -- | -- | -0.9759 | -- | 8.114 |
+| **on-policy** (ours) | **0.51254** | **0.64510** | **+0.05916** | -0.5390 | -0.2919 | 6.394 |
+| periodic, every 100 | 0.51053 | 0.64304 | +0.05715 | -0.5415 | -0.2765 | 6.417 |
+| periodic, every 25 | *running* | | | | | |
+| fixed (drawn once) | 0.50774 | 0.63086 | +0.05436 | -0.4253 | -0.2006 | 6.277 |
+
+The ordering is the one the mechanism predicts -- on-policy > periodic-100 >
+fixed, i.e. monotone in how closely the reference tracks the current
+generator -- and it holds at both N = 10 and N = 50.
+
+**But this is one seed, and the gap does not yet support a claim.** On-policy
+beats fixed by 0.0048, which is 8.1% of the total gain over the base
+generator. For scale, adjacent eta values in the §0 sweep differ by
+0.002-0.005 on this same metric, so a single run cannot separate this effect
+from run-to-run variation. Seeds 43 and 44 of the on-policy and fixed arms are
+queued; until they land the honest statement is that **the ordering is
+consistent with the mechanism and the magnitude is unresolved.**
+
+Note also that the fixed arm reaches a *better* mean activity (-0.425 vs
+-0.539) and mean expression (-0.201 vs -0.292) while reaching a *worse*
+hypervolume. That is what a reference distribution that cannot adapt should
+do: without the self-limiting feedback, nothing stops the generator from
+piling onto the same high-reward region, which raises the marginal means and
+costs front coverage. It is a second, independent signature of the mechanism,
+and it is visible even at one seed.
 
 ## 3. Experiment 3: reward strength and optimisation dynamics
 
