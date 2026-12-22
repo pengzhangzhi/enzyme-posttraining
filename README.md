@@ -293,27 +293,70 @@ or override on the CLI. Initial settings:
 | learning rate | 1e-5 constant | | seeds | 42, 43, 44 |
 | optimizer | AdamW, wd 0 | | mixed precision | bf16 rollouts+training |
 
-Ablations are config changes only:
+Ablations are config changes only. `scripts/gen_sweep.py` writes one config
+per point:
 
-| ablation | values |
-|---|---|
-| `eta` | 0, 0.1, 0.5, 1, 3 |
-| `N` (budget) | 1, 5, 10, 20, 50 |
-| `batch_size` | 64, 128, 256, 512 |
-| `M` | 8, 32, 128 |
-| `learning_rate` | 3e-6, 1e-5, 3e-5 |
-| `predictions_csv` | single fold vs five-fold ensemble |
+```bash
+./env/bin/python scripts/gen_sweep.py bon eta=5,10,20,40    # best-of-N family
+./env/bin/python scripts/gen_sweep.py hv  M=1,8 eta=60      # cross product
+```
+
+| ablation | values | notes |
+|---|---|---|
+| `eta` | 0, 1, 3, 5, 10, 20, 40, 60, 100 | broad plateau above ~20 |
+| `N` (budget) | 1, 5, 10, 20, 50 | `N=1` *is* mean-reward exactly |
+| `batch_size` | 64, 128, 256, 512 | |
+| `M` | 1, 8, 32, 128, 512 | reference groups |
+| `learning_rate` | 3e-6, 1e-5, 3e-5 | 1e-5 best for both objectives |
+| `reference_mode` | `onpolicy`, `fixed`, `periodic` | + `reference_update_interval` |
+| `weighting` | `affine`, `pure`, `exp` | `affine` is the method |
+| `snapshot_interval` | 0 (off), or e.g. 100 | numbered checkpoints |
+| `predictions_csv` | single fold vs five-fold ensemble | |
+
+Every default reproduces the original algorithm; the ablation knobs are inert
+unless set.
 
 `micro_batch_size` controls gradient accumulation; it must divide
 `batch_size`, and accumulation reproduces the full weighted batch mean exactly
 (tested).
 
 **GPU memory.** ESM2 attention is O(B · heads · L²) and L = 366 here, so a
-training step holds roughly 60 GB with the default `max_forward_batch: 128`.
-That fits one H200 or A100-80GB comfortably but only one run per GPU. Lower
-`max_forward_batch` (it only chunks forward passes and does not change the
-result) or `micro_batch_size` if you are memory-constrained; a 24 GB card wants
-`max_forward_batch: 32` or less.
+training step holds roughly 60 GB at `micro_batch_size: 256`. That fits one
+H200 or A100-80GB comfortably but only one run per GPU. Both knobs can be
+overridden on the CLI without editing a config:
+
+```bash
+./env/bin/python train.py --config configs/best_of_n.yaml \
+    --micro-batch 32 --max-forward-batch 32      # fits a 24 GB card
+```
+
+Both are **memory only**. `micro_batch_size` changes gradient-accumulation
+chunking, and the accumulated gradient was verified identical across chunk
+sizes {1, 2, 4, 8} to float32 rounding (max abs 1.1e-6, relative L2 3.5e-7 on
+a gradient of norm 27.9). `max_forward_batch` only chunks rollout forward
+passes. Measured: micro-batch 32 needs ~10 GB, so an 11 GB card is not enough
+— use 16 or less there, or let `scripts/run_batch.sh` halve it for you on OOM.
+
+### Running many configs on a shared cluster
+
+```bash
+# one Slurm job per config
+STEPS=500 bash scripts/submit_sweep.sh configs/sweep/bon_eta*.yaml
+
+# several configs sequentially in ONE job -- much better when queue wait
+# dominates compute, which it usually does for these ~6-minute runs
+STEPS=500 MICRO=32 bash scripts/submit_batch.sh mytag configs/sweep/a.yaml configs/sweep/b.yaml
+
+# continue finished runs instead of retraining
+STEPS=2000 RESUME=1 bash scripts/submit_sweep.sh configs/sweep/bon_eta20.yaml
+```
+
+`run_batch.sh` takes a per-config lock in `.locks/`, so the same batch can be
+submitted to several partitions at once and whichever job gets a GPU first
+does the work; the others skip it. A config that fails releases its lock so a
+later job retries it. It also halves the micro-batch and retries on CUDA OOM,
+which matters on scavenger partitions that hand out anything from an 11 GB
+2080 to a 141 GB H200.
 
 ---
 
@@ -323,13 +366,22 @@ result) or `micro_batch_size` if you are memory-constrained; a 24 GB card wants
 ./env/bin/python -m pytest tests/ -q
 ```
 
-Covers mutation validity, uniform positions, wild-type exclusion, sampling/loss
-agreement, reward lookup and every validation failure mode, weight bounds,
-best-of-$N$ reduction at $N=1$ and monotonicity, hypervolume against
-hand-computed examples and **pymoo**, exact-vs-Monte-Carlo agreement, gradient
-finiteness and detachment, gradient-accumulation equivalence, and the
-$\eta = 0$ null. Synthetic cases validate the implementation only — they are
-never used as scientific results.
+130 tests. Covers mutation validity, uniform positions, wild-type exclusion,
+sampling/loss agreement, reward lookup and every validation failure mode,
+weight bounds, best-of-$N$ reduction at $N=1$ and monotonicity, hypervolume
+against hand-computed examples and **pymoo**, exact-vs-Monte-Carlo agreement,
+gradient finiteness and detachment, gradient-accumulation equivalence, and the
+$\eta = 0$ null.
+
+`tests/test_ablations.py` additionally pins the Phase-3 knobs: that every
+default reproduces the original algorithm, that a fixed reference pool
+decouples a candidate's reward from its batch-mates while the on-policy pool
+does not, that the exact population marginal rewards agree with Monte Carlo
+and reduce correctly at $N=1$, and that a descent step on the reward-weighted
+CE loss is exactly a REINFORCE ascent step on $E_p[g]$.
+
+Synthetic cases validate the implementation only — they are never used as
+scientific results.
 
 ---
 
