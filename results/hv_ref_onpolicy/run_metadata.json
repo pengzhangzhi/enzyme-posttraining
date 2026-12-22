@@ -1,6 +1,6 @@
 {
   "config": {
-    "run_name": "hv_M128_eta60",
+    "run_name": "hv_ref_onpolicy",
     "seed": 42,
     "device": "cuda",
     "model_name": "facebook/esm2_t12_35M_UR50D",
@@ -10,7 +10,7 @@
     "objective": "hypervolume",
     "eta": 60.0,
     "N": 10,
-    "M": 128,
+    "M": 32,
     "alpha": 0.5,
     "reference_point": [
       0.0,
@@ -20,17 +20,18 @@
     "reference_update_interval": 100,
     "weighting": "affine",
     "batch_size": 256,
-    "micro_batch_size": 256,
+    "micro_batch_size": 32,
     "learning_rate": 1e-05,
     "weight_decay": 0.0,
     "num_steps": 500,
     "temperature": 1.0,
     "amp": true,
     "grad_clip": null,
-    "max_forward_batch": 128,
+    "max_forward_batch": 32,
     "log_interval": 10,
     "eval_interval": 25,
     "checkpoint_interval": 100,
+    "snapshot_interval": 100,
     "results_dir": "results",
     "eval": {
       "n_values": [
@@ -80,14 +81,14 @@
     "expression_q0.99": 2.03667950630188
   },
   "environment": {
-    "code_version": "57b8f89-dirty",
+    "code_version": "dd93df4",
     "python": "3.11.18",
     "torch": "2.6.0+cu124",
     "transformers": "4.54.1",
-    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
-    "node": "dcc-cellbiology-dgx-01",
+    "platform": "Linux-5.14.0-687.66.1.el9_8.x86_64-x86_64-with-glibc2.34",
+    "node": "dcc-wrapplab-gpu-ferc-g-aa32-13",
     "cuda_available": true,
-    "gpu": "NVIDIA A100-SXM4-80GB",
+    "gpu": "NVIDIA RTX 5000 Ada Generation",
     "gpu_count": 1
   },
   "reward_table": {

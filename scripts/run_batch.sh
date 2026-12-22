@@ -42,8 +42,34 @@ for cfg in "$@"; do
             echo "=== $name: no checkpoint, starting fresh ==="
         fi
     fi
-    echo "=== $(date +%H:%M:%S) $name ($extra) ==="
-    if ! $PY train.py --config "$cfg" $extra; then
+    # These scavenger partitions hand out anything from an 11 GB 2080 to a
+    # 141 GB H200, and the job cannot know which until it runs.  Retry on OOM
+    # with a halved micro-batch.  This is safe: gradient accumulation
+    # reproduces the full weighted batch mean, verified identical across
+    # micro in {1,2,4,8} to float32 rounding, so the result does not depend on
+    # which size finally fits.
+    micro=${MICRO:-256}
+    ok=0
+    while : ; do
+        this="--num-steps $STEPS --micro-batch $micro"
+        [ -n "$FWD" ] && this="$this --max-forward-batch $FWD"
+        [ -n "$SEED" ] && this="$this --seed $SEED --run-name ${name}_seed${SEED}"
+        case "$extra" in *--resume*) this="$this --resume";; esac
+        echo "=== $(date +%H:%M:%S) $name ($this) ==="
+        log=$(mktemp)
+        if $PY train.py --config "$cfg" $this 2>&1 | tee "$log"; then
+            ok=1; rm -f "$log"; break
+        fi
+        if grep -q "OutOfMemoryError" "$log" && [ "$micro" -gt 8 ]; then
+            micro=$(( micro / 2 ))
+            echo "--- out of memory; retrying $name at micro-batch $micro ---" >&2
+            rm -f "$log"
+            continue
+        fi
+        rm -f "$log"
+        break
+    done
+    if [ "$ok" -ne 1 ]; then
         echo "!!! FAILED: $name" >&2
         rc=1
         # Release the lock so a later job can retry this config.
