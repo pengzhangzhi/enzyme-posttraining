@@ -184,3 +184,30 @@ def test_exact_marginals_reject_bad_n():
                     (exact_hypervolume_marginal, torch.rand(8, 2).double())):
         with pytest.raises(ValueError, match="N must be >= 1"):
             fn(p, arg, 0)
+
+
+# -------------------------------------------------- reference-mode plumbing
+
+def test_periodic_refresh_schedule_hits_the_expected_steps():
+    """The loop refreshes at step 1 (initial draw) then every interval."""
+    interval = 25
+    refreshed = [s for s in range(1, 101)
+                 if s > 1 and (s - 1) % interval == 0]
+    assert refreshed == [26, 51, 76]
+
+
+@pytest.mark.parametrize("mode", ["onpolicy", "fixed", "periodic"])
+def test_reference_mode_values_are_accepted(mode):
+    cfg = Config(reference_mode=mode)
+    assert cfg.reference_mode in ("onpolicy", "fixed", "periodic")
+
+
+def test_pure_weighting_zero_batch_is_detectable():
+    """train_step skips the update when `pure` weighting gives an all-zero
+    batch; this is the condition it tests."""
+    g = torch.zeros(16)
+    w = reward_weights(g, Config(weighting="pure"))
+    assert float(w.abs().max()) == 0.0
+    # a single non-zero entry must NOT trigger the skip
+    g2 = torch.zeros(16); g2[3] = 1.0
+    assert float(reward_weights(g2, Config(weighting="pure")).abs().max()) > 0

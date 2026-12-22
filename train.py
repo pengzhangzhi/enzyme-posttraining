@@ -198,6 +198,7 @@ def train_step(
             alpha=cfg.alpha, reference_point=tuple(cfg.reference_point),
             generator=rng, reference_rewards=reference_rewards,
         )
+        gn_logged = minmax_norm(g)
         weights = reward_weights(g, cfg)
     weights = weights.detach()
 
@@ -213,6 +214,11 @@ def train_step(
             "batch_expression_mean": float(rewards[:, 1].mean()),
             "n_unique_sampled": int(
                 torch.unique(positions * 20 + amino_acids).numel()),
+            "frac_zero_reward": float((g == 0).float().mean()),
+            "reward_std": float(g.std()),
+            "reward_std_normalized": float(gn_logged.std()),
+            "reward_mean_normalized": float(gn_logged.mean()),
+            "reward_p90_normalized": float(gn_logged.quantile(0.90)),
             "skipped": 1,
         }
 
@@ -248,7 +254,14 @@ def train_step(
         "batch_expression_mean": float(rewards[:, 1].mean()),
         "n_unique_sampled": int(torch.unique(flat).numel()),
         "frac_zero_reward": float((g == 0).float().mean()),
-        "reward_std": float(g.std()),
+        "reward_std": float(g.std()),                  # raw marginal reward
+        # The loss sees minmax_norm(g), so this is the spread that actually
+        # enters Cov(g, grad CE).  min-max is outlier-sensitive: a right-skewed
+        # g gets squashed toward 0 by division by its own maximum, which is why
+        # this can be tiny even when g is dense.
+        "reward_std_normalized": float(gn_logged.std()),
+        "reward_mean_normalized": float(gn_logged.mean()),
+        "reward_p90_normalized": float(gn_logged.quantile(0.90)),
         "skipped": 0,
     }
 

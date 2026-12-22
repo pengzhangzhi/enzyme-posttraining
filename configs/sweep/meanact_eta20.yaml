@@ -1,0 +1,13 @@
+# Experiment 3 control: does the *direct* (dense, symmetric) objective also
+# benefit from large eta, or is the eta >= 20 plateau specific to the skewed
+# marginal-reward objectives?  Without this arm, "marginal objectives need
+# large eta" is confounded: eta was only ever swept for those.
+_base_: ../default.yaml
+run_name: meanact_eta20
+objective: mean_activity
+M: 32
+N: 10
+batch_size: 256
+micro_batch_size: 256
+eta: 20.0
+learning_rate: 1.0000000000e-05
