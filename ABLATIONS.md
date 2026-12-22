@@ -274,24 +274,78 @@ needs a GPU slot.
 
 ## 4. Experiment 4: exact versus approximate marginal rewards
 
-**Status: harness complete, runs pending.** `exact_rewards.py` computes the
-population marginal reward in closed form on the enumerated landscape:
+### Research question
+
+How accurate does the marginal reward estimate have to be?
+
+### Setup
+
+`exact_rewards.py` computes the population marginal reward in closed form on
+the enumerated landscape:
 
 * best-of-N: `E[max(0, r - max of N-1 draws)] = integral_0^r F(s^-)^(N-1) ds`,
-  a finite sum over the distinct support values.
-* hypervolume: a 2-D prefix sum of `dx dy (1 - S_ab)^(N-1)` over the survival
-  grid, giving every candidate in one pass.
+  a finite sum over the distinct support values, since `F` is a step function.
+* hypervolume: a 2-D prefix sum of `dx dy (1 - S_ab)^(N-1)` over the same
+  survival grid `metrics.exact_expected_hypervolume` builds, giving every
+  candidate in one pass rather than one solve each.
 
-Both were verified against Monte Carlo (agreement < 5e-3 at moderate sample
-counts; the best-of-N residual falls as `1/sqrt(T)` to 3.1e-5 at T = 1.6e6),
-and both reduce exactly to the N = 1 case.
+Both verified against Monte Carlo: agreement < 5e-3 at moderate sample counts,
+with the best-of-N residual falling as `1/sqrt(T)` to **3.1e-5 at T = 1.6e6**
+-- so MC converges *to* the closed form rather than merely sitting near it.
+Both reduce exactly to the N = 1 case.
 
-`scripts/estimator_accuracy.py` scores the M-reference-group estimator against
-this ground truth, reporting error **before** min-max normalisation (the
-estimation error proper) and **after** (what the loss sees), since min-max is
-batch-dependent and contributes error of its own.
+Scoring is done by `scripts/estimator_accuracy_offline.py`, which needs no GPU:
+a run's exported distribution *is* its exact categorical law, so batches are
+drawn from it on the CPU and pushed through the real `marginal_reward` code,
+with ground truth taken from the same law. 32 batches of 256, seed 4242, on the
+`bon_eta20` and `hv_eta60` distributions.
 
----
+### Main result -- **verified**
+
+| best-of-10 | M=1 | M=2 | M=8 | **M=32** | M=128 | M=512 |
+|---|---|---|---|---|---|---|
+| Spearman vs exact | 0.247 | 0.345 | 0.546 | **0.708** | 0.812 | 0.880 |
+| Pearson vs exact | 0.796 | 0.873 | 0.962 | **0.985** | 0.993 | 0.995 |
+| relative RMSE | 0.780 | 0.568 | 0.287 | **0.174** | 0.123 | 0.105 |
+| ms / batch | 0.15 | 0.17 | 0.31 | **0.95** | 4.17 | 12.09 |
+
+| hypervolume | M=1 | M=2 | M=8 | **M=32** | M=128 | M=512 |
+|---|---|---|---|---|---|---|
+| Spearman vs exact | 0.509 | 0.661 | 0.853 | **0.937** | 0.971 | 0.985 |
+| Pearson vs exact | 0.921 | 0.958 | 0.988 | **0.995** | 0.997 | 0.998 |
+| relative RMSE | 0.446 | 0.306 | 0.160 | **0.101** | 0.074 | 0.066 |
+| ms / batch | 0.45 | 0.97 | 1.70 | **5.21** | 17.08 | 66.09 |
+
+### Finding 1: min-max normalisation adds no meaningful error -- **verified**
+
+The brief flagged batchwise min-max as a possible extra error source between
+the exact and approximate rewards. It is not: correlations before and after
+normalisation are nearly identical (best-of-N at M = 32: Spearman 0.7080 raw
+vs 0.7047 normalised; hypervolume 0.9368 vs 0.9380). A clean negative result.
+
+### Finding 2: rank agreement is poor exactly where the reward is sparse -- **verified**
+
+Best-of-N at the default M = 32 has **Spearman 0.71 but Pearson 0.985**. The
+gap is the 64% of samples whose marginal reward is exactly zero: they tie, and
+ties destroy rank agreement while leaving the linear fit on the non-zeros
+intact. Hypervolume, which has essentially no zeros (0.4%), shows no such gap
+(0.937 vs 0.995). This connects Experiment 4 directly to Experiment 3: the
+same sparsity that makes best-of-N's reward skewed also makes its rank
+estimate the noisier of the two.
+
+### Finding 3: cost is roughly linear in M
+
+M = 32 -> 512 is a 16x increase in reference groups and a ~13x increase in
+wall clock, for a Spearman gain of 0.708 -> 0.880. Whether that buys anything
+downstream is the open part of this experiment.
+
+### Still pending
+
+The downstream axis. Runs at M in {1, 8} (eta = 60, both objectives) are
+queued to sit alongside the existing M = 32 and M = 128 runs. Until they land,
+**no claim is made** that M = 32 is sufficient -- a worse estimator might
+train just as well, or better, and that is precisely the question. The
+accuracy numbers above are properties of the estimator, not of training.
 
 ## 5. Experiment 5: ablation of reward weighting
 
