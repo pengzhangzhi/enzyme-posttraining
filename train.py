@@ -79,6 +79,7 @@ class Config:
     log_interval: int = 10
     eval_interval: int = 25
     checkpoint_interval: int = 100
+    snapshot_interval: int = 0        # >0: also keep numbered checkpoints
     results_dir: str = "results"
     eval: dict = field(default_factory=dict)
 
@@ -445,6 +446,13 @@ def main() -> None:
             gen.save_pretrained(ck)
             torch.save({"step": step, "optimizer": optimizer.state_dict()},
                        ck / "optimizer.pt")
+
+        # Numbered snapshots, for analyses that need the trajectory of the
+        # distribution rather than just its endpoint (Experiment 2).  Off by
+        # default: each snapshot is ~140 MB.
+        if cfg.snapshot_interval and (step % cfg.snapshot_interval == 0
+                                      or step == cfg.num_steps):
+            gen.save_pretrained(run_dir / f"checkpoint_step{step:05d}")
 
     pd.DataFrame(rows).to_csv(metrics_path, index=False)
 
