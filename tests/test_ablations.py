@@ -211,3 +211,33 @@ def test_pure_weighting_zero_batch_is_detectable():
     # a single non-zero entry must NOT trigger the skip
     g2 = torch.zeros(16); g2[3] = 1.0
     assert float(reward_weights(g2, Config(weighting="pure")).abs().max()) > 0
+
+
+# ------------------------------------------- Experiment 6: policy gradient
+
+def test_reward_weighted_ce_descent_is_reinforce_ascent():
+    """-grad(reward-weighted CE) points exactly along grad E_p[g]."""
+    from scripts.policy_gradient_check import exact_grads
+    torch.manual_seed(0)
+    for K in (5, 12):
+        for eta in (1.0, 20.0):
+            logits = torch.randn(K, requires_grad=True)
+            g = torch.rand(K).pow(6)          # right-skewed, like a marginal reward
+            gl, gr, gE, span = exact_grads(logits, g, eta)
+            assert torch.allclose(gr, gE, atol=1e-6)
+            cos = float(torch.nn.functional.cosine_similarity(-gl, gE, dim=0))
+            assert cos > 1 - 1e-5, (K, eta, cos)
+            # and the magnitude is exactly eta / (max g - min g)
+            ratio = float(gl.norm() / gE.norm())
+            assert abs(ratio - eta / span) / (eta / span) < 1e-5
+
+
+def test_uniform_weight_component_has_zero_population_gradient():
+    from scripts.policy_gradient_check import exact_grads
+    torch.manual_seed(3)
+    logits = torch.randn(9, requires_grad=True)
+    g = torch.rand(9).pow(6)
+    g1, _, _, _ = exact_grads(logits, g, 1.0)
+    g2, _, _, _ = exact_grads(logits, g, 2.0)
+    # grad L is affine in eta; its intercept is the gradient of the `1` term
+    assert float((2 * g1 - g2).norm()) < 1e-6
