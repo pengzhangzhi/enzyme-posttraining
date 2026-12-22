@@ -25,7 +25,20 @@ mkdir -p .locks
 rc=0
 for cfg in "$@"; do
     name=$(basename "$cfg" .yaml)
-    lock=".locks/${name}${SEED:+_seed$SEED}.lock"
+    run="${name}${SEED:+_seed$SEED}"
+    lock=".locks/${run}.lock"
+    # A lock is held only while a job is working, so it does NOT protect a run
+    # that already finished: a mirror job queued on another partition can
+    # start later, find no lock, and overwrite a completed result.  That
+    # happened to hv_ref_periodic100, whose metrics.csv was truncated to step
+    # 20 by a second job while its final_metrics.json still held the finished
+    # values.  final_metrics.json is written only on success, so its presence
+    # is the durable "this is done" marker the lock cannot be.
+    if [ -f "results/$run/final_metrics.json" ] && [ -z "${RESUME:-}" ] \
+       && [ -z "${FORCE:-}" ]; then
+        echo "=== $name: already complete, skipping (FORCE=1 to redo) ==="
+        continue
+    fi
     if ! mkdir "$lock" 2>/dev/null; then
         echo "=== $name: locked by another job, skipping ==="
         continue
