@@ -26,13 +26,27 @@ Anything not marked as verified is an observation or a guess.
    is self-distillation sharpening, the entropy collapse is reward-driven, and
    every base-relative number here understates the effect.
 4. **The single most important methodological finding (§4.3, §4.1).** The
-   marginal-reward objectives need a much larger η than the mean-reward ones.
-   Raising η from 1 to 3 removes best-of-N's instability entirely and reverses
-   Experiment B. **Correction (2026-12-22):** an earlier version of this report
-   attributed that to the `1` in `1 + η·ĝ` being an "actively harmful null
-   update" carrying ~97% of the gradient. That mechanism is wrong — see §4.3 for
-   the two population identities that rule it out, and for what the diagnostic
-   actually measures.
+   marginal-reward objectives need a much larger η. η = 3 already removes
+   best-of-N's instability and reverses Experiment B, and the Phase-2 sweep
+   pushes it much further: **η ≈ 20–100 lifts E[best-of-10] from 1.438 to 1.592
+   and E[HV@10] from 0.49214 to 0.513** (`ABLATIONS.md` §0).
+
+   The mechanism is **weight concentration under a right-skewed reward**,
+   measured in `ABLATIONS.md` §3: at η = 1 the top 5% of the batch carries 7% of
+   the CE weight (essentially uniform); at η = 100 it carries 49%, and the
+   effective batch shrinks to 14% of nominal. Large η is what turns a skewed
+   marginal reward into actual selection pressure.
+
+   **Two corrections (2026-12-22), both of mechanism, not of measurement.** An
+   earlier version blamed the `1` in `1 + η·ĝ` as an "actively harmful null
+   update" carrying ~97% of the gradient — wrong, since `E[∇CE] = 0` on-policy
+   (§4.3). A later version blamed sparsity of ĝ — also wrong, since hypervolume
+   has 0.4% zeros and still needs large η. The surviving explanation is skew,
+   and it is measured rather than inferred.
+
+   **Caveat:** η was swept only for the marginal objectives, so "marginal
+   objectives need large η" is not yet separated from "everything does". The
+   control is running.
 5. **Experiment B reverses once that confound is removed (§4.4).** At η = 1 the
    hypervolume objective loses to fixed 0.5/0.5 scalarization (0.46420 vs
    0.47615). At η = 3 it wins outright (**0.49214**, the best of any method)
@@ -315,16 +329,24 @@ What survives, and what replaces it:
   higher entropy is the expected behaviour, and the measured η = 0 drift
   (entropy +0.577, 9.18 → 16.36 effective substitutions per position) is exactly
   that direction. **This is a hypothesis, not yet a measurement.**
-- The most likely reason marginal-reward objectives need larger η is **sparsity
-  of ĝ**, not weakness of its mean: best-of-N's marginal reward is
-  `max(0, r(x) − max(reference))`, which is *identically zero* for every sample
-  that fails to beat the reference maximum. A ĝ that is mostly zeros has low
-  covariance with the score, so the reward term is small *relative to the
-  η-independent noise floor from the `1` term*, and raising η raises that ratio.
-  **Also a hypothesis.** Experiment 3 of the ablation plan (`ABLATIONS.md`) is
-  designed to measure both directly — gradient-component norms, their cosine
-  similarity, batch-to-batch variance, and the fraction of samples with ĝ ≈ 0 —
-  rather than inferring them from average weights.
+- The reason marginal-reward objectives need larger η has now been **measured**
+  (`ABLATIONS.md` §3), and it is *not* sparsity. An intermediate version of this
+  report proposed sparsity of ĝ; that was falsified by checking the second
+  objective. **Hypervolume has essentially no sparsity** (0.4% of the batch has
+  ĝ = 0, against 64% for best-of-N) yet needs the same large η.
+
+  What the two share is **extreme right-skew** of ĝ: measured skew is −0.17 for
+  mean reward against 5.6–8.3 for the marginal objectives. And the quantity that
+  actually enters `Cov(ĝ, ∇CE)` — `std(minmax_norm(ĝ))` — differs between the
+  families by only **1.8×** (0.163 vs 0.091–0.115), not the 14× that the ratio of
+  *means* suggests. That is a direct measurement of the error corrected above.
+
+  What large η buys is **weight concentration**. The share of total CE weight
+  landing on the top 5% of the batch is 0.062 for mean reward at η = 1 and 0.070
+  for best-of-N at η = 1 — both essentially uniform — but 0.265 at η = 20 and
+  0.485 at η = 100, where the Kish effective sample size falls to 39% and 14% of
+  the batch. At η = 1 the weight range [1, 2] is too narrow for a skewed reward
+  to express itself; large η is what converts skew into selection pressure.
 
 Caveat: the η = 3 best-of-N run is **one seed**. It is strong evidence that the
 instability is signal-strength-driven and removable, but the three-seed
@@ -398,15 +420,17 @@ constant is added to ĝ — so the *mean* of ĝ, and therefore `weight_mean`, ha
 bearing on signal strength. A 14× ratio of mean weights implies nothing about a
 ratio of gradients.
 
-What the table does show is a real and large difference in the **shape** of ĝ
-after min-max normalization. The marginal-reward objectives are *sparse*: a
-best-of-N candidate scores above zero only if it beats the maximum of its
-reference group, and a hypervolume candidate only if it extends the current
-front; every other sample normalizes to exactly 0. A mean of 1.035 at η = 1
-means `mean(ĝ) ≈ 0.035`, i.e. ĝ is ~96% zeros. Sparsity plausibly *does* reduce
-`Cov(ĝ, ∇CE)` — but through the variance and support of ĝ, not through its mean,
-and the size of that effect is **not measured here**. Experiment 3 in
-`ABLATIONS.md` measures the gradient components directly.
+What the table does show is a real difference in the **shape** of ĝ after
+min-max normalization — though not the one it appears to. A mean weight of
+1.035 at η = 1 means `mean(ĝ) ≈ 0.035`, which looks like "ĝ is ~96% zeros".
+For best-of-N that happens to be close (64% zeros); for hypervolume it is
+flatly wrong (0.4% zeros, same mean). Both are instead strongly **right-skewed**,
+so min-max — which divides by the batch maximum — squashes the bulk toward 0
+whether or not any of it is exactly 0.
+
+The measured consequence is in `ABLATIONS.md` §3: `std(minmax_norm(ĝ))`, the only
+part that enters the population gradient, differs by 1.8× across the families,
+not 14×.
 
 So **"identical η" is still not an equal-effort comparison**, but for a reason
 that has to be measured rather than read off this table. Two consequences:
