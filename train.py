@@ -59,6 +59,11 @@ class Config:
     alpha: float = 0.5                # scalarization weight
     reference_point: tuple = (0.0, 0.0)
 
+    # ablations (defaults reproduce the original algorithm exactly)
+    reference_mode: str = "onpolicy"  # onpolicy | fixed | periodic
+    reference_update_interval: int = 100   # only for reference_mode=periodic
+    weighting: str = "affine"         # affine: 1+eta*g | pure: g | exp: exp(eta*g)
+
     # optimization
     batch_size: int = 256             # rollout batch size B
     micro_batch_size: int = 256       # gradient accumulation chunk
@@ -150,14 +155,36 @@ def environment_record(cfg: Config) -> dict:
 # ------------------------------------------------------------- the method
 
 
+def reward_weights(g: torch.Tensor, cfg: Config) -> torch.Tensor:
+    """Map marginal rewards to per-sample CE weights.
+
+    `affine` is the method under study: `1 + eta * minmax_norm(g)`, in
+    [1, 1+eta].  The other two are the ablation variants of Experiment 5 and
+    are never used unless `weighting` is set explicitly.
+    """
+    gn = minmax_norm(g)
+    if cfg.weighting == "affine":
+        return 1.0 + cfg.eta * gn
+    if cfg.weighting == "pure":
+        return gn                      # all-zero batches are skipped upstream
+    if cfg.weighting == "exp":
+        return torch.exp(cfg.eta * gn)
+    raise ValueError(f"unknown weighting {cfg.weighting!r}")
+
+
 def train_step(
     generator: ESM2MutationGenerator,
     table: RewardTable,
     optimizer: torch.optim.Optimizer,
     cfg: Config,
     rng: torch.Generator,
+    reference_rewards: torch.Tensor | None = None,
 ) -> dict:
-    """One on-policy iteration.  Returns per-step diagnostics."""
+    """One on-policy iteration.  Returns per-step diagnostics.
+
+    `reference_rewards` is `None` for the default on-policy method, in which
+    case the marginal reward draws its reference groups from this batch.
+    """
     B = cfg.batch_size
 
     # --- 1-4. fresh on-policy rollout, cached rewards, marginal reward, weights
@@ -168,10 +195,25 @@ def train_step(
         g = marginal_reward(
             rewards_n, objective=cfg.objective, N=cfg.N, M=cfg.M,
             alpha=cfg.alpha, reference_point=tuple(cfg.reference_point),
-            generator=rng,
+            generator=rng, reference_rewards=reference_rewards,
         )
-        weights = 1.0 + cfg.eta * minmax_norm(g)                    # in [1, 1+eta]
+        weights = reward_weights(g, cfg)
     weights = weights.detach()
+
+    # With `pure` weighting an all-zero marginal reward gives an all-zero loss
+    # and a zero gradient; skip the update rather than let the optimizer take a
+    # step on numerical noise (Experiment 5 asks for this explicitly).
+    if cfg.weighting == "pure" and float(weights.abs().max()) == 0.0:
+        return {
+            "loss": 0.0, "grad_norm": 0.0, "weight_mean": 0.0,
+            "weight_min": 0.0, "weight_max": 0.0,
+            "marginal_reward_mean": float(g.mean()),
+            "batch_activity_mean": float(rewards[:, 0].mean()),
+            "batch_expression_mean": float(rewards[:, 1].mean()),
+            "n_unique_sampled": int(
+                torch.unique(positions * 20 + amino_acids).numel()),
+            "skipped": 1,
+        }
 
     # --- 5-6. reward-weighted masked cross entropy
     # Gradient accumulation reproduces the full weighted batch mean exactly:
@@ -204,6 +246,9 @@ def train_step(
         "batch_activity_mean": float(rewards[:, 0].mean()),
         "batch_expression_mean": float(rewards[:, 1].mean()),
         "n_unique_sampled": int(torch.unique(flat).numel()),
+        "frac_zero_reward": float((g == 0).float().mean()),
+        "reward_std": float(g.std()),
+        "skipped": 0,
     }
 
 
@@ -339,8 +384,35 @@ def main() -> None:
                      if isinstance(k, str) and k.startswith("eval/")}
         print(f"resuming at step {start_step}; keeping the original step-0 baseline")
 
+    # ------------------------------------------------- reference pool
+    # `onpolicy` (the method) keeps this None, so marginal rewards draw their
+    # reference groups from the current batch.  `fixed` freezes a pool drawn
+    # from the pretrained generator; `periodic` redraws it every
+    # `reference_update_interval` steps from the generator as it stands then.
+    # The pool holds `batch_size` samples so the number of distinct reference
+    # samples matches the on-policy case.
+    if cfg.reference_mode not in ("onpolicy", "fixed", "periodic"):
+        raise ValueError(f"unknown reference_mode {cfg.reference_mode!r}")
+
+    def draw_reference_pool() -> torch.Tensor:
+        with torch.no_grad():
+            pos, aa = gen.sample(cfg.batch_size, generator=rng)
+            return table.normalize(table(pos, aa)).float()
+
+    reference_pool = None
+    if cfg.reference_mode != "onpolicy":
+        reference_pool = draw_reference_pool()
+        print(f"reference_mode={cfg.reference_mode}: drew a pool of "
+              f"{reference_pool.shape[0]} samples from the pretrained generator"
+              + (f"; refreshing every {cfg.reference_update_interval} steps"
+                 if cfg.reference_mode == "periodic" else " (frozen)"))
+
     for step in range(start_step + 1, cfg.num_steps + 1):
-        stats = train_step(gen, table, optimizer, cfg, rng)
+        if (cfg.reference_mode == "periodic" and step > 1
+                and (step - 1) % cfg.reference_update_interval == 0):
+            reference_pool = draw_reference_pool()
+        stats = train_step(gen, table, optimizer, cfg, rng,
+                           reference_rewards=reference_pool)
         row = {"step": step, "wall_clock_s": time.time() - t0, **stats}
 
         if step % cfg.eval_interval == 0 or step == cfg.num_steps:

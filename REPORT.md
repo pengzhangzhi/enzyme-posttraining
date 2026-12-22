@@ -25,12 +25,14 @@ Anything not marked as verified is an observation or a guess.
    (9.18 → 16.36 effective substitutions per position). So no part of the gain
    is self-distillation sharpening, the entropy collapse is reward-driven, and
    every base-relative number here understates the effect.
-4. **The single most important methodological finding (§4.3, §4.1).** The `1` in
-   the weight `1 + η·ĝ` *is* the null update, and the null is actively harmful.
-   At η = 1 the marginal-reward objectives have mean weight ~1.03, so **~97% of
-   their gradient is that harmful baseline**. This one mechanism explains the
-   η = 0 degradation, best-of-N's instability past step 500, and Experiment B's
-   apparent failure.
+4. **The single most important methodological finding (§4.3, §4.1).** The
+   marginal-reward objectives need a much larger η than the mean-reward ones.
+   Raising η from 1 to 3 removes best-of-N's instability entirely and reverses
+   Experiment B. **Correction (2026-12-22):** an earlier version of this report
+   attributed that to the `1` in `1 + η·ĝ` being an "actively harmful null
+   update" carrying ~97% of the gradient. That mechanism is wrong — see §4.3 for
+   the two population identities that rule it out, and for what the diagnostic
+   actually measures.
 5. **Experiment B reverses once that confound is removed (§4.4).** At η = 1 the
    hypervolume objective loses to fixed 0.5/0.5 scalarization (0.46420 vs
    0.47615). At η = 3 it wins outright (**0.49214**, the best of any method)
@@ -271,23 +273,58 @@ best η = 1 seed and 1.249 for mean reward) and **completely stable** — no dec
 anywhere, including the step-700 region where η = 1 seed 43 collapsed to 0.928.
 It also lifts mean activity to −0.7962, well above every η = 1 best-of-N run.
 
-An earlier hypothesis in this report — that the batch's own running maximum is a
-moving target and causes the instability — is **not supported** by this, since
-that reference is equally a moving target at η = 3. The η = 0 null supplies a
-better explanation. Writing the weight as `1 + η·ĝ`, the uniform `1` component
-*is* the null update, and §4.2 shows the null is not neutral: it actively
-degrades rewards and flattens the distribution. At η = 1 best-of-N's mean weight
-is 1.035, so roughly **97% of its gradient is the harmful null update** and only
-~3% is reward signal; the run is a weak reward signal fighting a strong
-degrading baseline, and which one wins on a given step is close to a coin flip.
-At η = 3 the reward fraction roughly triples and the pathology disappears.
+Two hypotheses in earlier versions of this report are **not supported**:
 
-This single mechanism accounts for the η = 0 degradation (§4.2), the weak-weight
-diagnostic (§4.3), best-of-N's instability here, and Experiment B's reversal
-(§4.4). It also implies a concrete algorithmic fix, which is recommendation 1 in
-§9: the uniform component should not be left to dominate. Centering the marginal
-reward, or normalizing so that the *mean weight* is matched across objectives,
-would remove the problem at its root rather than by tuning η per objective.
+1. *"The batch's own running maximum is a moving target and causes the
+   instability."* Falsified by the η = 3 run: that reference is equally a moving
+   target at η = 3, yet the instability vanishes.
+2. *"The uniform `1` in `1 + η·ĝ` is the null update, and the null is actively
+   harmful, so ~97% of best-of-N's gradient is a harmful baseline."* This is
+   **wrong on the mathematics**, and the error mattered enough to state plainly.
+
+For exact on-policy categorical sampling, two identities hold at the current
+parameters (both verified numerically on an enumerated 7-way categorical,
+agreement to 3e-8 and 1.5e-8):
+
+```
+(i)   E_{x~p_θ}[ ∇_θ CE(x) ]      = 0
+(ii)  E_{x~p_θ}[ ĝ(x) ∇_θ CE(x) ] = Cov_{x~p_θ}( ĝ(x), ∇_θ CE(x) )
+```
+
+Identity (i) says the `1` component contributes **zero population gradient** — it
+is not a direction at all, let alone a harmful one. Identity (ii) says the mean
+of ĝ also contributes nothing: the entire reward signal is the *covariance*
+between the marginal reward and the per-sample score, so only the **variation**
+of ĝ across the batch drives learning.
+
+Together these mean **`weight_mean` does not measure signal strength**, and the
+"97% of the gradient" arithmetic in §4.3 does not follow from it. A run with
+mean weight 1.035 and one with 1.497 can have identical reward-directed
+gradients if the *spread* of ĝ is the same.
+
+What survives, and what replaces it:
+
+- The **empirical** facts are unchanged: η = 0 degrades (§4.2), marginal-reward
+  objectives at η = 1 are unstable and weak, and η = 3 fixes both. Those are
+  measurements, not interpretation.
+- The η = 0 degradation cannot be a systematic population-gradient effect. It
+  must come from **finite-sample noise plus adaptive-optimizer dynamics**: the
+  per-batch gradient of `loss_self` has zero mean but non-zero variance, and
+  Adam's per-coordinate normalization does not preserve that zero mean in the
+  parameter update. Zero-mean gradient noise driving a distribution toward
+  higher entropy is the expected behaviour, and the measured η = 0 drift
+  (entropy +0.577, 9.18 → 16.36 effective substitutions per position) is exactly
+  that direction. **This is a hypothesis, not yet a measurement.**
+- The most likely reason marginal-reward objectives need larger η is **sparsity
+  of ĝ**, not weakness of its mean: best-of-N's marginal reward is
+  `max(0, r(x) − max(reference))`, which is *identically zero* for every sample
+  that fails to beat the reference maximum. A ĝ that is mostly zeros has low
+  covariance with the score, so the reward term is small *relative to the
+  η-independent noise floor from the `1` term*, and raising η raises that ratio.
+  **Also a hypothesis.** Experiment 3 of the ablation plan (`ABLATIONS.md`) is
+  designed to measure both directly — gradient-component norms, their cosine
+  similarity, batch-to-batch variance, and the fraction of samples with ĝ ≈ 0 —
+  rather than inferring them from average weights.
 
 Caveat: the η = 3 best-of-N run is **one seed**. It is strong evidence that the
 instability is signal-strength-driven and removable, but the three-seed
@@ -353,18 +390,30 @@ the comparison should be framed.
 | best-of-10 | **1.035** |
 | hypervolume | **1.032** |
 
-The two *marginal*-reward objectives receive roughly **14× less signal** than the
-two *direct* objectives at the same η. The mechanism is not subtle: a best-of-N
-candidate only scores above zero if it beats the maximum of its N−1 references,
-which happens for about the top tenth of a batch, and a hypervolume candidate
-only scores above zero if it extends the current front. After min-max
-normalization almost every other sample sits at weight exactly 1, so most of the
-batch contributes a reward-blind gradient.
+**Correction (2026-12-22).** An earlier version of this report read the table
+above as "the marginal-reward objectives receive ~14× less signal", computed as
+a ratio of mean weights. **That inference is invalid.** By identity (ii) in §4.3
+above, the population reward gradient is `Cov(ĝ, ∇CE)`, which is unchanged if a
+constant is added to ĝ — so the *mean* of ĝ, and therefore `weight_mean`, has no
+bearing on signal strength. A 14× ratio of mean weights implies nothing about a
+ratio of gradients.
 
-So **"identical η" is not an equal-effort comparison.** Two consequences:
+What the table does show is a real and large difference in the **shape** of ĝ
+after min-max normalization. The marginal-reward objectives are *sparse*: a
+best-of-N candidate scores above zero only if it beats the maximum of its
+reference group, and a hypervolume candidate only if it extends the current
+front; every other sample normalizes to exactly 0. A mean of 1.035 at η = 1
+means `mean(ĝ) ≈ 0.035`, i.e. ĝ is ~96% zeros. Sparsity plausibly *does* reduce
+`Cov(ĝ, ∇CE)` — but through the variance and support of ĝ, not through its mean,
+and the size of that effect is **not measured here**. Experiment 3 in
+`ABLATIONS.md` measures the gradient components directly.
 
-1. Best-of-N wins the tail in §4.1 *despite* a ~14× weaker effective signal.
-   The result is, if anything, understated.
+So **"identical η" is still not an equal-effort comparison**, but for a reason
+that has to be measured rather than read off this table. Two consequences:
+
+1. Best-of-N wins the tail in §4.1 while its ĝ is ~96% zeros. Whether that
+   means the result is "understated" depends on the gradient measurement, which
+   is pending.
 2. The hypervolume result in §4.4 could not be read as a statement about the
    objective until η was raised for it — and when it was, the result reversed.
 
@@ -683,13 +732,16 @@ budgets throughout).
 Reordered after the full-budget runs. The first two are no longer "nice to
 have" — they are needed before the Experiment B comparison means anything.
 
-1. **Stop the uniform component from dominating.** This is the single most
-   important change, and the evidence for it is now direct: the `1` in
-   `1 + η·ĝ` is the η = 0 null update, which §4.2 shows actively degrades
-   rewards and flattens the distribution. For the marginal-reward objectives
-   the mean weight is ~1.03, so ~97% of the gradient is that harmful baseline.
-   Raising η to 3 reversed Experiment B (§4.4) and both improved *and*
-   stabilized best-of-N (§4.1). Two better fixes than tuning η per objective:
+1. **Center the marginal reward.** Raising η to 3 reversed Experiment B (§4.4)
+   and both improved *and* stabilized best-of-N (§4.1), so *something* about the
+   reward-to-noise ratio matters. The original justification for this
+   recommendation — that the `1` component is a harmful baseline carrying ~97%
+   of the gradient — is withdrawn (§4.3): that component has zero population
+   gradient. Centering is still worth testing, but now for a different and
+   weaker reason: it does not change `Cov(ĝ, ∇CE)` at all, so it cannot change
+   the population signal — it can only change the *finite-sample variance* of
+   the estimator and how Adam scales it. That is a plausible but unverified
+   mechanism. Two variants to test:
    - **center** the marginal reward (use `ĝ − mean(ĝ)`, allowing weights below
      1) so the reward-blind component cancels in expectation; or
    - normalize so the **mean weight is matched** across objectives (already

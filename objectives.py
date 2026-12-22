@@ -51,14 +51,25 @@ def sample_reference_indices(
     exclude_self: bool = True,
     device: torch.device | str = "cpu",
     generator: torch.Generator | None = None,
+    pool_size: int | None = None,
 ) -> torch.Tensor:
     """Indices of random reference groups, sampled **with replacement**.
 
-    Returns `[batch_size, num_groups, group_size]` of int64 indices into the
-    batch.  With `exclude_self`, element `i` never references its own batch
-    index -- but another independently generated sample carrying an
-    identical mutation *is* allowed, which is what the estimator wants.
+    Returns `[batch_size, num_groups, group_size]` of int64 indices into a pool
+    of `pool_size` elements (default: the batch itself).  With `exclude_self`,
+    element `i` never references its own batch index -- but another
+    independently generated sample carrying an identical mutation *is* allowed,
+    which is what the estimator wants.  `exclude_self` is only meaningful when
+    the pool *is* the batch, so it must not be combined with a `pool_size` that
+    differs from `batch_size`.
     """
+    if pool_size is None:
+        pool_size = batch_size
+    if exclude_self and pool_size != batch_size:
+        raise ValueError(
+            f"exclude_self=True needs the pool to be the batch, but got "
+            f"pool_size={pool_size} != batch_size={batch_size}"
+        )
     if group_size == 0:
         return torch.empty(
             (batch_size, num_groups, 0), dtype=torch.long, device=device
@@ -79,7 +90,7 @@ def sample_reference_indices(
         self_idx = torch.arange(batch_size, device=device).view(-1, 1, 1)
         return u + (u >= self_idx).long()
     return torch.randint(
-        batch_size,
+        pool_size,
         (batch_size, num_groups, group_size),
         device=device,
         generator=generator,
@@ -106,11 +117,18 @@ def best_of_n_reward(
     N: int = 10,
     M: int = 32,
     generator: torch.Generator | None = None,
+    reference_activity: torch.Tensor | None = None,
 ) -> torch.Tensor:
     """E[max(0, r(x) - max r(reference group of N-1))].
 
-    Estimated with `M` reference groups drawn from the current on-policy
-    batch.  `N = 1` reduces exactly to `mean_reward`.
+    Estimated with `M` reference groups of `N - 1` draws.  By default the
+    references are the other members of the current on-policy batch, which is
+    what makes the reward distribution-dependent.  Passing
+    `reference_activity` (`[R]`, normalised) instead draws the groups from that
+    fixed pool -- used by the fixed/periodic-reference ablation, where the
+    reference distribution is deliberately *not* the current one.
+
+    `N = 1` reduces exactly to `mean_reward` in both cases.
     """
     if N < 1:
         raise ValueError(f"N must be >= 1, got {N}")
@@ -118,11 +136,15 @@ def best_of_n_reward(
         return mean_reward(activity)
 
     B = activity.shape[0]
+    if reference_activity is None:
+        pool, exclude = activity, True
+    else:
+        pool, exclude = reference_activity, False
     ref_idx = sample_reference_indices(
-        B, M, N - 1, exclude_self=True,
+        B, M, N - 1, exclude_self=exclude, pool_size=pool.shape[0],
         device=activity.device, generator=generator,
     )
-    ref_max = activity[ref_idx].max(dim=-1).values          # [B, M]
+    ref_max = pool[ref_idx].max(dim=-1).values              # [B, M]
     improvement = (activity[:, None] - ref_max).clamp(min=0)  # [B, M]
     return improvement.mean(dim=-1)                          # [B]
 
@@ -190,13 +212,18 @@ def hypervolume_reward(
     M: int = 32,
     reference_point: tuple[float, float] = (0.0, 0.0),
     generator: torch.Generator | None = None,
+    reference_rewards: torch.Tensor | None = None,
 ) -> torch.Tensor:
     """Expected hypervolume contribution of each candidate to a random
-    reference group of `N - 1` current samples.
+    reference group of `N - 1` samples.
 
-    `rewards` is `[B, 2]` of *normalised* rewards.  `N = 1` reduces to each
-    candidate's individual hypervolume (activity x expression for
-    reference point (0, 0)).
+    `rewards` is `[B, 2]` of *normalised* rewards.  By default the reference
+    group is drawn from the current batch, so a candidate's value depends on
+    what the generator is already producing.  `reference_rewards` (`[R, 2]`)
+    overrides that with a fixed pool -- see `best_of_n_reward`.
+
+    `N = 1` reduces to each candidate's individual hypervolume (activity x
+    expression for reference point (0, 0)).
     """
     if N < 1:
         raise ValueError(f"N must be >= 1, got {N}")
@@ -205,11 +232,15 @@ def hypervolume_reward(
     if N == 1:
         return hypervolume_2d(rewards[:, None, :], reference_point)
 
+    if reference_rewards is None:
+        pool, exclude = rewards, True
+    else:
+        pool, exclude = reference_rewards, False
     ref_idx = sample_reference_indices(
-        B, M, N - 1, exclude_self=True,
+        B, M, N - 1, exclude_self=exclude, pool_size=pool.shape[0],
         device=rewards.device, generator=generator,
     )
-    S = rewards[ref_idx]                                  # [B, M, N-1, 2]
+    S = pool[ref_idx]                                     # [B, M, N-1, 2]
     before = hypervolume_2d(S, reference_point)           # [B, M]
 
     candidates = rewards[:, None, None, :].expand(B, M, 1, 2)
@@ -240,11 +271,16 @@ def marginal_reward(
     alpha: float = 0.5,
     reference_point: tuple[float, float] = (0.0, 0.0),
     generator: torch.Generator | None = None,
+    reference_rewards: torch.Tensor | None = None,
 ) -> torch.Tensor:
     """Single entry point used by `train.py`.
 
     `rewards_normalized` is `[B, 2]` = (activity, expression) in [0, 1]
     under the *fixed* min-max bounds of the reward table.
+
+    `reference_rewards` (`[R, 2]`, same normalisation) replaces the current
+    batch as the reference pool for the two distribution-dependent objectives.
+    It is ignored by `mean_*` and `scalarized`, which have no reference group.
     """
     activity = rewards_normalized[:, 0]
     expression = rewards_normalized[:, 1]
@@ -254,13 +290,18 @@ def marginal_reward(
     if objective == "mean_expression":
         return mean_reward(expression)
     if objective == "best_of_n":
-        return best_of_n_reward(activity, N=N, M=M, generator=generator)
+        return best_of_n_reward(
+            activity, N=N, M=M, generator=generator,
+            reference_activity=(None if reference_rewards is None
+                                else reference_rewards[:, 0]),
+        )
     if objective == "scalarized":
         return scalarized_reward(activity, expression, alpha=alpha)
     if objective == "hypervolume":
         return hypervolume_reward(
             rewards_normalized, N=N, M=M,
             reference_point=reference_point, generator=generator,
+            reference_rewards=reference_rewards,
         )
     raise ValueError(
         f"unknown objective {objective!r}; expected one of {OBJECTIVES}"
