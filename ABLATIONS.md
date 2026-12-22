@@ -87,46 +87,70 @@ seed 42). `N_train = 1` reduces *exactly* to mean-reward maximisation --
 expected-reward baseline rather than an approximation of one. Evaluation is by
 exact enumeration at `N_eval` in {1, 2, 5, 10, 20, 50, 100}.
 
-### Main result -- **partial** (N_train 1, 5, 10 complete; 20 and 50 running)
+### Main result -- **verified** (all five arms, matched 500 steps)
 
-| N_train | E[best-of-10] | mean activity | joint entropy | frac. of batch with g = 0 |
+Cross-budget matrix: improvement in exact expected best-of-`N_eval` over the
+pretrained model. Every arm read at step 500 from `metrics.csv`.
+
+| N_train \ N_eval | 1 | 2 | 5 | 10 | 20 | 50 | 100 |
+|---|---|---|---|---|---|---|---|
+| **1** (= mean reward) | **+0.690** | +0.538 | +0.413 | +0.364 | +0.342 | +0.352 | +0.399 |
+| **5** | +0.607 | **+0.629** | +0.589 | +0.539 | +0.506 | +0.509 | +0.541 |
+| **10** | +0.310 | +0.417 | +0.534 | **+0.557** | **+0.548** | **+0.544** | **+0.560** |
+| **20** | +0.182 | +0.263 | +0.396 | +0.471 | +0.501 | +0.516 | +0.542 |
+| **50** | +0.064 | +0.138 | +0.291 | +0.401 | +0.472 | +0.513 | +0.542 |
+
+base E[best-of-N]: -0.976, -0.197, +0.565, +1.005, +1.392, +1.891, +2.292
+
+Supporting statistics at step 500:
+
+| N_train | E[best-of-10] | mean activity | joint entropy | frac. g = 0 |
 |---|---:|---:|---:|---:|
 | 1 (= mean reward) | 1.369 | **-0.286** | 6.289 | **0.000** |
 | 5 | 1.544 | -0.369 | 6.300 | 0.380 |
-| 10 | **1.562** | -0.666 | 6.554 | 0.652 |
+| 10 | **1.562** | -0.666 | 6.554 | 0.643 |
+| 20 | 1.476 | -0.794 | 6.621 | 0.809 |
+| 50 | 1.406 | -0.861 | 6.700 | 0.920 |
 
-### Interpretation -- preliminary
+### Interpretation
 
-A **double dissociation** on the three budgets measured so far: `N_train = 1`
-gives the best *mean* activity and the worst *tail*; `N_train = 10` gives the
-best tail and the worst mean. Each objective wins on the statistic it was
-asked to optimise and loses on the other. That is the controllability claim in
-its cleanest form, and it is not an artefact of tuning, since all three share
-one configuration.
+**The budget is controllable, and the control is monotone.** Reading across
+each row, the maximum moves steadily rightward as `N_train` grows: `N_train=1`
+peaks at `N_eval=1`, `N_train=5` peaks at 2-5, and the larger budgets peak at
+the far right. Reading down the first column, specifying a larger training
+budget costs you progressively more at `N_eval=1` (+0.690 down to +0.064).
+That is a clean trade of mean for tail, selected by one integer.
 
-It also exposes the mechanism cleanly. The fraction of the batch receiving
-**zero** marginal reward rises monotonically with `N_train` (0.000, 0.380,
-0.652), because a best-of-N candidate scores above zero only if it beats the
-maximum of its reference group. Larger `N_train` means a higher bar and a
-sparser reward.
+A **double dissociation** anchors it: `N_train=1` gives the best mean activity
+(-0.286) and the worst tail; `N_train=10` gives the best tail and a much worse
+mean (-0.666). Each wins on the statistic it was asked to optimise. All five
+arms share one configuration, so this is not a tuning artefact.
 
-### Note on a diagnostic that does not mean what it appears to
+### Unexpected finding -- the diagonal does **not** win
 
-`weight_mean` at `N_train = 1` is 9.71 (of a possible 21) against 1.53 at
-`N_train = 10`. Read naively that is "6x more signal". It is not: by the
-identity `E[g * grad CE] = Cov(g, grad CE)` the *mean* of g contributes
-nothing to the population gradient. What `weight_mean` is actually tracking
-here is the **density** of g -- `N_train = 1` has no zeros at all. See
-`REPORT.md` §4.3 for the correction and Experiment 3 for the direct
-measurement.
+The brief asked not to assume each model is best at its own budget, and it is
+not. Column winners are `N_train=1` at `N_eval=1`, `N_train=5` at 2 and 5, and
+then **`N_train=10` at 10, 20, 50 *and* 100**. `N_train=20` and `N_train=50`
+never win any column -- they are dominated everywhere, including at their own
+budgets.
+
+**Hypothesis (not yet tested).** This looks like a *budget* problem rather
+than a targeting problem. The fraction of the batch with `g = 0` rises
+0.00 / 0.38 / 0.64 / 0.81 / 0.92 across `N_train`, so at `N_train=50` only 8%
+of each batch carries any signal at all. Within a fixed 500 steps those arms
+are plausibly under-trained rather than mis-aimed. This is directly testable
+by running `N_train=50` for 2,000 steps, and that test has not been run.
+An alternative explanation that cannot yet be excluded: beyond some point a
+higher bar simply selects for the same few extreme mutations regardless of
+`N_train`, in which case the arms would converge rather than cross over -- the
+right-hand columns (+0.560 / +0.542 / +0.542) are consistent with that too.
 
 ### Limitations
 
-Single seed. `N_train` 20 and 50 are still running, so the cross-budget matrix
-(Figure 1) is not yet meaningful -- in particular, whether each model wins at
-*its own* budget is exactly the question, and it is **not** assumed here.
-
----
+Single seed per arm, 500 steps, eta fixed at 20 for all five. Since larger
+`N_train` makes the reward sparser, a fair comparison might give each arm its
+own eta; that was not done, so the "eta held constant" comparison is the one
+reported and the "each arm tuned" comparison is unknown.
 
 ## 2. Experiment 2: on-policy versus fixed marginal rewards
 
