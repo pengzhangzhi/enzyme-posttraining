@@ -1,0 +1,10 @@
+# Sweep: best-of-10 activity -- M1_eta60
+_base_: ../default.yaml
+run_name: bon_M1_eta60
+objective: best_of_n
+M: 1
+N: 10
+batch_size: 256
+eta: 60.0
+learning_rate: 1.0000000000e-05
+micro_batch_size: 256
