@@ -29,14 +29,43 @@ Screening runs of 500 steps, selected on the objective being optimised --
 exact E[best-of-10] for best-of-N, E[HV@10] for hypervolume -- never on mean
 reward. eta first, then learning rate, then duration, then batch/M.
 
-### Main result -- **verified**
+### Main result -- **verified, three seeds**
 
-| | previous best | Phase 2 best | config | gain |
+The headline numbers are the **three-seed means**, not the screening values
+that selection was run on:
+
+| | previous best | Phase 2 (3 seeds) | config | gain |
 |---|---:|---:|---|---:|
-| E[best-of-10] | 1.438 | **1.592** | eta=100, lr 1e-5, 500 steps | +10.7% |
-| E[HV@10] | 0.49214 | **0.513** | eta=60, lr 1e-5, 500 steps | +4.2% |
+| E[best-of-10] | 1.438 | **1.5588 ± 0.0197** | eta=100, lr 1e-5, 500 steps | **+8.4%** |
+| E[HV@10] | 0.49214 | **0.51015 ± 0.0029** | eta=60, lr 1e-5, 500 steps | **+3.7%** |
 
-eta sweep at step 500, single seed (`scripts/sweep_table.py`):
+Individual seeds (42 / 43 / 44), identical checkpoint protocol:
+
+| config | seed 42 | seed 43 | seed 44 | mean ± std | base ESM2 |
+|---|---:|---:|---:|---:|---:|
+| `bon_eta100`, E[best-of-10] | 1.57898 | 1.53954 | 1.55784 | **1.5588 ± 0.0197** | 1.00491 |
+| `hv_eta60`, E[HV@10] | 0.51349 | 0.50809 | 0.50887 | **0.51015 ± 0.0029** | 0.45338 |
+
+Over the base generator that is +55.1% on expected best-of-10 and +12.5% on
+expected hypervolume.
+
+**The screening values were optimistic, and by more than the seed spread
+suggests.** Selection quoted 1.592 and 0.5131; the three-seed means are 1.559
+and 0.5102. Re-running the *same config at the same seed* gave 1.59222 and
+1.57898 -- a 0.013 gap with identical config, seed, torch build and GPU model,
+because `train.py` set only `torch.manual_seed` and CUDA reductions are
+non-deterministic by default. So two thirds of the apparent "seed variance" is
+run-to-run non-determinism. The std above is still the right error bar -- it
+is what a reader re-running this would see -- but it should not be called seed
+variance, and a single screening run should not be quoted as a result. An
+opt-in `deterministic: true` flag now exists (§7); it is off by default so
+that existing results stay comparable.
+
+eta sweep at step 500, single seed (`scripts/sweep_table.py`). Read these as
+*screening* values with roughly ±0.02 (best-of-10) and ±0.003 (hypervolume) of
+run-to-run noise, which is the same size as several of the gaps between
+adjacent eta -- the broad plateau above eta ≈ 20 is well supported, the exact
+argmax within it is not:
 
 | eta | 3 | 5 | 10 | 20 | 40 | 60 | 100 |
 |---|---|---|---|---|---|---|---|

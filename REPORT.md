@@ -28,8 +28,13 @@ Anything not marked as verified is an observation or a guess.
 4. **The single most important methodological finding (§4.3, §4.1).** The
    marginal-reward objectives need a much larger η. η = 3 already removes
    best-of-N's instability and reverses Experiment B, and the Phase-2 sweep
-   pushes it much further: **η ≈ 20–100 lifts E[best-of-10] from 1.438 to 1.592
-   and E[HV@10] from 0.49214 to 0.513** (`ABLATIONS.md` §0).
+   pushes it much further: over three seeds, **η ≈ 20–100 lifts E[best-of-10]
+   from 1.438 to 1.5588 ± 0.0197 and E[HV@10] from 0.49214 to
+   0.51015 ± 0.0029** (`ABLATIONS.md` §0) — +55.1% and +12.5% over the base
+   generator. The single screening runs that selection was performed on read
+   higher (1.592, 0.5131); those are screening values, not results, and
+   re-running the same config at the same seed moved E[best-of-10] by 0.013
+   because the seed alone does not pin a CUDA run.
 
    η controls **weight concentration**, measured in `ABLATIONS.md` §3: at η = 1
    the top 5% of the batch carries 7% of the CE weight (essentially uniform);
