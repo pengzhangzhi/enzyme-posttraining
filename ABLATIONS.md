@@ -508,14 +508,94 @@ with hand-chosen noise levels -- it reproduces the *shape* of the eta curve,
 not its location. A direct measurement on the real model
 (`scripts/gradient_diagnostics.py`) is implemented and awaiting a GPU slot.
 
-### Not done
+### Trained comparison on a tabular policy -- **verified, and the result is not the expected one**
 
-REINFORCE with centered rewards, as a trained comparison rather than an
-identity. Given the identity above, the interesting version of that comparison
-is **centered vs uncentered**, since centering changes nothing in population
-(`Cov` is invariant to a shift) but does change the finite-sample variance.
+The ESM2 runs confound the *update rule* with the *generator's capacity*.
+`scripts/tabular_optimizers.py` removes the generator: the policy is a plain
+softmax over the same 6,916 mutations, initialised at the pretrained
+generator's exact categorical law, on the same exact landscape. Three arms,
+matched in optimiser, step count, batch size and with the learning rate swept
+per arm so none is penalised by a step size that suits another:
 
----
+- `exact` -- ascend the exact population objective directly, no sampling
+- `rwce` -- the method, `mean((1 + eta*minmax(g)) * CE(x))`
+- `reinforce` -- `-mean((g - mean g) * log p(x))`, centred
+
+The differentiable exact objective is validated against `metrics.exact_expected_max`
+(agreement < 1e-9 over base, tilted and random distributions at every N),
+against Monte Carlo (5.2e-4 at T = 400k), against its own finite differences
+(cosine 1.0000000000), and it reduces to the mean at N = 1. Four tests pin all
+of this.
+
+**Finding 1: the unconstrained optimum of E[best-of-N] is a point mass, so the
+final value compares nothing.** All three arms converge to 3.745-3.753, and
+3.7532 is *exactly the activity of the single best mutation* (E364L). With no
+constraint, "maximise the expected best of 10 draws" is solved by drawing the
+same variant ten times. This is a property of the objective, not a bug, and it
+is worth stating plainly in the paper: the metric is only meaningful because
+the generator cannot collapse. Measured entropies after 500 steps are 3.05
+(exact), 2.07 (rwce) and 4.17 (reinforce), against 8.11 at initialisation.
+
+**Finding 2: at matched entropy -- the regime the real system is in -- the
+sampled methods beat the exact population gradient.** Exact
+`E[best-of-10]` at the first crossing of each entropy level, mean ± std over 3
+seeds:
+
+| policy entropy | exact | reward-weighted CE | centred REINFORCE |
+|---|---|---|---|
+| 7.5 | 2.1136 | 2.3818 ± 0.0832 | **2.7672 ± 0.0949** |
+| 7.0 | 2.8798 | 3.2512 ± 0.0732 | **3.3419 ± 0.1108** |
+| **6.5** (the ESM2 runs' regime) | 3.2904 | 3.5403 ± 0.0322 | **3.5578 ± 0.0222** |
+| 6.0 | 3.5428 | **3.6094 ± 0.0297** | 3.6076 ± 0.0068 |
+| 5.0 | **3.6864** | 3.6423 ± 0.0010 | 3.6402 ± 0.0002 |
+
+The gaps at 6.5-7.5 are 8-20x the seed std, so the ordering is real. The exact
+gradient is the fastest route to the *unconstrained* optimum, but it spends
+entropy greedily on the single best candidate; the sampled updates spread
+improvement over many good candidates and buy more objective per nat. Exact
+only overtakes below about entropy 5.7, by which point the distribution is
+already near-degenerate. Figure: `results/figures/exp6_tabular.pdf`.
+
+To be fair to the exact arm: it is maximising the unconstrained objective and
+is not *trying* to be entropy-efficient. The matched-entropy comparison is a
+diagnostic of how each update rule spends its budget, not a claim that the
+exact gradient fails at its own task.
+
+**Finding 3: reward-weighted CE is not better than centred REINFORCE here --
+a negative result.** At the operating entropy (6.5) the two are within one
+standard deviation of each other (3.540 ± 0.032 vs 3.558 ± 0.022). At high
+entropy REINFORCE is clearly *ahead* (2.767 vs 2.382 at entropy 7.5, a gap of
+0.385 against stds of ~0.09). Only below entropy 6 does reward-weighted CE
+edge in front, and then by ~0.002.
+
+This is consistent with the identity in this section rather than surprising:
+the two are the same population gradient up to the constant `eta/(b-a)`, so
+they *should* agree, and any difference is finite-sample variance plus the
+different implied step size. It does mean the case for reward-weighted CE in
+this setting is **not** that it optimises better than REINFORCE. Its advantages
+are that it reuses the pretraining loss unchanged, requires no separate
+baseline, and keeps the generator anchored to plausible sequences -- none of
+which this tabular experiment measures.
+
+### Limitations of the tabular experiment
+
+- Best-of-N only. The exact expected hypervolume needs a 2-D grid over all
+  distinct support values (~5e7 cells here); fine to evaluate once, not to
+  backpropagate through 500 times, so the exact arm has no hypervolume
+  counterpart and the comparison would no longer be matched.
+- A tabular softmax has no inductive bias toward plausible sequences, which is
+  most of what the ESM2 generator contributes. The ceiling of 3.75 is **not** a
+  target the ESM2 runs should be expected to approach, and the gap between it
+  and the measured 1.59 is not evidence that the ESM2 post-training is
+  leaving performance on the table.
+- Entropy is a crude stand-in for "how much the generator has been distorted".
+  KL from the base distribution would be a better axis and is not used here.
+
+### Still not done
+
+Centred versus **uncentred** REINFORCE. Given the identity above, that is the
+comparison that isolates the finite-sample variance effect, since centring
+changes nothing in population (`Cov` is invariant to a shift).
 
 ## 7. Reproducing this
 

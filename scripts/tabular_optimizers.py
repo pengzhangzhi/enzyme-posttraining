@@ -167,9 +167,13 @@ def main() -> None:
         for m, runs in out["arms"].items():
             vals = []
             for r in runs:
-                c = [(h, v) for _, v, h in r["curve"] if h <= t]
-                vals.append(max(v for _, v in c) if c else float("nan"))
-            cells.append(sum(vals) / len(vals))
+                # the value AT the first crossing of entropy t, not the best
+                # value after it -- entropy falls monotonically here, so
+                # "after" is dominated by the endpoint and compares nothing
+                hit = next((v for _, v, h in r["curve"] if h <= t), None)
+                vals.append(hit if hit is not None else float("nan"))
+            cells.append(float("nan") if any(v != v for v in vals)
+                         else sum(vals) / len(vals))
         print(f"{t:>10.1f} " + " ".join(f"{c:>11.4f}" for c in cells))
     print(f"  (base entropy {entropy(init):.3f}; the ESM2 runs end near 6.4-6.6)")
 

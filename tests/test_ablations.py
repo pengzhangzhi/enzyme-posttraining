@@ -241,3 +241,77 @@ def test_uniform_weight_component_has_zero_population_gradient():
     g2, _, _, _ = exact_grads(logits, g, 2.0)
     # grad L is affine in eta; its intercept is the gradient of the `1` term
     assert float((2 * g1 - g2).norm()) < 1e-6
+
+
+# --------------------------------------------------------------------------
+# Experiment 6: the differentiable exact objective used by the tabular arms
+# --------------------------------------------------------------------------
+
+def _diff_max():
+    import pathlib
+    import sys
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scripts"))
+    from tabular_optimizers import exact_expected_max_diff
+    return exact_expected_max_diff
+
+
+def test_differentiable_exact_max_matches_metrics():
+    """The autograd-friendly E[max] must equal the established implementation.
+
+    The tabular Experiment 6 arms optimise through this function, so an error
+    here would silently invent a different objective than the one every other
+    number in the report is measured against.
+    """
+    from metrics import exact_expected_max
+    f = _diff_max()
+    torch.manual_seed(0)
+    v = torch.randn(300, dtype=torch.float64)
+    order = torch.argsort(v)
+    for logits in (torch.randn(300, dtype=torch.float64),
+                   torch.randn(300, dtype=torch.float64) * 5.0,
+                   3.0 * v):
+        for N in (1, 2, 5, 10, 50):
+            a = float(f(logits, v[order], order, N))
+            b = exact_expected_max(torch.softmax(logits, 0), v, N)
+            assert abs(a - b) < 1e-9, (N, a, b)
+
+
+def test_differentiable_exact_max_reduces_to_mean_at_n1():
+    f = _diff_max()
+    torch.manual_seed(1)
+    v = torch.randn(200, dtype=torch.float64)
+    order = torch.argsort(v)
+    logits = torch.randn(200, dtype=torch.float64)
+    p = torch.softmax(logits, 0)
+    assert abs(float(f(logits, v[order], order, 1)) - float((p * v).sum())) < 1e-12
+
+
+def test_differentiable_exact_max_gradient_matches_finite_differences():
+    f = _diff_max()
+    torch.manual_seed(2)
+    v = torch.randn(40, dtype=torch.float64)
+    order = torch.argsort(v)
+    vs = v[order]
+    logits = torch.randn(40, dtype=torch.float64, requires_grad=True)
+    f(logits, vs, order, 6).backward()
+    analytic = logits.grad.clone()
+    eps = 1e-6
+    numeric = torch.zeros_like(analytic)
+    for i in range(40):
+        e = torch.zeros(40, dtype=torch.float64)
+        e[i] = eps
+        numeric[i] = (f(logits.detach() + e, vs, order, 6)
+                      - f(logits.detach() - e, vs, order, 6)) / (2 * eps)
+    assert float((analytic - numeric).abs().max()) < 1e-7
+
+
+def test_differentiable_exact_max_is_monotone_in_n():
+    f = _diff_max()
+    torch.manual_seed(3)
+    v = torch.randn(150, dtype=torch.float64)
+    order = torch.argsort(v)
+    logits = torch.randn(150, dtype=torch.float64)
+    vals = [float(f(logits, v[order], order, N)) for N in (1, 2, 5, 10, 20, 50)]
+    assert all(b >= a - 1e-12 for a, b in zip(vals, vals[1:])), vals
+    # and bounded above by the best candidate
+    assert vals[-1] <= float(v.max()) + 1e-12

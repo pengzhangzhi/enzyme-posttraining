@@ -426,6 +426,53 @@ def figure_reward_feedback(payload: dict, out_dir: Path, stem: str,
     save(fig, out_dir, stem)
 
 
+def figure_tabular(payload: dict, out_dir: Path, stem: str,
+                   esm2_entropy: tuple[float, float] | None = None) -> None:
+    """Experiment 6 on a tabular policy over the same landscape.
+
+    Plotted against entropy rather than step, because the unconstrained
+    optimum of E[best-of-N] is a point mass on the single best candidate --
+    every method reaches it, so the final value compares nothing.  What
+    distinguishes the update rules is how much objective they buy per nat of
+    entropy spent.
+    """
+    nice = {"exact": "Exact population gradient",
+            "rwce": "Reward-weighted CE (ours)",
+            "reinforce": "REINFORCE, centred"}
+    cols = {"exact": "#111827", "rwce": "#dc2626", "reinforce": "#2563eb"}
+    fig, axes = plt.subplots(1, 2, figsize=(9.6, 3.5))
+
+    for m, runs in payload["arms"].items():
+        H = np.array([[h for _, _, h in r["curve"]] for r in runs])
+        V = np.array([[v for _, v, _ in r["curve"]] for r in runs])
+        S = np.array([s for s, _, _ in runs[0]["curve"]])
+        axes[0].plot(H.mean(0), V.mean(0), "-", color=cols[m], lw=1.6,
+                     label=nice[m])
+        axes[1].plot(S, V.mean(0), "-", color=cols[m], lw=1.6, label=nice[m])
+        if len(runs) > 1:
+            axes[1].fill_between(S, V.min(0), V.max(0), color=cols[m],
+                                 alpha=0.15, lw=0)
+
+    axes[0].axhline(payload["base"], color="#6b7280", ls=":", lw=1.0)
+    if esm2_entropy:
+        axes[0].axvspan(*esm2_entropy, color="#94a3b8", alpha=0.20, lw=0,
+                        zorder=0)
+        axes[0].annotate("entropy the\nESM2 runs reach",
+                         xy=(sum(esm2_entropy) / 2, payload["base"] + 0.25),
+                         ha="center", fontsize=7, color="#475569")
+    axes[0].invert_xaxis()
+    axes[0].set_xlabel("Policy entropy (nats) -- falls left to right")
+    axes[0].set_ylabel(f"Exact expected best-of-{payload['N']}")
+    axes[0].set_title("Objective bought per nat of entropy spent")
+    axes[0].legend(fontsize=7, loc="lower right")
+
+    axes[1].set_xlabel("Step")
+    axes[1].set_ylabel(f"Exact expected best-of-{payload['N']}")
+    axes[1].set_title("The unconstrained optimum is a point mass\n"
+                      "on the single best mutation; all arms reach it")
+    save(fig, out_dir, stem)
+
+
 # ------------------------ Experiment 3: gradient components and reward shape
 
 
@@ -680,7 +727,7 @@ def main() -> None:
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("figure", choices=["eta", "budget", "reference",
                                        "gradients", "estimator", "weighting",
-                                       "shape", "feedback"])
+                                       "shape", "feedback", "tabular"])
     ap.add_argument("--runs", nargs="+", default=[])
     ap.add_argument("--keyed", nargs="+", default=[],
                     help="key=results/dir pairs (reference/weighting figures)")
@@ -694,6 +741,10 @@ def main() -> None:
                     help="gradient_diagnostics.py JSON outputs")
     ap.add_argument("--estimator-json", nargs="+", default=[],
                     help="objective=path pairs from estimator_accuracy.py")
+    ap.add_argument("--tabular", default=None,
+                    help="results/exp6_tabular.json")
+    ap.add_argument("--esm2-entropy", type=float, nargs=2, default=None,
+                    help="entropy band the real ESM2 runs reach")
     ap.add_argument("--operating", type=float, nargs=2, default=None,
                     help="shade the concentration range real runs reach")
     ap.add_argument("--reward-feedback", default=None,
@@ -726,6 +777,10 @@ def main() -> None:
         figure_reference_strategies(runs, base, out_dir,
                                     a.stem or "exp2_reference_curves")
         figure_objective_space(runs, base, out_dir, "exp2_objective_space")
+    elif a.figure == "tabular":
+        figure_tabular(json.loads(Path(a.tabular).read_text()), out_dir,
+                       a.stem or "exp6_tabular",
+                       tuple(a.esm2_entropy) if a.esm2_entropy else None)
     elif a.figure == "feedback":
         figure_reward_feedback(json.loads(Path(a.reward_feedback).read_text()),
                                out_dir, a.stem or "exp2_reward_feedback",
