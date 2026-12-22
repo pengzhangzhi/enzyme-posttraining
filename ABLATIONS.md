@@ -377,15 +377,62 @@ This also predicts the plateau: shrinking the effective batch raises gradient
 variance, so the gains should stop rather than continue. They do (§0), and
 Experiment 6 gives the same prediction from a different direction.
 
-### Finding 4: the comparison was confounded; the control is running -- **honest limitation**
+What this finding does **not** say -- see Finding 4 -- is that *marginal*
+objectives are special in needing large eta. They are not.
 
-eta was swept **only for the marginal objectives**. "Marginal objectives need
-large eta" therefore does not yet distinguish from "everything needs large
-eta" -- the direct objectives were simply never tried above eta = 1.
-`meanact_eta{1,20,100}` is running and tests the sharp prediction that the
-dense symmetric objective is *not* helped, and is probably hurt, by large eta.
-Until it lands, Findings 1-3 stand as measurements and the interpretation
-above remains a hypothesis.
+### Finding 4: the confound is resolved, and it falsifies the hypothesis -- **verified**
+
+eta had been swept only for the marginal objectives, so "marginal objectives
+need large eta" was indistinguishable from "everything needs large eta". The
+control `meanact_eta{1,20,100}` -- the dense, symmetric, zero-skew
+`mean_activity` objective, configs identical except for `eta` -- has now run,
+and it tested the sharp prediction that this objective would *not* be helped
+by large eta.
+
+**That prediction was wrong.** At 500 steps:
+
+| objective | eta | E[best-of-10] | mean activity | entropy |
+|---|---:|---:|---:|---:|
+| base ESM2 | -- | 1.0049 | -0.9759 | 8.114 |
+| mean activity | 1 | 0.9756 | -1.0535 | 8.077 |
+| mean activity | 20 | 1.3478 | -0.3053 | 6.397 |
+| mean activity | 100 | **1.3805** | **-0.2886** | 6.303 |
+| best-of-10 | 3 | 1.4013 | -0.8905 | 7.272 |
+| best-of-10 | 20 | 1.5620 | -0.6661 | 6.554 |
+| best-of-10 | 100 | **1.5922** | -0.4989 | 6.529 |
+
+The zero-skew direct objective gains **+0.76 mean activity** going from
+eta = 1 to eta = 100, and at eta = 1 it does not improve over the base
+generator at all (-1.054 against -0.976; entropy barely moves, 8.08 against
+8.11). Large eta is required by every objective tested, skewed or not.
+
+The correct reading is the one Experiment 6 reaches independently: **eta is a
+signal-to-noise knob, not a property of the reward's shape.** At eta = 1 the
+weights lie in `[1, 2]`, the update is dominated by the zero-mean
+self-training term, and no objective gets meaningful selection pressure.
+Finding 3's measurements stand -- eta does control weight concentration, and
+skew does determine *where* that weight lands -- but skew does not determine
+*whether* large eta is needed.
+
+### Finding 5: with the confound removed, the objective still matters -- **verified**
+
+This is the comparison the paper actually needs, and it is now clean: both
+objectives tuned, matched eta, matched 500 steps.
+
+| at matched eta | E[best-of-10] | mean activity |
+|---|---|---|
+| **eta = 20** | best-of-10 **1.5620** vs mean-act 1.3478 (**+0.214**) | mean-act **-0.3053** vs best-of-10 -0.6661 (**+0.361**) |
+| **eta = 100** | best-of-10 **1.5922** vs mean-act 1.3805 (**+0.212**) | mean-act **-0.2886** vs best-of-10 -0.4989 (**+0.210**) |
+
+A **double dissociation**: each objective wins on its own metric, at both
+values of eta, by margins far larger than the eta-to-eta variation within
+either. Training on the marginal best-of-N reward buys +0.21 expected
+best-of-10 over training on mean reward; training on mean reward buys
++0.21 to +0.36 mean activity over training on best-of-N.
+
+This is the direct answer to research question 1 -- the learned distribution
+*is* controllable through the objective -- and unlike the earlier version of
+this comparison it is not an artefact of leaving the baseline untuned.
 
 ### Still pending
 

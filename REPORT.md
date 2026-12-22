@@ -31,27 +31,46 @@ Anything not marked as verified is an observation or a guess.
    pushes it much further: **η ≈ 20–100 lifts E[best-of-10] from 1.438 to 1.592
    and E[HV@10] from 0.49214 to 0.513** (`ABLATIONS.md` §0).
 
-   The mechanism is **weight concentration under a right-skewed reward**,
-   measured in `ABLATIONS.md` §3: at η = 1 the top 5% of the batch carries 7% of
-   the CE weight (essentially uniform); at η = 100 it carries 49%, and the
-   effective batch shrinks to 14% of nominal. Large η is what turns a skewed
-   marginal reward into actual selection pressure.
+   η controls **weight concentration**, measured in `ABLATIONS.md` §3: at η = 1
+   the top 5% of the batch carries 7% of the CE weight (essentially uniform);
+   at η = 100 it carries 49%, and the effective batch shrinks to 14% of
+   nominal. Skew determines *where* that weight lands.
 
-   **Two corrections (2026-12-22), both of mechanism, not of measurement.** An
+   **Three corrections (2026-12-22), all of mechanism, not of measurement.** An
    earlier version blamed the `1` in `1 + η·ĝ` as an "actively harmful null
    update" carrying ~97% of the gradient — wrong, since `E[∇CE] = 0` on-policy
-   (§4.3). A later version blamed sparsity of ĝ — also wrong, since hypervolume
-   has 0.4% zeros and still needs large η. The surviving explanation is skew,
-   and it is measured rather than inferred.
+   (§4.3). A second blamed sparsity of ĝ — wrong, since hypervolume has 0.4%
+   zeros and still needs large η. A third blamed skew, i.e. that *marginal*
+   objectives specifically need large η — **also wrong**, and now falsified by
+   the control that was built to test it. The dense, symmetric, zero-skew
+   `mean_activity` objective gains **+0.76 mean activity** from η = 1 to
+   η = 100, and at η = 1 does not beat the base generator at all. Large η is
+   needed by every objective tested.
 
-   **Caveat:** η was swept only for the marginal objectives, so "marginal
-   objectives need large η" is not yet separated from "everything does". The
-   control is running.
-5. **Experiment B reverses once that confound is removed (§4.4).** At η = 1 the
-   hypervolume objective loses to fixed 0.5/0.5 scalarization (0.46420 vs
-   0.47615). At η = 3 it wins outright (**0.49214**, the best of any method)
-   while still carrying a weaker signal. Raising η likewise made best-of-N both
-   much better (1.4376) and completely stable.
+   What survives is the reading Experiment 6 reaches independently: **η is a
+   signal-to-noise knob, not a property of the reward's shape.** At η = 1 the
+   update is dominated by the zero-mean self-training term and no objective
+   gets meaningful selection pressure.
+5. **Experiment B reverses once that confound is removed (§4.4) — but the
+   comparison is still not clean.** At η = 1 the hypervolume objective loses to
+   fixed 0.5/0.5 scalarization (0.46420 vs 0.47615). At η = 3 it wins outright
+   (**0.49214**) and at η = 60 reaches 0.51306. Raising η likewise made
+   best-of-N both much better and completely stable.
+
+   **Caveat, and it is the same one that just invalidated a mechanism claim
+   above:** scalarization has only ever been run at η = 1. Since large η is now
+   known to help *every* objective tested — including the dense symmetric one —
+   comparing hypervolume at η = 60 against scalarization at η = 1 compares
+   tuning, not objectives. `scal_eta{20,60,100}` is queued to fix this. Until
+   it lands, treat this item as preliminary, as the brief instructs for
+   untuned baselines.
+
+   The one multi-objective comparison that **is** clean is the dissociation
+   against mean activity, where both objectives were swept over η
+   (`ABLATIONS.md` §3, Finding 5): at matched η = 20 and η = 100, best-of-N
+   training buys +0.21 expected best-of-10 over mean-reward training, while
+   mean-reward training buys +0.21 to +0.36 mean activity over best-of-N
+   training. Each objective wins on its own metric.
 6. **The brief's multi-objective caution is vindicated sharply (§4.4).**
    Scalarization has better mean activity *and* better mean expression than
    η = 3 hypervolume, yet loses to it on expected hypervolume. Dominating on
