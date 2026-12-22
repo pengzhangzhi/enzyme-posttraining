@@ -232,15 +232,45 @@ already about 6x, so this is a force actually acting during training. The
 final column (mass 0.81) is far beyond anything training reaches and is shown
 only to indicate where the whole objective saturates.
 
-### Corroboration from a real trajectory -- **partial**
+### Corroboration from a real trajectory -- **verified**
 
-`scripts/track_marginal_rewards.py` recomputes the same quantities along an
-actual run. It needs no GPU (~2 min per checkpoint on CPU). At step 100 of
-`hv_ref_onpolicy` the top high-activity/high-expression candidate's
-probability had risen 9.3x (2.90e-4 → 2.70e-3) while its exact marginal
-contribution *fell* 19% (0.2241 → 0.1816), with the population mean rising
-(7.19e-3 → 7.88e-3) -- the same signature as the synthetic tilt, with the real
-optimiser in the loop.
+`scripts/track_marginal_rewards.py` recomputes the same exact quantities along
+an actual run (no GPU; ~2 min per checkpoint on CPU). Run on all five
+snapshots of the completed `hv_ref_onpolicy` arm, relative to the base
+generator:
+
+| region | step 100 | 200 | 300 | 400 | **500** | synthetic tilt predicts |
+|---|---:|---:|---:|---:|---:|---:|
+| high act + high exp | 0.810 | 0.779 | 0.770 | 0.767 | **0.765** | 0.766 |
+| high act, low exp | 0.763 | 0.731 | 0.722 | 0.718 | **0.715** | 0.728 |
+| low act, high exp | 0.679 | 0.602 | 0.579 | 0.575 | **0.572** | 0.695 |
+| mid-range, balanced | 0.277 | 0.207 | 0.171 | 0.177 | **0.164** | 0.121 |
+| population mean | 1.096 | 1.085 | 1.071 | 1.064 | **1.056** | 1.776 |
+
+Figure: `results/figures/exp2_tracked_rewards.pdf`.
+
+The per-candidate agreement with the synthetic tilt is close -- 0.765 vs 0.766
+and 0.715 vs 0.728 for the two high-activity candidates -- and the **ordering
+is reproduced exactly**: the mid-range candidate decays by far the fastest,
+the extreme non-dominated one slowest. The synthetic calculation never saw
+this run, so the decay is a generic property of the reward landscape under
+concentration, not something the optimiser introduces.
+
+Meanwhile the top high-activity/high-expression candidate's own probability
+rose **9.4x** (2.90e-4 → 2.74e-3) while its exact marginal contribution fell
+23.5%. That is the self-limiting feedback operating with the real optimiser in
+the loop.
+
+Two honest caveats on this table:
+
+- The population mean rises only 1.056x against the synthetic 1.776x at
+  matched top-2% mass. The real run does not move as far through the
+  landscape as the tilt at that nominal concentration, so the synthetic
+  calculation predicts *per-candidate ratios* well and the aggregate less well.
+- The fifth tracked region ("low on both") is excluded from the comparison
+  above. Its marginal rewards are ~1e-16, so its relative trajectory is
+  numerically meaningless and its apparent non-monotonicity in the figure
+  should not be read as a finding.
 
 ### Still pending
 

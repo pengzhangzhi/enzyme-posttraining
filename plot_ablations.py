@@ -473,6 +473,74 @@ def figure_tabular(payload: dict, out_dir: Path, stem: str,
     save(fig, out_dir, stem)
 
 
+NICE_REGION = {"high_act_high_exp": "High act + high exp",
+               "high_act_low_exp": "High act, low exp",
+               "low_act_high_exp": "Low act, high exp",
+               "balanced_mid": "Mid-range, balanced",
+               "low_both": "Low on both"}
+REGION_COL = {"high_act_high_exp": "#dc2626", "high_act_low_exp": "#d97706",
+              "low_act_high_exp": "#0891b2", "balanced_mid": "#7c3aed",
+              "low_both": "#6b7280"}
+
+
+def figure_tracked_rewards(track: dict, out_dir: Path, stem: str,
+                           feedback: dict | None = None,
+                           feedback_index: int = 3) -> None:
+    """Exact marginal rewards of fixed candidates along a real training run.
+
+    Panel 2 overlays the synthetic-tilt prediction of `reward_feedback.py`,
+    which never saw this run: if the decay is a generic property of the reward
+    landscape rather than something training does, the two should agree.
+    """
+    st = track["stages"]
+    keys = list(st)
+    steps = [0 if k == "base" else int(k.replace("checkpoint_step", ""))
+             for k in keys]
+    regs = list(st["base"]["regions"])
+
+    fig, axes = plt.subplots(1, 2, figsize=(9.6, 3.5))
+    for r in regs:
+        b = st["base"]["regions"][r]["marginal_reward"][0]
+        axes[0].plot(steps, [st[k]["regions"][r]["marginal_reward"][0] / b
+                             for k in keys], "-o", ms=3.4, lw=1.3,
+                     color=REGION_COL.get(r, "#333"),
+                     label=NICE_REGION.get(r, r))
+    pm0 = st["base"]["population_mean_g"]
+    axes[0].plot(steps, [st[k]["population_mean_g"] / pm0 for k in keys],
+                 "--s", ms=3.4, lw=1.5, color="#111827", label="Population mean")
+    axes[0].axhline(1.0, color="#6b7280", ls=":", lw=1.0)
+    axes[0].set_yscale("log")
+    axes[0].set_xlabel("Training step")
+    axes[0].set_ylabel("Marginal reward, relative to the base generator")
+    axes[0].set_title("Along a real on-policy run")
+    axes[0].legend(fontsize=6.4, loc="lower left")
+
+    if feedback:
+        fb = feedback["series"][feedback_index]
+        xs, ys, cs, labs = [], [], [], []
+        for r in regs:
+            if r not in fb["per_candidate"]:
+                continue
+            pred = (fb["per_candidate"][r]["g"]
+                    / feedback["series"][0]["per_candidate"][r]["g"])
+            obs = (st[keys[-1]]["regions"][r]["marginal_reward"][0]
+                   / st["base"]["regions"][r]["marginal_reward"][0])
+            xs.append(pred); ys.append(obs)
+            cs.append(REGION_COL.get(r, "#333")); labs.append(NICE_REGION.get(r, r))
+        lim = (0.0, 1.05)
+        axes[1].plot(lim, lim, ls=":", color="#6b7280", lw=1.0)
+        axes[1].scatter(xs, ys, s=46, color=cs, zorder=3)
+        for x, y, lab in zip(xs, ys, labs):
+            axes[1].annotate(lab, (x, y), textcoords="offset points",
+                             xytext=(7, -3), fontsize=6.4)
+        axes[1].set_xlim(*lim); axes[1].set_ylim(*lim)
+        axes[1].set_xlabel("Predicted by the synthetic tilt\n"
+                           "(at matched concentration, no training)")
+        axes[1].set_ylabel("Observed at step 500 of the real run")
+        axes[1].set_title("The prediction holds without\nhaving seen the run")
+    save(fig, out_dir, stem)
+
+
 # ------------------------ Experiment 3: gradient components and reward shape
 
 
@@ -727,7 +795,8 @@ def main() -> None:
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("figure", choices=["eta", "budget", "reference",
                                        "gradients", "estimator", "weighting",
-                                       "shape", "feedback", "tabular"])
+                                       "shape", "feedback", "tabular",
+                                       "tracked"])
     ap.add_argument("--runs", nargs="+", default=[])
     ap.add_argument("--keyed", nargs="+", default=[],
                     help="key=results/dir pairs (reference/weighting figures)")
@@ -741,6 +810,8 @@ def main() -> None:
                     help="gradient_diagnostics.py JSON outputs")
     ap.add_argument("--estimator-json", nargs="+", default=[],
                     help="objective=path pairs from estimator_accuracy.py")
+    ap.add_argument("--track", default=None,
+                    help="results/track_<run>.json from track_marginal_rewards.py")
     ap.add_argument("--tabular", default=None,
                     help="results/exp6_tabular.json")
     ap.add_argument("--esm2-entropy", type=float, nargs=2, default=None,
@@ -777,6 +848,11 @@ def main() -> None:
         figure_reference_strategies(runs, base, out_dir,
                                     a.stem or "exp2_reference_curves")
         figure_objective_space(runs, base, out_dir, "exp2_objective_space")
+    elif a.figure == "tracked":
+        fb = (json.loads(Path(a.reward_feedback).read_text())
+              if a.reward_feedback else None)
+        figure_tracked_rewards(json.loads(Path(a.track).read_text()), out_dir,
+                               a.stem or "exp2_tracked_rewards", fb)
     elif a.figure == "tabular":
         figure_tabular(json.loads(Path(a.tabular).read_text()), out_dir,
                        a.stem or "exp6_tabular",
