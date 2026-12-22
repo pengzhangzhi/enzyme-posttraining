@@ -457,11 +457,13 @@ def figure_reward_histograms(runs: dict[str, Run], out_dir: Path,
 
 def figure_estimator_accuracy(payloads: dict[str, dict], out_dir: Path,
                               runs_by_m: dict[str, dict[int, Run]],
-                              stem: str) -> None:
+                              stem: str, step: int | None = None) -> None:
     """Estimation error against M, and what that error costs downstream."""
     fig, axes = plt.subplots(1, 3, figsize=(11.0, 3.2))
     colors = {"best_of_n": "#dc2626", "hypervolume": "#7c3aed"}
     nice = {"best_of_n": "Best-of-10", "hypervolume": "Hypervolume"}
+    ax2b = [axes[2].twinx()]
+    ax2b[0].grid(False)
 
     for obj, pay in payloads.items():
         ms = [b["M"] for b in pay["by_M"]]
@@ -473,13 +475,20 @@ def figure_estimator_accuracy(payloads: dict[str, dict], out_dir: Path,
                      label=f"{nice.get(obj, obj)}, linear")
         axes[1].plot(ms, [b["mse_raw"] for b in pay["by_M"]], "-o", color=c,
                      ms=3.6, lw=1.3, label=nice.get(obj, obj))
-        # downstream performance, where runs exist
+        # Downstream performance.  The two objectives live on different
+        # scales (E[best-of-10] ~ 1.5 vs E[HV@10] ~ 0.5), so plotting both on
+        # one axis would make the smaller one look like a collapse.  Each gets
+        # its own axis, coloured to match its series.
         got = runs_by_m.get(obj, {})
         if got:
             col = BON if obj == "best_of_n" else HV_MC
             mm = sorted(got)
-            axes[2].plot(mm, [got[m].at(col) for m in mm], "-o", color=c,
-                         ms=3.6, lw=1.3, label=nice.get(obj, obj))
+            ax = axes[2] if obj == "best_of_n" else ax2b[0]
+            ax.plot(mm, [got[m].at(col, step) for m in mm], "-o", color=c,
+                    ms=3.6, lw=1.3, label=nice.get(obj, obj))
+            ax.set_ylabel(("Final E[best-of-10]" if obj == "best_of_n"
+                           else "Final E[HV@10]"), color=c)
+            ax.tick_params(axis="y", labelcolor=c)
 
     axes[0].set_ylabel("Correlation with exact marginal reward")
     axes[0].set_title("Estimation accuracy (before min-max)")
@@ -488,12 +497,14 @@ def figure_estimator_accuracy(payloads: dict[str, dict], out_dir: Path,
     axes[1].set_ylabel("MSE vs exact marginal reward")
     axes[1].set_title("Estimation error")
     axes[1].legend(fontsize=7.5)
-    axes[2].set_ylabel("Final discovery objective")
     axes[2].set_title("Downstream performance")
-    axes[2].legend(fontsize=7.5)
+    h1, l1 = axes[2].get_legend_handles_labels()
+    h2, l2 = ax2b[0].get_legend_handles_labels()
+    axes[2].legend(h1 + h2, l1 + l2, fontsize=7.5, loc="lower right")
     for ax in axes:
         ax.set_xscale("log", base=2)
         ax.set_xlabel("Reference groups $M$")
+    ax2b[0].set_xscale("log", base=2)
     save(fig, out_dir, stem)
 
 
@@ -627,7 +638,7 @@ def main() -> None:
             if obj and m is not None:
                 runs_by_m.setdefault(obj, {})[int(m)] = r
         figure_estimator_accuracy(payloads, out_dir, runs_by_m,
-                                  a.stem or "exp4_estimator_accuracy")
+                                  a.stem or "exp4_estimator_accuracy", a.step)
     elif a.figure == "weighting":
         figure_weighting(_keyed(a.keyed), base, out_dir, a.metric,
                          a.stem or f"exp5_weighting_{a.metric}")
