@@ -61,9 +61,13 @@ def main():
                     help="print the selection metric at every eval step instead")
     ap.add_argument("--markdown", action="store_true",
                     help="emit a markdown table (for the report deliverables)")
-    ap.add_argument("--knobs", nargs="+",
-                    default=["eta", "learning_rate", "batch_size", "M", "N"],
-                    help="hyperparameters to show, read from each run config.yaml")
+    # Comma-separated, not nargs="+": a greedy list option silently swallows
+    # the positional run paths that follow it, turning `--knobs eta
+    # results/foo` into "the following arguments are required: runs".
+    ap.add_argument("--knobs", default="eta,learning_rate,batch_size,M,N",
+                    type=lambda v: [k for k in v.split(",") if k],
+                    help="comma-separated hyperparameters to show, read from "
+                         "each run config.yaml (e.g. --knobs eta,learning_rate)")
     a = ap.parse_args()
 
     col = METRIC[a.metric]
@@ -83,7 +87,7 @@ def main():
                 print(f"  {s:5d}  {v:.5f}")
         return
 
-    knob_hdr = list(a.knobs) if a.markdown else []
+    knob_hdr = list(a.knobs)
     hdr = (["run"] + knob_hdr + ["step", col.split('/')[-1]]
            + [d.split('/')[-1] for d in DIAG])
     rows_out, marks = [], []
