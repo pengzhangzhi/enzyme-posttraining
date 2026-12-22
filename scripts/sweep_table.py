@@ -59,6 +59,11 @@ def main():
     ap.add_argument("--step", type=int, default=500)
     ap.add_argument("--all-steps", action="store_true",
                     help="print the selection metric at every eval step instead")
+    ap.add_argument("--markdown", action="store_true",
+                    help="emit a markdown table (for the report deliverables)")
+    ap.add_argument("--knobs", nargs="+",
+                    default=["eta", "learning_rate", "batch_size", "M", "N"],
+                    help="hyperparameters to show, read from each run config.yaml")
     a = ap.parse_args()
 
     col = METRIC[a.metric]
@@ -78,18 +83,31 @@ def main():
                 print(f"  {s:5d}  {v:.5f}")
         return
 
-    hdr = ["run", "step", col.split('/')[-1]] + [d.split('/')[-1] for d in DIAG]
+    knob_hdr = list(a.knobs) if a.markdown else []
+    hdr = (["run"] + knob_hdr + ["step", col.split('/')[-1]]
+           + [d.split('/')[-1] for d in DIAG])
     rows_out, marks = [], []
     for run in runs:
+        knobs = []
+        if knob_hdr:
+            cp = run / "config.yaml"
+            cfg = {}
+            if cp.exists():
+                import yaml
+                cfg = yaml.safe_load(cp.read_text()) or {}
+            for k in knob_hdr:
+                v = cfg.get(k, "")
+                knobs.append(f"{v:g}" if isinstance(v, float) else str(v))
         rows = read(run)
         if not rows:
-            rows_out.append([run.name, "-", "no metrics.csv"] + [""] * len(DIAG))
+            rows_out.append([run.name] + knobs + ["-", "no metrics.csv"]
+                            + [""] * len(DIAG))
             continue
         got, src = pick(rows, col, a.step), "exact"
         if got is None and col in FALLBACK:
             got, src = pick(rows, FALLBACK[col], a.step), "mc"
         if got is None:
-            rows_out.append([run.name, "-", "n/a"] + [""] * len(DIAG))
+            rows_out.append([run.name] + knobs + ["-", "n/a"] + [""] * len(DIAG))
             continue
         step, val = got
         marks.append(src)
@@ -97,15 +115,22 @@ def main():
         for d in DIAG:
             g = pick(rows, d, a.step)
             diag.append(f"{g[1]:.4f}" if g else "")
-        rows_out.append([run.name, str(step), f"{val:.5f}"] + diag)
+        rows_out.append([run.name] + knobs + [str(step), f"{val:.5f}"] + diag)
 
-    rows_out.sort(key=lambda r: -float(r[2]) if _num(r[2]) else math.inf)
-    w = [max(len(str(x)) for x in [h] + [r[i] for r in rows_out])
-         for i, h in enumerate(hdr)]
-    print("  ".join(h.ljust(w[i]) for i, h in enumerate(hdr)))
-    print("  ".join("-" * w[i] for i in range(len(hdr))))
-    for r in rows_out:
-        print("  ".join(str(x).ljust(w[i]) for i, x in enumerate(r)))
+    mcol = 1 + len(knob_hdr) + 1       # index of the selection metric
+    rows_out.sort(key=lambda r: -float(r[mcol]) if _num(r[mcol]) else math.inf)
+    if a.markdown:
+        print("| " + " | ".join(hdr) + " |")
+        print("|" + "|".join("---" for _ in hdr) + "|")
+        for r in rows_out:
+            print("| " + " | ".join(str(x) for x in r) + " |")
+    else:
+        w = [max(len(str(x)) for x in [h] + [r[i] for r in rows_out])
+             for i, h in enumerate(hdr)]
+        print("  ".join(h.ljust(w[i]) for i, h in enumerate(hdr)))
+        print("  ".join("-" * w[i] for i in range(len(hdr))))
+        for r in rows_out:
+            print("  ".join(str(x).ljust(w[i]) for i, x in enumerate(r)))
     if "mc" in marks:
         print("\n# exact E[HV] is only written at the final step; intermediate steps "
               "fall back to the\n# Monte-Carlo estimate (hv_groups=2000, common random "
