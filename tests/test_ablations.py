@@ -7,7 +7,10 @@ measured against.
 import pytest
 import torch
 
-from objectives import (best_of_n_reward, hypervolume_reward, marginal_reward,
+from exact_rewards import (exact_best_of_n_marginal,
+                           exact_hypervolume_marginal)
+from objectives import (best_of_n_reward, hypervolume_2d, hypervolume_reward,
+                        marginal_reward,
                         minmax_norm, sample_reference_indices)
 from train import Config, reward_weights
 
@@ -124,3 +127,60 @@ def test_on_policy_reward_does_depend_on_the_rest_of_the_batch():
     strong = best_of_n_reward(torch.cat([probe, torch.ones(31)]), N=10, M=16,
                               generator=seed)[0]
     assert float(weak) > float(strong)
+
+
+# ------------------------------------------ exact population marginal rewards
+
+def test_exact_best_of_n_reduces_to_the_reward_at_n_one():
+    p = torch.rand(32).double(); p /= p.sum()
+    a = torch.rand(32).double()
+    assert torch.equal(exact_best_of_n_marginal(p, a, 1), a)
+
+
+def test_exact_hypervolume_reduces_to_own_area_at_n_one():
+    p = torch.rand(32).double(); p /= p.sum()
+    r = torch.rand(32, 2).double()
+    assert torch.allclose(exact_hypervolume_marginal(p, r, 1), r.prod(-1))
+
+
+def test_exact_best_of_n_agrees_with_monte_carlo():
+    torch.manual_seed(0)
+    K, N, T = 30, 10, 400_000
+    p = torch.rand(K).double(); p /= p.sum()
+    a = torch.rand(K).double()
+    exact = exact_best_of_n_marginal(p, a, N)
+    draws = a[torch.distributions.Categorical(p).sample((T, N - 1))]
+    mc = (a[:, None] - draws.max(dim=1).values[None, :]).clamp(min=0).mean(1)
+    assert float((exact - mc).abs().max()) < 5e-3
+
+
+def test_exact_hypervolume_agrees_with_monte_carlo():
+    torch.manual_seed(0)
+    K, N, T = 25, 10, 40_000
+    p = torch.rand(K).double(); p /= p.sum()
+    r = torch.rand(K, 2).double()
+    exact = exact_hypervolume_marginal(p, r, N)
+    S = r[torch.distributions.Categorical(p).sample((T, N - 1))]
+    before = hypervolume_2d(S, (0.0, 0.0))
+    for i in range(K):
+        cand = r[i].expand(T, 1, 2)
+        after = hypervolume_2d(torch.cat([S, cand], dim=1), (0.0, 0.0))
+        mc_i = float((after - before).clamp(min=0).mean())
+        assert abs(float(exact[i]) - mc_i) < 5e-3, i
+
+
+def test_exact_best_of_n_is_monotone_in_the_reward():
+    """A better candidate can never have a smaller best-of-N marginal reward."""
+    p = torch.rand(40).double(); p /= p.sum()
+    a = torch.rand(40).double()
+    g = exact_best_of_n_marginal(p, a, 10)
+    order = a.argsort()
+    assert torch.all(g[order][1:] >= g[order][:-1] - 1e-12)
+
+
+def test_exact_marginals_reject_bad_n():
+    p = torch.rand(8).double(); p /= p.sum()
+    for fn, arg in ((exact_best_of_n_marginal, torch.rand(8).double()),
+                    (exact_hypervolume_marginal, torch.rand(8, 2).double())):
+        with pytest.raises(ValueError, match="N must be >= 1"):
+            fn(p, arg, 0)
