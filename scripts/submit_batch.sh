@@ -15,5 +15,5 @@ tag=$1; shift
 sbatch --parsable -p "$PART" -A "$ACCT" --gres="$GRES" \
     -c 6 --mem=48G -t "$TIME" -J "pt_${tag}" \
     -o "slurm_logs/batch_${tag}_%j.out" -e "slurm_logs/batch_${tag}_%j.err" \
-    --export=ALL,STEPS="${STEPS:-500}",MICRO="${MICRO:-}",SEED="${SEED:-}",RESUME="${RESUME:-}" \
+    --export=ALL,STEPS="${STEPS:-500}",MICRO="${MICRO:-}",SEED="${SEED:-}",RESUME="${RESUME:-}",FWD="${FWD:-}" \
     --wrap "cd $PWD && bash scripts/run_batch.sh $*"

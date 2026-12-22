@@ -283,6 +283,11 @@ def main() -> None:
                          "exactly, and the gradient was verified identical to "
                          "float32 rounding (rel L2 3e-7) across micro in "
                          "{1,2,4,8}.  Lets a run fit on a smaller GPU.")
+    ap.add_argument("--max-forward-batch", type=int, default=None,
+                    help="override max_forward_batch (rollout forward chunk). "
+                         "Memory only: the rollout is deduplicated by position "
+                         "and chunked, so the chunk size cannot change which "
+                         "mutations are sampled.")
     ap.add_argument("--resume", action="store_true",
                     help="continue from checkpoint_last/ in the run directory")
     args = ap.parse_args()
@@ -291,7 +296,8 @@ def main() -> None:
         k: v for k, v in
         {"run_name": args.run_name, "seed": args.seed,
          "num_steps": args.num_steps, "eta": args.eta,
-         "micro_batch_size": args.micro_batch}.items()
+         "micro_batch_size": args.micro_batch,
+         "max_forward_batch": args.max_forward_batch}.items()
         if v is not None
     }
     cfg = Config.load(args.config, overrides)
