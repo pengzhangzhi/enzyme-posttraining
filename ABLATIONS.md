@@ -172,12 +172,84 @@ reported and the "each arm tuned" comparison is unknown.
 
 ## 2. Experiment 2: on-policy versus fixed marginal rewards
 
-**Status: running.** Four arms at eta = 60 on the hypervolume objective,
-identical in every respect but the reference distribution: on-policy (ours),
-fixed (drawn once from the pretrained generator), and periodic refresh every
-25 and every 100 steps. All four keep numbered snapshots every 100 steps so
-that `scripts/track_marginal_rewards.py` can recompute the *exact population*
-marginal contribution of fixed representative mutations along each trajectory.
+### Research question
+
+Why are on-policy, distribution-dependent rewards useful? The hypothesis is
+that an on-policy marginal reward is *self-limiting*: once the generator
+covers a region of the trade-off, further candidates from that region stop
+being worth much, and the reward redirects the generator toward complementary
+candidates. A fixed reference distribution cannot do this.
+
+### The mechanism, isolated from training -- **verified**
+
+The training arms are still running, but the mechanism itself can be measured
+without them, and more cleanly. `scripts/reward_feedback.py` takes the base
+generator's exact categorical law and *synthetically* concentrates it toward
+the high-reward region,
+
+$$p_t(x) \propto p_0(x)\,e^{t\,s(x)}, \qquad s = \tfrac12(\hat r_{\mathrm{act}} + \hat r_{\mathrm{exp}}),$$
+
+then recomputes each candidate's **exact population** marginal hypervolume
+contribution at every $t$. Nothing is trained. Every change in a candidate's
+reward is therefore caused purely by what the *rest* of the distribution is
+doing -- there is no optimisation, no finite-sample noise and no checkpoint
+selection to confound it.
+
+Marginal reward relative to the base generator, as probability mass on the top
+2% of the landscape rises:
+
+| mass on top 2% | 0.051 | 0.062 | 0.075 | **0.109** | 0.236 | 0.807 |
+|---|---:|---:|---:|---:|---:|---:|
+| E364L (high act + high exp) | 1.000 | 0.953 | 0.900 | **0.766** | 0.342 | 0.031 |
+| V175D (high act, low exp) | 1.000 | 0.941 | 0.878 | **0.728** | 0.294 | 0.000 |
+| G198D (low act, high exp) | 1.000 | 0.932 | 0.860 | **0.695** | 0.258 | 0.000 |
+| V293I (mid-range, balanced) | 1.000 | 0.623 | 0.375 | **0.121** | 0.006 | 0.000 |
+| **population mean** | 1.000 | 1.101 | 1.254 | **1.776** | 2.981 | 0.006 |
+
+Figure: `results/figures/exp2_reward_feedback.pdf`.
+
+**Finding 1: the reward is self-limiting per candidate but not in aggregate.**
+Every individual candidate's marginal reward falls monotonically as the
+distribution concentrates, while the population mean *rises* (1.00 → 2.98).
+These are not in tension: mass is moving into the high-reward region, so the
+average candidate is worth more even though each specific candidate is worth
+less. This is the behaviour the brief asked to test, and it is confirmed.
+
+**Finding 2: the decay rates differ sharply, and that is the useful part.**
+The mid-range candidate -- whose trade-off the generator covers first -- falls
+to 12% of its initial value, while the extreme non-dominated candidate holds
+77%. So the reward does not merely shrink; it **re-ranks**. E364L's share of
+the four candidates' total reward rises from 0.71 to 1.00 as concentration
+increases. A distribution-dependent reward keeps paying for candidates that
+extend the front and stops paying for candidates that duplicate it.
+
+**Finding 3: the effect is in the operating regime, not an artefact of the
+extreme tilt.** The trained runs reach mass 0.106-0.155 on the top 2%
+(`full_base_esm2` 0.051, `hv_eta60` 0.146, `bon_eta100` 0.154; the eta = 0
+null moves the wrong way, to 0.025). That band is shaded on the figure. Within
+it the relative re-ranking between the mid-range and the extreme candidate is
+already about 6x, so this is a force actually acting during training. The
+final column (mass 0.81) is far beyond anything training reaches and is shown
+only to indicate where the whole objective saturates.
+
+### Corroboration from a real trajectory -- **partial**
+
+`scripts/track_marginal_rewards.py` recomputes the same quantities along an
+actual run. It needs no GPU (~2 min per checkpoint on CPU). At step 100 of
+`hv_ref_onpolicy` the top high-activity/high-expression candidate's
+probability had risen 9.3x (2.90e-4 → 2.70e-3) while its exact marginal
+contribution *fell* 19% (0.2241 → 0.1816), with the population mean rising
+(7.19e-3 → 7.88e-3) -- the same signature as the synthetic tilt, with the real
+optimiser in the loop.
+
+### Still pending
+
+The four training arms (on-policy, fixed, periodic-25, periodic-100) are
+running and will say whether this mechanism translates into a *hypervolume
+difference*, which is the part that matters for the paper's claim. The
+analysis above establishes that the feedback exists and is substantial in the
+operating regime; it does **not** yet establish that it improves the final
+objective. Those are separate claims and the second one is not yet measured.
 
 ---
 
