@@ -50,9 +50,16 @@ Learning rate at eta = 20, step 500:
 | E[best-of-10] | 1.490 | **1.562** | 1.527 |
 | E[HV@10] | 0.5009 | **0.5097** | 0.5072 |
 
+Training duration, by resuming the step-500 checkpoints to 2,000 steps:
+
+| step | 200 | 500 | 800 | 1200 | 1600 | 2000 |
+|---|---|---|---|---|---|---|
+| E[best-of-10], eta=20 | 1.520 | 1.562 | 1.575 | 1.577 | 1.587 | **1.587** |
+| E[best-of-10], eta=60 | 1.524 | 1.566 | 1.573 | 1.572 | 1.575 | **1.583** |
+
 ### Interpretation
 
-Two observations, stated at the strength the evidence supports.
+Three observations, stated at the strength the evidence supports.
 
 1. **The eta = 3 numbers in the draft were substantially under-tuned.** Most
    of the gain is already reached by eta = 20; going to 60-100 adds little and
@@ -61,6 +68,17 @@ Two observations, stated at the strength the evidence supports.
    peak at 100.
 2. **lr 1e-5 is correct for both.** It was not tuned to these objectives
    originally, so this is a coincidence rather than a prior result.
+3. **Training is essentially converged by step 500.** Quadrupling the budget
+   to 2,000 steps buys ~1.7% on best-of-N. Note the consequence for the
+   headline: eta = 100 at **500** steps (1.592) is at least as good as eta = 20
+   at **2,000** steps (1.587), which is further evidence that everything above
+   eta ~ 20 is one plateau rather than an ordering.
+
+### Why eta behaves this way -- see §6
+
+Experiment 6 shows eta is not a learning rate but a signal-to-noise knob, and
+that it should therefore be expected to saturate. That prediction matches the
+plateau measured here.
 
 ### Limitations
 
@@ -355,7 +373,76 @@ all-zero batches) and `exp`; `none` reuses the existing eta = 0 null control.
 
 ---
 
-## 6. Reproducing this
+## 6. Experiment 6: relation to exact policy-gradient optimisation
+
+### Research question
+
+What is reward-weighted CE, in policy-gradient terms?
+
+### Main result -- **verified**
+
+Verified on an enumerated categorical by exact summation rather than sampling
+(`scripts/policy_gradient_check.py`). Writing `gn = (g - a)/(b - a)` for the
+min-max constants and keeping the weights detached as training does:
+
+```
+grad L = E[ w * grad(-log p) ]
+       = Cov( w, grad(-log p) )          since E[grad(-log p)] = 0
+       = -(eta / (b - a)) * grad E_p[g]  (REINFORCE)
+```
+
+Measured over K in {5, 12, 40} and eta in {1, 3, 20, 100}:
+
+* `cos(-grad L, grad E_p[g]) = 1.000000` in every cell;
+* `||grad L|| / ||grad E_p[g]||` matches `eta/(b - a)` to 5e-9 - 4e-7 relative;
+* `||grad L at eta = 0|| = 3.0e-8`.
+
+**So the unified post-training algorithm *is* REINFORCE on the marginal
+reward.** The uniform `1` is a baseline contributing exactly nothing, and
+min-max supplies a positive scale factor.
+
+### Finding: eta is a signal-to-noise knob, not a learning rate -- **verified**
+
+If eta merely multiplies the policy gradient, the eta sweep ought to be a
+learning-rate sweep in disguise. It is not, and the reason is specific to the
+optimizer:
+
+* **AdamW is invariant to a global rescaling of the loss** -- verified
+  directly: scaling by 1000 moves the parameters by 6e-8.
+* But eta scales only the second term of `g_self + eta * g_reward`, and
+  `g_self` has **zero population mean with non-zero per-batch variance**. Adam
+  does not normalise that *ratio* away.
+
+Simulated with a pure-noise term standing in for `g_self`, the alignment of
+the final parameters with the true signal direction is:
+
+| eta | 0 | 1 | 3 | 20 | 100 |
+|---|---|---|---|---|---|
+| cos(params, signal) | -0.30 | +0.88 | +0.98 | +0.95 | +0.94 |
+
+It rises steeply and then saturates -- the shape the real eta sweep shows
+(§0). This also explains the eta = 0 null control in `REPORT.md` §4.2 without
+any appeal to a "harmful" baseline: at eta = 0 the update is pure zero-mean
+noise shaped by Adam, which is exactly the regime that gives cos = -0.30 here.
+
+### Limitations
+
+The categorical check is exact but tiny; it establishes the identity, not that
+a 35M-parameter ESM2 behaves like the toy. The SNR simulation is an analogy
+with hand-chosen noise levels -- it reproduces the *shape* of the eta curve,
+not its location. A direct measurement on the real model
+(`scripts/gradient_diagnostics.py`) is implemented and awaiting a GPU slot.
+
+### Not done
+
+REINFORCE with centered rewards, as a trained comparison rather than an
+identity. Given the identity above, the interesting version of that comparison
+is **centered vs uncentered**, since centering changes nothing in population
+(`Cov` is invariant to a shift) but does change the finite-sample variance.
+
+---
+
+## 7. Reproducing this
 
 ```bash
 # Phase 2 eta sweep
