@@ -209,68 +209,71 @@ only its *variation* carries signal. Together they rule out reading
 
 `scripts/reward_shape.py` draws batches from each run's exported exact
 categorical law and pushes them through the real `marginal_reward` estimator.
-No GPU and no forward pass are involved, so this is cheap and exact up to
-batch sampling. 32 batches of 256, seed 777:
+No GPU and no forward pass are involved. 48 batches of 256, seed 777:
 
-| run | objective | eta | std(gn) | mean(gn) | frac. g = 0 | skew(gn) |
-|---|---|---:|---:|---:|---:|---:|
-| full_mean_activity | mean reward | 1 | **0.1631** | 0.4773 | 0.000 | **-0.17** |
-| bon_N1_eta20 | best-of-1 (= mean) | 20 | 0.1615 | 0.4582 | 0.000 | 0.00 |
-| full_best_of_n | best-of-10 | 1 | 0.1147 | 0.0368 | 0.644 | **5.63** |
-| eta3_best_of_n | best-of-10 | 3 | 0.1076 | 0.0340 | 0.643 | 6.18 |
-| bon_eta20 | best-of-10 | 20 | 0.1035 | 0.0321 | 0.642 | 6.28 |
-| bon_eta100 | best-of-10 | 100 | 0.1064 | 0.0319 | 0.641 | 6.43 |
-| hv_eta20 | hypervolume | 20 | 0.0971 | 0.0324 | **0.004** | 7.53 |
-| hv_eta60 | hypervolume | 60 | 0.0914 | 0.0300 | **0.004** | 8.33 |
+| run | objective | eta | std(gn) | mean(gn) | frac. g=0 | skew(gn) | top-5% weight | effN/B |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| full_mean_activity | mean activity | 1 | **0.172** | 0.496 | 0.000 | **-0.22** | 0.062 | 0.99 |
+| bon_N1_eta20 | best-of-1 (= mean) | 20 | 0.163 | 0.469 | 0.000 | -0.04 | 0.083 | 0.91 |
+| full_mean_expression | mean expression | 1 | 0.158 | 0.443 | 0.000 | +0.12 | 0.062 | 0.99 |
+| full_scalarized | scalarized | 1 | 0.148 | 0.459 | 0.000 | +0.04 | 0.061 | 0.99 |
+| bon_N5_eta20 | best-of-5 | 20 | 0.127 | 0.064 | 0.379 | +4.07 | 0.236 | 0.45 |
+| bon_eta20 | best-of-10 | 20 | 0.111 | 0.036 | 0.642 | +6.01 | 0.270 | 0.39 |
+| full_best_of_n | best-of-10 | 1 | 0.108 | 0.034 | 0.641 | +6.10 | 0.069 | 0.99 |
+| bon_eta100 | best-of-10 | 100 | 0.108 | 0.032 | 0.642 | +6.28 | **0.491** | **0.13** |
+| hv_eta60 | hypervolume | 60 | 0.095 | 0.031 | **0.004** | **+8.29** | 0.353 | 0.20 |
+| full_hypervolume | hypervolume | 1 | 0.094 | 0.029 | **0.004** | +8.01 | 0.065 | 0.99 |
+| bon_N20_eta20 | best-of-20 | 20 | 0.093 | 0.019 | 0.810 | +8.53 | 0.257 | 0.36 |
+| hv_eta20 | hypervolume | 20 | 0.091 | 0.030 | 0.005 | +8.21 | 0.220 | 0.44 |
+| bon_N50_eta20 | best-of-50 | 20 | 0.086 | 0.012 | 0.921 | +10.32 | 0.223 | 0.35 |
+
+Figure: `results/figures/exp3_reward_shape.pdf`.
 
 ### Finding 1: sparsity is **not** the mechanism -- **verified, falsifies an earlier hypothesis**
 
 An earlier version of this analysis proposed that marginal-reward objectives
 need large eta because their reward is sparse. **Hypervolume has essentially no
-sparsity** -- 0.4% of the batch has `g = 0`, against 64% for best-of-N -- yet
-it needs the same large eta. Sparsity therefore cannot be the explanation.
-(Best-of-N *is* sparse, so the hypothesis looked right until the dense
-objective was measured. This is why the second objective was checked.)
+sparsity** -- 0.4% of the batch has `g = 0`, against 64% for best-of-10 -- yet
+it needs the same large eta, and it has the *highest* skew of any arm (8.3).
+
+Sparsity and skew are independent axes, and the table separates them: the
+hypervolume rows sit at `frac0 ~ 0` with `skew ~ 8`, directly alongside the
+direct objectives at `frac0 = 0` with `skew ~ 0`. Sparsity is a property of
+best-of-N specifically (its reward is a hinge), not of marginal rewards.
+
+(Best-of-N *is* sparse, so the hypothesis looked right until the second
+objective was measured. That is why it was measured.)
 
 ### Finding 2: the "14x less signal" reading was wrong, and now directly so -- **verified**
 
-`std(gn)` is the quantity that enters `Cov(g, grad CE)`. It differs between
-the objective families by **1.8x** (0.163 vs 0.091-0.115), not the 14x implied
-by the ratio of means (0.477 vs 0.032). This is a direct measurement of the
-error already corrected in `REPORT.md` §4.3 on theoretical grounds.
+`std(gn)` is the quantity that enters `Cov(g, grad CE)`. Across all 13 arms it
+spans **0.086 to 0.172 -- a factor of 2**, not the 14x implied by the ratio of
+means (0.496 vs 0.036). This is a direct measurement of the error corrected in
+`REPORT.md` §4.3 on theoretical grounds.
 
-### Finding 3: what large eta actually buys is weight concentration -- **verified**
+### Finding 3: what large eta buys is weight concentration -- **verified**
 
-What separates the families is **extreme right-skew**: skew of `gn` is ~0 for
-the direct objectives and 5.6-8.3 for the marginal ones. But at eta = 1 a
-skewed reward still produces a nearly uniform weighting, because the weight
-range `[1, 1+eta] = [1, 2]` is too narrow for the skew to express itself.
+At **eta = 1 every objective weights almost uniformly**: the top 5% of the
+batch takes 0.061-0.069 of the total CE weight, against 0.05 for exactly
+uniform. That holds for the skewed objectives too -- `full_best_of_n` at
+eta = 1 has skew 6.1 and still only 0.069. The weight range `[1, 2]` is simply
+too narrow for skew to express itself.
 
-Share of total CE weight landing on the top 5% of the batch, and the Kish
-effective sample size as a fraction of B:
+Raising eta is what converts skew into selection. The *same* best-of-10
+reward gives:
 
-| run | eta | top-5% weight share | effective N / B |
-|---|---:|---:|---:|
-| mean reward | 1 | 0.062 (~uniform) | 0.99 |
-| best-of-10 | 1 | 0.070 (~uniform) | 0.99 |
-| best-of-10 | 3 | 0.101 | 0.92 |
-| best-of-10 | 20 | **0.265** | **0.39** |
-| best-of-10 | 100 | **0.485** | **0.14** |
-| hypervolume | 20 | 0.232 | 0.43 |
-| hypervolume | 60 | 0.352 | 0.20 |
+| eta | 1 | 3 | 20 | 100 |
+|---|---|---|---|---|
+| top-5% weight share | 0.069 | 0.101 | 0.270 | **0.491** |
+| effective N / B | 0.99 | 0.92 | 0.39 | **0.13** |
 
-**Interpretation (hypothesis, consistent with all the above).** The direct
-objectives have a dense, near-symmetric `gn`, so their signal is spread across
-the whole batch and a weight range of `[1, 2]` already expresses it. The
-marginal objectives concentrate their signal in a few samples; eta is the knob
-that converts that concentration into actual selection pressure. Large eta
-turns reward-weighted CE into something close to **elite reweighting** -- at
-eta = 100 the top 5% of the batch carries half the gradient and the effective
-batch is 14% of its nominal size.
+At eta = 100 the top 5% of the batch carries half the gradient and the
+effective batch is 13% of its nominal size. Reward-weighted CE at large eta is
+close to **elite reweighting**.
 
-This also predicts a cost: shrinking the effective batch raises gradient
-variance, which is a plausible reason the gains flatten above eta ~ 20 rather
-than continuing.
+This also predicts the plateau: shrinking the effective batch raises gradient
+variance, so the gains should stop rather than continue. They do (§0), and
+Experiment 6 gives the same prediction from a different direction.
 
 ### Finding 4: the comparison was confounded; the control is running -- **honest limitation**
 
