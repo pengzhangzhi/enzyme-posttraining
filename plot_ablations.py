@@ -373,6 +373,59 @@ def figure_objective_space(runs: dict[str, Run], base: Run, out_dir: Path,
     save(fig, out_dir, stem)
 
 
+def figure_reward_feedback(payload: dict, out_dir: Path, stem: str,
+                           operating: tuple[float, float] | None = None) -> None:
+    """The on-policy feedback, isolated from training.
+
+    The generator's law is synthetically tilted toward the high-reward region;
+    nothing is trained.  Any change in a candidate's exact marginal reward is
+    therefore caused purely by what the *rest* of the distribution is doing.
+    """
+    ser = payload["series"]
+    mass = [s["mass_above_q98"] for s in ser]
+    keys = list(payload["candidates"])
+    nice = {"high_act_high_exp": "High activity + high expression",
+            "high_act_low_exp": "High activity, low expression",
+            "low_act_high_exp": "Low activity, high expression",
+            "balanced_mid": "Mid-range, balanced"}
+    cols = ["#dc2626", "#d97706", "#0891b2", "#7c3aed"]
+
+    fig, axes = plt.subplots(1, 2, figsize=(9.4, 3.4))
+    if operating:
+        for ax in axes:
+            ax.axvspan(*operating, color="#94a3b8", alpha=0.18, lw=0, zorder=0)
+    for k, c in zip(keys, cols):
+        g0 = ser[0]["per_candidate"][k]["g"]
+        axes[0].plot(mass, [s["per_candidate"][k]["g"] / g0 for s in ser],
+                     "-o", color=c, ms=3.6, lw=1.3,
+                     label=f"{nice.get(k, k)}\n({payload['candidates'][k]})")
+    pm0 = ser[0]["population_mean_g"]
+    axes[0].plot(mass, [s["population_mean_g"] / pm0 for s in ser], "--s",
+                 color="#111827", ms=3.6, lw=1.5, label="Population mean")
+    axes[0].axhline(1.0, color="#6b7280", ls=":", lw=1.0)
+    axes[0].set_yscale("log")
+    axes[0].set_xlabel("Probability mass on the top 2% of the landscape")
+    axes[0].set_ylabel("Marginal reward, relative to the base generator")
+    axes[0].set_title("Individual candidates lose value as their\nregion fills "
+                      "in; the population mean rises")
+    axes[0].legend(fontsize=6.4, loc="lower left")
+
+    # relative re-ranking: each candidate's share of the four
+    for k, c in zip(keys, cols):
+        share = [s["per_candidate"][k]["g"]
+                 / sum(s["per_candidate"][j]["g"] for j in keys) for s in ser]
+        axes[1].plot(mass, share, "-o", color=c, ms=3.6, lw=1.3)
+    axes[1].set_xlabel("Probability mass on the top 2% of the landscape")
+    axes[1].set_ylabel("Share of the four candidates' total reward")
+    axes[1].set_title("The reward re-ranks candidates as the\ndistribution "
+                      "concentrates")
+    if operating:
+        axes[1].annotate("range reached\nby trained runs",
+                         xy=(sum(operating) / 2, 0.55),
+                         ha="center", fontsize=7, color="#475569")
+    save(fig, out_dir, stem)
+
+
 # ------------------------ Experiment 3: gradient components and reward shape
 
 
@@ -627,7 +680,7 @@ def main() -> None:
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("figure", choices=["eta", "budget", "reference",
                                        "gradients", "estimator", "weighting",
-                                       "shape"])
+                                       "shape", "feedback"])
     ap.add_argument("--runs", nargs="+", default=[])
     ap.add_argument("--keyed", nargs="+", default=[],
                     help="key=results/dir pairs (reference/weighting figures)")
@@ -641,6 +694,10 @@ def main() -> None:
                     help="gradient_diagnostics.py JSON outputs")
     ap.add_argument("--estimator-json", nargs="+", default=[],
                     help="objective=path pairs from estimator_accuracy.py")
+    ap.add_argument("--operating", type=float, nargs=2, default=None,
+                    help="shade the concentration range real runs reach")
+    ap.add_argument("--reward-feedback", default=None,
+                    help="results/reward_feedback.json")
     ap.add_argument("--reward-shape", default=None,
                     help="results/reward_shape.json from scripts/reward_shape.py")
     ap.add_argument("--stem", default=None)
@@ -669,6 +726,10 @@ def main() -> None:
         figure_reference_strategies(runs, base, out_dir,
                                     a.stem or "exp2_reference_curves")
         figure_objective_space(runs, base, out_dir, "exp2_objective_space")
+    elif a.figure == "feedback":
+        figure_reward_feedback(json.loads(Path(a.reward_feedback).read_text()),
+                               out_dir, a.stem or "exp2_reward_feedback",
+                               tuple(a.operating) if a.operating else None)
     elif a.figure == "shape":
         rows = json.loads(Path(a.reward_shape).read_text())
         figure_reward_shape(rows, out_dir, a.stem or "exp3_reward_shape")
