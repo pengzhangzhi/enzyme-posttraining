@@ -436,6 +436,52 @@ def figure_gradient_components(diags: list[dict], out_dir: Path,
     save(fig, out_dir, stem)
 
 
+def figure_reward_shape(rows: list[dict], out_dir: Path, stem: str) -> None:
+    """The measured shape of minmax_norm(g), by objective family.
+
+    Panel 1 contrasts the quantity that carries signal (std, which enters
+    Cov(g, grad CE)) against the quantity that differs: skew.  Panel 2 shows
+    that at eta = 1 *no* objective performs selection, and that eta is what
+    separates them.
+    """
+    direct = {"mean_activity", "mean_expression", "scalarized"}
+    def fam(r):
+        if r["objective"] in direct or (r["objective"] == "best_of_n"
+                                        and r["N"] == 1):
+            return "direct"
+        return "marginal"
+    C = {"direct": "#2563eb", "marginal": "#dc2626"}
+
+    fig, axes = plt.subplots(1, 3, figsize=(11.2, 3.2))
+    for f in ("direct", "marginal"):
+        sub = [r for r in rows if fam(r) == f]
+        lbl = ("Direct (mean / scalarized / $N{=}1$)" if f == "direct"
+               else "Marginal (best-of-$N$, hypervolume)")
+        axes[0].scatter([r["std_gn"] for r in sub], [r["skew_gn"] for r in sub],
+                        s=34, color=C[f], label=lbl, zorder=3)
+        axes[1].scatter([r["frac_zero"] for r in sub],
+                        [r["skew_gn"] for r in sub], s=34, color=C[f], zorder=3)
+        axes[2].scatter([r["eta"] for r in sub],
+                        [r["top5pct_weight_share"] for r in sub],
+                        s=34, color=C[f], zorder=3)
+    axes[0].set_xlabel("std of normalised $\\hat g$  (carries the signal)")
+    axes[0].set_ylabel("skew of normalised $\\hat g$")
+    axes[0].set_title("Signal (std) differs 2x;\nskew goes from ~0 to 4-10")
+    axes[0].legend(fontsize=7, loc="upper right")
+
+    axes[1].set_xlabel("fraction of batch with $\\hat g = 0$")
+    axes[1].set_ylabel("skew of normalised $\\hat g$")
+    axes[1].set_title("Skew is not sparsity\n(hypervolume: skew 8, zeros 0.4%)")
+
+    axes[2].set_xscale("log")
+    axes[2].axhline(0.05, color="#6b7280", ls="--", lw=1.1)
+    axes[2].text(1.15, 0.055, "uniform weighting", fontsize=7, color="#6b7280")
+    axes[2].set_xlabel("$\\eta$")
+    axes[2].set_ylabel("top-5% share of total CE weight")
+    axes[2].set_title("$\\eta$ converts skew into selection")
+    save(fig, out_dir, stem)
+
+
 def figure_reward_histograms(runs: dict[str, Run], out_dir: Path,
                              stem: str) -> None:
     """Per-step sparsity of the normalised marginal reward, by objective."""
@@ -580,7 +626,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("figure", choices=["eta", "budget", "reference",
-                                       "gradients", "estimator", "weighting"])
+                                       "gradients", "estimator", "weighting",
+                                       "shape"])
     ap.add_argument("--runs", nargs="+", default=[])
     ap.add_argument("--keyed", nargs="+", default=[],
                     help="key=results/dir pairs (reference/weighting figures)")
@@ -594,6 +641,8 @@ def main() -> None:
                     help="gradient_diagnostics.py JSON outputs")
     ap.add_argument("--estimator-json", nargs="+", default=[],
                     help="objective=path pairs from estimator_accuracy.py")
+    ap.add_argument("--reward-shape", default=None,
+                    help="results/reward_shape.json from scripts/reward_shape.py")
     ap.add_argument("--stem", default=None)
     a = ap.parse_args()
 
@@ -620,6 +669,9 @@ def main() -> None:
         figure_reference_strategies(runs, base, out_dir,
                                     a.stem or "exp2_reference_curves")
         figure_objective_space(runs, base, out_dir, "exp2_objective_space")
+    elif a.figure == "shape":
+        rows = json.loads(Path(a.reward_shape).read_text())
+        figure_reward_shape(rows, out_dir, a.stem or "exp3_reward_shape")
     elif a.figure == "gradients":
         diags = [json.loads(Path(p).read_text()) for p in a.diagnostics]
         figure_gradient_components(diags, out_dir,
