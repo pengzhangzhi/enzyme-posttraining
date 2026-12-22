@@ -28,6 +28,7 @@ max_forward_batch: 128
 log_interval: 10
 eval_interval: 25
 checkpoint_interval: 100
+snapshot_interval: 0
 results_dir: results
 eval:
   n_values:

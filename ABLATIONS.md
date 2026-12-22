@@ -141,26 +141,112 @@ marginal contribution of fixed representative mutations along each trajectory.
 
 ## 3. Experiment 3: reward strength and optimisation dynamics
 
-**Status: pending.** `scripts/gradient_diagnostics.py` is implemented and
-tested; it measures `grad(loss_self)` and `grad(loss_reward)` separately over
-independent on-policy batches at full parameter resolution, reporting norms,
-batch-to-batch covariance trace, SNR and cosine similarity, without ever
-stepping the optimizer.
+### Research question
 
-The two population identities this experiment is built around were verified
-numerically on an enumerated 7-way categorical (agreement 3.2e-8 and 1.5e-8):
+Why do best-of-N and hypervolume benefit from much larger eta than the direct
+objectives?
+
+### The two identities this experiment is built on -- **verified**
+
+For exact on-policy categorical sampling, at the current parameters
+(verified numerically on an enumerated 7-way categorical, agreement 3.2e-8 and
+1.5e-8):
 
 ```
 E_{x~p}[ grad CE(x) ]      = 0
 E_{x~p}[ g(x) grad CE(x) ] = Cov( g(x), grad CE(x) )
 ```
 
-The first says the uniform `1` in `1 + eta*g` has **zero population gradient**,
-so observed eta = 0 drift must come from finite-sample noise and the optimizer
-rather than from a systematically harmful direction. The second says the mean
-of g is irrelevant and only its variation carries signal.
+The first says the uniform `1` in `1 + eta*g` has **zero population gradient**:
+it is not a harmful direction, and eta = 0 drift must come from finite-sample
+noise plus the optimizer. The second says the **mean of g is irrelevant** and
+only its *variation* carries signal. Together they rule out reading
+`weight_mean` as signal strength.
 
----
+### Measured shape of the normalised marginal reward -- **verified**
+
+`scripts/reward_shape.py` draws batches from each run's exported exact
+categorical law and pushes them through the real `marginal_reward` estimator.
+No GPU and no forward pass are involved, so this is cheap and exact up to
+batch sampling. 32 batches of 256, seed 777:
+
+| run | objective | eta | std(gn) | mean(gn) | frac. g = 0 | skew(gn) |
+|---|---|---:|---:|---:|---:|---:|
+| full_mean_activity | mean reward | 1 | **0.1631** | 0.4773 | 0.000 | **-0.17** |
+| bon_N1_eta20 | best-of-1 (= mean) | 20 | 0.1615 | 0.4582 | 0.000 | 0.00 |
+| full_best_of_n | best-of-10 | 1 | 0.1147 | 0.0368 | 0.644 | **5.63** |
+| eta3_best_of_n | best-of-10 | 3 | 0.1076 | 0.0340 | 0.643 | 6.18 |
+| bon_eta20 | best-of-10 | 20 | 0.1035 | 0.0321 | 0.642 | 6.28 |
+| bon_eta100 | best-of-10 | 100 | 0.1064 | 0.0319 | 0.641 | 6.43 |
+| hv_eta20 | hypervolume | 20 | 0.0971 | 0.0324 | **0.004** | 7.53 |
+| hv_eta60 | hypervolume | 60 | 0.0914 | 0.0300 | **0.004** | 8.33 |
+
+### Finding 1: sparsity is **not** the mechanism -- **verified, falsifies an earlier hypothesis**
+
+An earlier version of this analysis proposed that marginal-reward objectives
+need large eta because their reward is sparse. **Hypervolume has essentially no
+sparsity** -- 0.4% of the batch has `g = 0`, against 64% for best-of-N -- yet
+it needs the same large eta. Sparsity therefore cannot be the explanation.
+(Best-of-N *is* sparse, so the hypothesis looked right until the dense
+objective was measured. This is why the second objective was checked.)
+
+### Finding 2: the "14x less signal" reading was wrong, and now directly so -- **verified**
+
+`std(gn)` is the quantity that enters `Cov(g, grad CE)`. It differs between
+the objective families by **1.8x** (0.163 vs 0.091-0.115), not the 14x implied
+by the ratio of means (0.477 vs 0.032). This is a direct measurement of the
+error already corrected in `REPORT.md` §4.3 on theoretical grounds.
+
+### Finding 3: what large eta actually buys is weight concentration -- **verified**
+
+What separates the families is **extreme right-skew**: skew of `gn` is ~0 for
+the direct objectives and 5.6-8.3 for the marginal ones. But at eta = 1 a
+skewed reward still produces a nearly uniform weighting, because the weight
+range `[1, 1+eta] = [1, 2]` is too narrow for the skew to express itself.
+
+Share of total CE weight landing on the top 5% of the batch, and the Kish
+effective sample size as a fraction of B:
+
+| run | eta | top-5% weight share | effective N / B |
+|---|---:|---:|---:|
+| mean reward | 1 | 0.062 (~uniform) | 0.99 |
+| best-of-10 | 1 | 0.070 (~uniform) | 0.99 |
+| best-of-10 | 3 | 0.101 | 0.92 |
+| best-of-10 | 20 | **0.265** | **0.39** |
+| best-of-10 | 100 | **0.485** | **0.14** |
+| hypervolume | 20 | 0.232 | 0.43 |
+| hypervolume | 60 | 0.352 | 0.20 |
+
+**Interpretation (hypothesis, consistent with all the above).** The direct
+objectives have a dense, near-symmetric `gn`, so their signal is spread across
+the whole batch and a weight range of `[1, 2]` already expresses it. The
+marginal objectives concentrate their signal in a few samples; eta is the knob
+that converts that concentration into actual selection pressure. Large eta
+turns reward-weighted CE into something close to **elite reweighting** -- at
+eta = 100 the top 5% of the batch carries half the gradient and the effective
+batch is 14% of its nominal size.
+
+This also predicts a cost: shrinking the effective batch raises gradient
+variance, which is a plausible reason the gains flatten above eta ~ 20 rather
+than continuing.
+
+### Finding 4: the comparison was confounded; the control is running -- **honest limitation**
+
+eta was swept **only for the marginal objectives**. "Marginal objectives need
+large eta" therefore does not yet distinguish from "everything needs large
+eta" -- the direct objectives were simply never tried above eta = 1.
+`meanact_eta{1,20,100}` is running and tests the sharp prediction that the
+dense symmetric objective is *not* helped, and is probably hurt, by large eta.
+Until it lands, Findings 1-3 stand as measurements and the interpretation
+above remains a hypothesis.
+
+### Still pending
+
+`scripts/gradient_diagnostics.py` (implemented and tested) measures
+`grad(loss_self)` and `grad(loss_reward)` separately at full parameter
+resolution, giving component norms, batch-to-batch covariance trace, SNR and
+cosine similarity. That turns the "noise floor" story into a measurement. It
+needs a GPU slot.
 
 ## 4. Experiment 4: exact versus approximate marginal rewards
 

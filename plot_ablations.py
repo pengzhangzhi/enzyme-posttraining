@@ -155,20 +155,24 @@ def figure_eta(runs: list[Run], out_dir: Path, step: int, metric: str,
 
 
 def figure_budget_matrix(runs: dict[int, Run], base: Run, out_dir: Path,
-                         n_eval: list[int], stem: str) -> None:
+                         n_eval: list[int], stem: str,
+                         step: int | None = None) -> None:
     """Rows: training budget N_train.  Columns: evaluation budget N_eval.
 
     Cell = improvement in exact expected best-of-N over the pretrained model at
     that evaluation budget.  The diagonal is *not* assumed to win.
+
+    `step` pins every arm to the same training budget, read from metrics.csv.
+    This matters because a run may later be *resumed* to a longer schedule,
+    which would otherwise silently compare arms at different budgets.
     """
     n_train = sorted(runs)
     Z = np.full((len(n_train), len(n_eval)), np.nan)
     for i, nt in enumerate(n_train):
         for j, ne in enumerate(n_eval):
             c = f"eval/expected_max_activity_N{ne}"
-            b = base.final.get(f"expected_max_activity_N{ne}",
-                               base.at(c))
-            Z[i, j] = runs[nt].at(c) - b
+            b = base.final.get(f"expected_max_activity_N{ne}", base.at(c))
+            Z[i, j] = runs[nt].at(c, step) - b
 
     fig, ax = plt.subplots(figsize=(1.05 * len(n_eval) + 2.2,
                                     0.62 * len(n_train) + 2.0))
@@ -193,14 +197,19 @@ def figure_budget_matrix(runs: dict[int, Run], base: Run, out_dir: Path,
                 fill=False, edgecolor="#111827", lw=1.6))
     fig.colorbar(im, ax=ax, label="$\\Delta$ E[best-of-$N$] vs base ESM2",
                  fraction=0.046)
-    ax.set_title("Cross-budget performance matrix\n"
-                 "(boxed = training budget equals evaluation budget)")
+    ax.set_title("Cross-budget performance matrix"
+                 + (f" (step {step})" if step else "")
+                 + "\n(boxed = training budget equals evaluation budget)")
     save(fig, out_dir, stem)
 
 
 def figure_budget_curves(runs: dict[int, Run], base: Run, out_dir: Path,
-                         n_eval: list[int], stem: str) -> None:
-    """Expected best-of-N against evaluation budget, one line per N_train."""
+                         n_eval: list[int], stem: str,
+                         step: int | None = None) -> None:
+    """Expected best-of-N against evaluation budget, one line per N_train.
+
+    All arms are read at the same `step`; see `figure_budget_matrix`.
+    """
     fig, axes = plt.subplots(1, 2, figsize=(9.2, 3.4))
     n_train = sorted(runs)
     bvals = [base.final.get(f"expected_max_activity_N{n}",
@@ -210,7 +219,8 @@ def figure_budget_curves(runs: dict[int, Run], base: Run, out_dir: Path,
     axes[0].plot(n_eval, bvals, "--", color=QUAL["base"], lw=1.4,
                  label="Base ESM2", zorder=2)
     for i, nt in enumerate(n_train):
-        ys = [runs[nt].at(f"eval/expected_max_activity_N{n}") for n in n_eval]
+        ys = [runs[nt].at(f"eval/expected_max_activity_N{n}", step)
+              for n in n_eval]
         c = ramp(i, len(n_train))
         axes[0].plot(n_eval, ys, "-o", color=c, ms=3.4, lw=1.3,
                      label=f"$N_{{\\mathrm{{train}}}}={nt}$")
@@ -589,9 +599,9 @@ def main() -> None:
         if base is None:
             raise SystemExit("--base is required for the budget figures")
         figure_budget_matrix(runs, base, out_dir, a.n_eval,
-                             a.stem or "exp1_budget_matrix")
+                             a.stem or "exp1_budget_matrix", a.step)
         figure_budget_curves(runs, base, out_dir, a.n_eval,
-                             "exp1_budget_curves")
+                             "exp1_budget_curves", a.step)
         figure_reward_distributions(runs, base, out_dir,
                                     "exp1_reward_distributions")
     elif a.figure == "reference":
