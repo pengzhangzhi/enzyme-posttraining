@@ -56,19 +56,33 @@ Anything not marked as verified is an observation or a guess.
    signal-to-noise knob, not a property of the reward's shape.** At η = 1 the
    update is dominated by the zero-mean self-training term and no objective
    gets meaningful selection pressure.
-5. **Experiment B reverses once that confound is removed (§4.4) — but the
-   comparison is still not clean.** At η = 1 the hypervolume objective loses to
-   fixed 0.5/0.5 scalarization (0.46420 vs 0.47615). At η = 3 it wins outright
-   (**0.49214**) and at η = 60 reaches 0.51306. Raising η likewise made
-   best-of-N both much better and completely stable.
+5. **Hypervolume beats scalarization, and the η confound is now removed
+   (§4.4).** Scalarization has been swept over the same η grid. Both arms
+   pinned at step 500, E[HV@10]:
 
-   **Caveat, and it is the same one that just invalidated a mechanism claim
-   above:** scalarization has only ever been run at η = 1. Since large η is now
-   known to help *every* objective tested — including the dense symmetric one —
-   comparing hypervolume at η = 60 against scalarization at η = 1 compares
-   tuning, not objectives. `scal_eta{20,60,100}` is queued to fix this. Until
-   it lands, treat this item as preliminary, as the brief instructs for
-   untuned baselines.
+   | η | hypervolume | 0.5/0.5 scalarized | winner |
+   |---|---|---|---|
+   | 1 | 0.46225 | 0.47262 | scalarized by 0.0104 |
+   | 20 | 0.51041 | 0.48495 | **hypervolume by 0.0255** |
+   | 60 | **0.51357** | 0.48946 | **hypervolume by 0.0241** |
+   | 100 | 0.51060 | **0.48988** | **hypervolume by 0.0207** |
+
+   At each objective's own best η, hypervolume wins by **0.0237**, about 8x the
+   three-seed run-to-run standard deviation of 0.0029. The ordering **reverses
+   between η = 1 and η = 20** and is then stable, which is exactly why the
+   original η = 1 comparison was the wrong one: it sampled the single point on
+   the grid where scalarization wins. Scalarization also saturates earlier
+   (0.4849 → 0.4899 from η = 20 to 100) and at a lower ceiling.
+
+   Consistent with the dissociation below, scalarization buys better marginal
+   means (mean activity −0.333 vs −0.472 at η = 100) while losing on the
+   Pareto-front metric — each objective wins on what it optimises.
+
+   Remaining caveat: one seed per scalarization arm, one weighting (0.5/0.5),
+   one budget. The margin clears single-seed noise by ~8x, but a scalarization
+   weighting tuned per objective is still untested, so the brief's instruction
+   to treat untuned baselines as preliminary continues to apply to the *choice
+   of weights*, not to the η axis.
 
    The one multi-objective comparison that **is** clean is the dissociation
    against mean activity, where both objectives were swept over η
@@ -525,6 +539,37 @@ post-training reached a higher expected hypervolume than mean-activity
 post-training (0.47069 vs 0.46978) despite much worse means on both
 properties**, because it preserved more entropy (6.984 vs 6.701). The same
 diversity-over-centrality logic applies.
+
+#### Update: the full η sweep, and one retraction
+
+Both objectives have since been swept over the same η grid. Pinned at step 500
+(a different budget from the 1,000-step tables above, so compare within this
+block only), exact E[HV@10]:
+
+| η | hypervolume | 0.5/0.5 scalarized |
+|---|---|---|
+| 1 | 0.46225 | 0.47262 |
+| 20 | 0.51041 | 0.48495 |
+| 60 | **0.51357** | 0.48946 |
+| 100 | 0.51060 | **0.48988** |
+
+The η = 3 re-test's conclusion holds and strengthens: the ordering reverses
+between η = 1 and η = 20, then stays stable across a 5x further increase, and
+hypervolume wins by 0.0237 at each arm's own best η — roughly 8x the
+three-seed standard deviation of 0.0029 measured in `ABLATIONS.md` §0. The
+η = 1 row is the one point on the grid where scalarization leads.
+
+**Retraction.** The explanation offered above — that hypervolume at η = 1 "has
+the weakest signal (1.032)" and so "barely trained" — reasoned from mean
+training weight, and Experiment 3 has since shown that reading to be invalid.
+For exact on-policy categorical sampling the population self-training gradient
+is zero, so a mean weight near 1 does not imply a weak update; the constant-one
+component contributes nothing in population either way. The *conclusion* that
+η = 1 was a confounded comparison survives — it is confirmed by the sweep above
+and by the mean-activity control in `ABLATIONS.md` §3 — but it survives because
+large η measurably helps every objective tested, not because of anything the
+weight diagnostic showed. The mechanism is weight *concentration* across the
+batch, not weight magnitude (`ABLATIONS.md` §3, Finding 3).
 
 ### 4.5 Entropy cost and the useful training budget
 

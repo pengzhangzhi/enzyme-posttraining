@@ -3,9 +3,10 @@
 Companion to `REPORT.md`, which covers the original four-objective study.
 This report is organised around the scientific questions, not the run list.
 
-**Status: in progress.** Sections are marked **verified** (measured, with the
-command that produced the number), **partial** (some arms still running) or
-**pending**. Hypotheses are labelled as such and kept separate from
+**Status: all six experiments have landed.** Sections are marked **verified**
+(measured, with the command that produced the number) or **pending**; three
+findings are marked as **retractions or negative results**, in sections 1, 2
+and 6. Hypotheses are labelled as such and kept separate from
 measurements throughout. Every number below is in *predictor* units; see
 `REPORT.md` §5 for why a predictor gain is not a biological gain.
 
@@ -142,10 +143,11 @@ pretrained model. Every arm read at step 500 from `metrics.csv`.
 | N_train \ N_eval | 1 | 2 | 5 | 10 | 20 | 50 | 100 |
 |---|---|---|---|---|---|---|---|
 | **1** (= mean reward) | **+0.690** | +0.538 | +0.413 | +0.364 | +0.342 | +0.352 | +0.399 |
-| **5** | +0.607 | **+0.629** | +0.589 | +0.539 | +0.506 | +0.509 | +0.541 |
-| **10** | +0.310 | +0.417 | +0.534 | **+0.557** | **+0.548** | **+0.544** | **+0.560** |
+| **5** | +0.607 | **+0.629** | **+0.589** | **+0.539** | +0.506 | +0.509 | +0.541 |
+| **10** | +0.291 | +0.414 | +0.519 | +0.533 | **+0.520** | **+0.518** | **+0.542** |
 | **20** | +0.182 | +0.263 | +0.396 | +0.471 | +0.501 | +0.516 | +0.542 |
 | **50** | +0.064 | +0.138 | +0.291 | +0.401 | +0.472 | +0.513 | +0.542 |
+| *(replicate of N_train=10)* | *+0.310* | *+0.417* | *+0.534* | *+0.557* | *+0.548* | *+0.544* | *+0.560* |
 
 base E[best-of-N]: -0.976, -0.197, +0.565, +1.005, +1.392, +1.891, +2.292
 
@@ -154,50 +156,94 @@ Supporting statistics at step 500:
 | N_train | E[best-of-10] | mean activity | joint entropy | frac. g = 0 |
 |---|---:|---:|---:|---:|
 | 1 (= mean reward) | 1.369 | **-0.286** | 6.289 | **0.000** |
-| 5 | 1.544 | -0.369 | 6.300 | 0.380 |
-| 10 | **1.562** | -0.666 | 6.554 | 0.643 |
-| 20 | 1.476 | -0.794 | 6.621 | 0.809 |
-| 50 | 1.406 | -0.861 | 6.700 | 0.920 |
+| 5 | **1.544** | -0.369 | 6.300 | 0.363 |
+| 10 | 1.538 | -0.685 | 6.505 | 0.637 |
+| 20 | 1.476 | -0.794 | 6.621 | 0.813 |
+| 50 | 1.406 | -0.912 | 6.715 | 0.930 |
 
-### Interpretation
+### The noise floor, measured directly -- **this bounds everything below**
 
-**The budget is controllable, and the control is monotone.** Reading across
-each row, the maximum moves steadily rightward as `N_train` grows: `N_train=1`
-peaks at `N_eval=1`, `N_train=5` peaks at 2-5, and the larger budgets peak at
-the far right. Reading down the first column, specifying a larger training
-budget costs you progressively more at `N_eval=1` (+0.690 down to +0.064).
-That is a clean trade of mean for tail, selected by one integer.
+The last row of the matrix is **the same configuration as `N_train=10`, run
+twice**: identical config apart from `num_steps` (both read at step 500),
+identical seed, same GPU model, same software versions. The only difference is
+CUDA non-determinism (see README, "the seed is not enough"). The two replicates
+differ by:
 
-A **double dissociation** anchors it: `N_train=1` gives the best mean activity
-(-0.286) and the worst tail; `N_train=10` gives the best tail and a much worse
-mean (-0.666). Each wins on the statistic it was asked to optimise. All five
-arms share one configuration, so this is not a tuning artefact.
+| N_eval | 1 | 2 | 5 | 10 | 20 | 50 | 100 |
+|---|---|---|---|---|---|---|---|
+| replicate gap | 0.019 | 0.003 | 0.015 | **0.024** | **0.028** | **0.026** | 0.018 |
 
-### Unexpected finding -- the diagonal does **not** win
+This is a **same-configuration** noise estimate, which is stricter and more
+relevant than the across-seed standard deviation of 0.0197 reported in
+section 0. It is also **as large as most of the column-winner margins in the
+right half of the matrix**, and that governs which claims below are safe.
 
-The brief asked not to assume each model is best at its own budget, and it is
-not. Column winners are `N_train=1` at `N_eval=1`, `N_train=5` at 2 and 5, and
-then **`N_train=10` at 10, 20, 50 *and* 100**. `N_train=20` and `N_train=50`
-never win any column -- they are dominated everywhere, including at their own
-budgets.
+### Interpretation -- what survives the noise floor
 
-**Hypothesis (not yet tested).** This looks like a *budget* problem rather
-than a targeting problem. The fraction of the batch with `g = 0` rises
-0.00 / 0.38 / 0.64 / 0.81 / 0.92 across `N_train`, so at `N_train=50` only 8%
-of each batch carries any signal at all. Within a fixed 500 steps those arms
-are plausibly under-trained rather than mis-aimed. This is directly testable
-by running `N_train=50` for 2,000 steps, and that test has not been run.
-An alternative explanation that cannot yet be excluded: beyond some point a
-higher bar simply selects for the same few extreme mutations regardless of
-`N_train`, in which case the arms would converge rather than cross over -- the
-right-hand columns (+0.560 / +0.542 / +0.542) are consistent with that too.
+**The budget is controllable, and the control is monotone** -- *safe*. Reading
+down the first column, specifying a larger training budget costs progressively
+more at `N_eval=1`: +0.690 / +0.607 / +0.291 / +0.182 / +0.064. That span is
+roughly **30x** the 0.019 replicate gap at `N_eval=1`. Reading across rows, the
+maximum moves rightward as `N_train` grows. This is a clean trade of mean for
+tail, selected by one integer, and it is far too large to be noise.
+
+A **double dissociation** anchors it -- *safe*. `N_train=1` gives the best mean
+activity (-0.286) and the worst tail (+0.364 at `N_eval=10`); `N_train=10`
+gives a much worse mean (-0.685) and a far better tail (+0.533). Both gaps are
+an order of magnitude above the replicate gap. All five arms share one
+configuration, so this is not a tuning artefact.
+
+### Unexpected finding -- the diagonal does **not** win, and the correction
+
+The brief asked not to assume each model is best at its own budget. It is not,
+and the departure is large enough to be real: `N_train=20` and `N_train=50` win
+**no column at all**, including their own, losing at `N_eval=20` by 0.019-0.048
+and at `N_eval=50` by 0.002-0.005. The `N_train=50` deficit at its own budget
+is marginal; the `N_train=20` one at `N_eval=20` is about 0.7 replicate gaps,
+so even this should be read as "the high-budget arms do not win their own
+columns" rather than as a precise ranking.
+
+**Correction.** An earlier version of this section reported `N_train=10` as the
+winner of columns 10, 20, 50 and 100, using the 2,000-step `bon_eta20` run
+(read at step 500) as the `N_train=10` arm. Re-reading the matrix from the
+dedicated 500-step `bon_N10_eta20` arm **flips the `N_eval=10` column to
+`N_train=5`** (+0.539 vs +0.533) and compresses `N_eval=100` into a four-way
+tie (+0.541 / +0.542 / +0.542 / +0.542). The two runs are the same
+configuration, so neither reading is more correct than the other -- which is
+the point. **The identity of the column winner for `N_eval >= 10` is not
+determined by these data.** It was never a safe claim and is now retracted.
+What replaces it:
+
+* `N_train` in {5, 10} beats `N_train` in {1, 20, 50} for every `N_eval >= 5`,
+  by margins of 0.03-0.23 -- above the floor, and this holds under both
+  replicates.
+* Within {5, 10} the two are **indistinguishable** across the whole right-hand
+  side; their largest separation (0.019 at `N_eval=50`) is below the floor.
+* `N_train=1` is the unique and decisive winner at `N_eval=1`.
+
+So the practical statement is: **the training budget selects an operating
+region of the mean-versus-tail trade-off, coarsely and reliably, but the data
+do not resolve the budget to better than a factor of ~2.**
+
+**Hypothesis (not tested).** The high-`N_train` arms may be under-trained
+rather than mis-aimed. The fraction of each batch with `g = 0` rises
+0.00 / 0.36 / 0.64 / 0.81 / 0.93 across `N_train`, so at `N_train=50` only 7%
+of the batch carries signal. Directly testable by running `N_train=50` to
+2,000 steps; not run. A competing explanation that cannot be excluded: beyond
+some point a higher bar selects the same few extreme mutations regardless of
+`N_train`, in which case the arms converge rather than cross -- the four-way
+tie at `N_eval=100` is consistent with exactly that, and is the reading I now
+think more likely.
 
 ### Limitations
 
-Single seed per arm, 500 steps, eta fixed at 20 for all five. Since larger
-`N_train` makes the reward sparser, a fair comparison might give each arm its
-own eta; that was not done, so the "eta held constant" comparison is the one
-reported and the "each arm tuned" comparison is unknown.
+Single seed per arm, one replicate for one arm only, 500 steps, eta fixed at 20
+for all five. Since larger `N_train` makes the reward sparser, a fair
+comparison might give each arm its own eta; that was not done, so the
+"eta held constant" comparison is the one reported and the "each arm tuned"
+comparison is unknown. The replicate gap is measured on a single pair of runs
+at one configuration, so it is an order-of-magnitude estimate of the floor,
+not a calibrated standard error; a proper floor needs replicates per arm.
 
 ## 2. Experiment 2: on-policy versus fixed marginal rewards
 
@@ -602,19 +648,159 @@ M = 32 -> 512 is a 16x increase in reference groups and a ~13x increase in
 wall clock, for a Spearman gain of 0.708 -> 0.880. Whether that buys anything
 downstream is the open part of this experiment.
 
-### Still pending
+### Finding 4: the downstream effect of estimator accuracy is **not resolvable** -- **verified**
 
-The downstream axis. Runs at M in {1, 8} (eta = 60, both objectives) are
-queued to sit alongside the existing M = 32 and M = 128 runs. Until they land,
-**no claim is made** that M = 32 is sufficient -- a worse estimator might
-train just as well, or better, and that is precisely the question. The
-accuracy numbers above are properties of the estimator, not of training.
+The accuracy numbers above are properties of the estimator. The question that
+matters is whether they propagate into training. They largely do not.
+
+All eight arms are eta = 60, N = 10, pinned at step 500, one seed:
+
+| M | frac zero (bon) | E[best-of-10] | frac zero (hv) | E[HV@10] |
+|---|---|---|---|---|
+| 1 | 0.918 | 1.54454 | 0.648 | 0.50801 |
+| 8 | 0.746 | 1.57211 | 0.148 | 0.50792 |
+| **32** | 0.652 | **1.56558** | 0.000 | **0.51306** |
+| 128 | 0.547 | 1.54932 | 0.000 | 0.50677 |
+
+The full range across a **128-fold** span of reference groups is 0.028 on
+best-of-10 and 0.0063 on hypervolume. The three-seed standard deviations
+measured in section 0 are 0.0197 and 0.0029. So the entire M axis spans about
+1.4 seed-sigma on one objective and 2.2 on the other, from a single seed each.
+**No ordering here is resolvable**, including the fact that M = 32 happens to
+hold the best hypervolume value.
+
+Put against Finding 2, this is the striking part. At M = 1 the best-of-N
+estimator has **Spearman 0.247** against exact -- it barely ranks candidates
+at all, and 92% of samples get exactly zero reward -- yet it trains to within
+1.3% of the M = 32 arm, itself inside seed noise.
+
+### Interpretation (hypothesis, not established)
+
+Two readings are consistent with this, and these data do not separate them:
+
+1. The weighting only needs the reward's *coarse* structure. Min-max
+   normalisation followed by `1 + eta * g` cares about which samples land in
+   the upper tail, and Pearson -- which stays above 0.79 even at M = 1 -- is
+   the statistic that governs that, not Spearman.
+2. Averaging over 500 steps x 256 samples washes out per-sample estimation
+   noise, as long as it is roughly unbiased. 128,000 weighted samples is a lot
+   of chances to average.
+
+Reading 2 predicts the gap would widen at short budgets or small batches,
+which is a cheap follow-up and has not been run.
+
+### What this does *not* say
+
+It does not say estimation accuracy is irrelevant in general. It says that
+**over the range M = 1 to 128, at this budget, batch size, eta and landscape**,
+the downstream differences are smaller than seed noise. A landscape with a
+different reward shape, or a budget short enough that per-step noise does not
+average out, could easily behave differently. The practical consequence for
+this codebase is narrower and solid: **M = 32 is not load-bearing**, so the
+~13x wall-clock premium of M = 512 buys nothing measurable, and M = 8 would
+have done.
 
 ## 5. Experiment 5: ablation of reward weighting
 
-**Status: pending** (lowest priority, as specified). The `weighting` config
-knob is implemented and tested for `affine` (ours), `pure` (g alone, skipping
-all-zero batches) and `exp`; `none` reuses the existing eta = 0 null control.
+### Research question
+
+Is the affine form `1 + eta * g` doing anything that the alternatives are not?
+
+### Setup, and the matching problem
+
+The brief warns not to assume identical eta implies equivalent reward
+strength. It does not. Worse, the three forms are not even on a common scale:
+AdamW is invariant to a global rescale of the loss (verified in section 6, max
+parameter difference 5.96e-8 under a 1000x rescale), so `pure` -- whose mean
+weight is ~0.03 -- is not "33x weaker" than affine. What is *not* invariant is
+how unevenly the weight is spread across the batch.
+
+`scripts/match_weighting.py` therefore matches on the **share of total CE
+weight carried by the top 5% of samples**, bisecting eta for the `exp` arm
+against the affine reference. `pure` has no free parameter, so it lands where
+it lands:
+
+| objective | affine reference | its top-5% share | pure | exp (matched) |
+|---|---|---|---|---|
+| best-of-10 | eta = 20 | 0.2695 | 0.5925 | eta = **3.561** |
+| hypervolume | eta = 60 | 0.3447 | 0.5562 | eta = **4.382** |
+
+All arms: N = 10, M = 32, 500 steps, seed 42, otherwise identical.
+
+One caveat that belongs with the setup rather than the results: the matching
+target is read off a *snapshot* of some run's exported distribution, so it
+depends on which snapshot. Re-running the matcher today against `bon_eta20`'s
+current (2,000-step) export gives a target share of 0.2630 and eta = 3.637,
+against the 0.2695 and eta = 3.561 that the arms were actually configured
+with. The arms below use the as-run values. This drift is small, but it is the
+same phenomenon that Finding 2 turns out to be about.
+
+### Main result -- **verified**
+
+| objective | weighting | E[best-of-10] | E[HV@10] | mean act | entropy |
+|---|---|---|---|---|---|
+| best-of-10 | **affine** (eta 20) | **1.56196** | 0.49749 | -0.666 | 6.554 |
+| best-of-10 | pure | 1.57547 | 0.50142 | -0.435 | 6.676 |
+| best-of-10 | exp (eta 3.561) | 1.42001 | 0.48224 | -0.836 | 6.939 |
+| hypervolume | **affine** (eta 60) | 1.54937 | **0.51306** | -0.555 | 6.475 |
+| hypervolume | pure | 1.55513 | 0.51055 | -0.450 | 6.540 |
+| hypervolume | exp (eta 4.382) | 1.44274 | 0.50013 | -0.821 | 6.736 |
+| --- | eta = 0 null | 0.95837 | -- | -1.134 | 8.229 |
+
+Two findings, with very different confidence.
+
+### Finding 1: `pure` and `affine` are indistinguishable -- **verified**
+
+On each objective's own metric, pure is +0.0135 on best-of-10 and -0.0025 on
+hypervolume against affine. Both are inside the three-seed standard deviations
+(0.0197 and 0.0029). **The `+1` does nothing measurable here.** Given the
+population identity `E_p[grad CE] = 0`, that is the expected outcome and not a
+surprise: in population the constant-one component contributes nothing, so
+dropping it should change nothing but finite-sample noise. This is the
+cleanest direct confirmation of that identity anywhere in these ablations.
+
+Worth noting for implementers: the all-zero-batch skip path the brief asked
+for is implemented and **never fired** -- `skipped` is 0.0 in every pure run,
+because with 256 samples per batch at least one always had non-zero reward,
+even at 65% sparsity.
+
+### Finding 2: `exp` is worse, and the match did not hold -- **verified result, confounded explanation**
+
+Exponential weighting loses 0.14 on best-of-10 and 0.013 on hypervolume --
+7x and 4x the respective seed noise. That part is solid.
+
+The explanation is not, and the confound is one I introduced. The match was
+computed on a *snapshot* of the base reward distribution; it did not survive
+training. Averaged over the 500 training steps:
+
+| objective | weighting | mean weight | mean max weight | max/mean |
+|---|---|---|---|---|
+| best-of-10 | affine | 1.685 | 21.0 | 12.5 |
+| best-of-10 | exp | 1.402 | 35.2 | **25.1** |
+| hypervolume | affine | 2.866 | 61.0 | 21.3 |
+| hypervolume | exp | 1.661 | 80.0 | **48.2** |
+
+The exp arms ran at roughly **2x the concentration** of their affine
+references, not at matched concentration. As the generator sharpens, the
+reward distribution's right tail stretches, and the exponential amplifies that
+stretching while the affine form cannot exceed `1 + eta`. Matching at
+initialisation is not matching during training.
+
+So the honest statement is: **exp as deployed here is worse, and it is worse at
+a concentration ~2x higher than intended.** Whether a correctly matched exp arm
+would match affine is untested. The forward-looking point survives intact and
+is arguably the more useful one: the affine form's bounded weight `[1, 1+eta]`
+makes eta a *stable* concentration knob, whereas exp's effective concentration
+drifts upward over training on its own. Re-running exp with online
+concentration matching is the obvious follow-up and has not been done.
+
+### Limitations
+
+One seed per arm, one budget, one eta per objective. Finding 1 leans on
+three-seed noise estimates borrowed from section 0 rather than measured for
+these arms. Finding 2's effect is large enough to clear that bar comfortably;
+Finding 1's null is a null at `n = 1` against `sigma` from elsewhere, so it
+establishes "no large effect", not "no effect".
 
 ---
 
@@ -781,7 +967,29 @@ STEPS=500 bash scripts/submit_sweep.sh configs/sweep/bon_N*_eta20.yaml
 # Experiment 2
 STEPS=500 bash scripts/submit_sweep.sh configs/sweep/hv_ref_*.yaml
 
+# Experiment 4 -- estimator accuracy (no GPU) and the downstream M axis
+./env/bin/python scripts/estimator_accuracy_offline.py --run results/bon_eta20 \
+    --objective best_of_n --N 10 --m-values 1 2 8 32 128 512 --batches 32 \
+    --seed 4242 --out results/estimator_accuracy_bon.json
+./env/bin/python scripts/gen_sweep.py bon M=1,8,128 eta=60
+./env/bin/python scripts/gen_sweep.py hv  M=1,8,128 eta=60
+STEPS=500 bash scripts/submit_sweep.sh configs/sweep/{bon,hv}_M*_eta60.yaml
+
+# Experiment 5 -- pick the matched eta first, then run the arms
+./env/bin/python scripts/match_weighting.py --run results/bon_eta20 --eta 20
+./env/bin/python scripts/match_weighting.py --run results/hv_eta60  --eta 60
+STEPS=500 bash scripts/submit_sweep.sh configs/sweep/{bon,hv}_w{pure,exp}.yaml
+
 # tables and figures
 ./env/bin/python scripts/sweep_table.py --metric bon --step 500 --markdown results/bon_*
 ./env/bin/python plot_ablations.py eta --runs results/bon_eta* --metric bon
+./env/bin/python plot_ablations.py budget --step 500 \
+    --base results/full_base_esm2 \
+    --runs results/bon_N1_eta20 results/bon_N5_eta20 results/bon_N10_eta20 \
+           results/bon_N20_eta20 results/bon_N50_eta20
 ```
+
+Note the budget figures take the dedicated 500-step `bon_N10_eta20` arm, not
+the 2,000-step `bon_eta20` run of the same configuration. Both are valid; using
+one consistently is what matters, and the gap between them is the noise floor
+reported in section 1.

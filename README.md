@@ -366,7 +366,7 @@ which matters on scavenger partitions that hand out anything from an 11 GB
 ./env/bin/python -m pytest tests/ -q
 ```
 
-130 tests. Covers mutation validity, uniform positions, wild-type exclusion,
+134 tests. Covers mutation validity, uniform positions, wild-type exclusion,
 sampling/loss agreement, reward lookup and every validation failure mode,
 weight bounds, best-of-$N$ reduction at $N=1$ and monotonicity, hypervolume
 against hand-computed examples and **pymoo**, exact-vs-Monte-Carlo agreement,
