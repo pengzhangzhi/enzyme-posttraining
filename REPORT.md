@@ -30,7 +30,7 @@ Anything not marked as verified is an observation or a guess.
    best-of-N's instability and reverses Experiment B, and the Phase-2 sweep
    pushes it much further: over three seeds, **η ≈ 20–100 lifts E[best-of-10]
    from 1.438 to 1.5588 ± 0.0197 and E[HV@10] from 0.49214 to
-   0.51015 ± 0.0029** (`ABLATIONS.md` §0) — +55.1% and +12.5% over the base
+   0.50955 ± 0.00289** (exact; `ABLATIONS.md` §0) — +55.1% and +12.5% over the base
    generator. The single screening runs that selection was performed on read
    higher (1.592, 0.5131); those are screening values, not results, and
    re-running the same config at the same seed moved E[best-of-10] by 0.013
@@ -59,6 +59,10 @@ Anything not marked as verified is an observation or a guess.
 5. **Hypervolume beats scalarization, and the η confound is now removed
    (§4.4).** Scalarization has been swept over the same η grid. Both arms
    pinned at step 500, E[HV@10]:
+
+   Monte Carlo E[HV@10] throughout this table and the one in section 4.4,
+   because the η = 1 arms predate the exact column; the exact values for the
+   η >= 20 arms are 0.0005-0.0007 lower and change no ordering.
 
    | η | hypervolume | 0.5/0.5 scalarized | winner |
    |---|---|---|---|
@@ -544,7 +548,8 @@ diversity-over-centrality logic applies.
 
 Both objectives have since been swept over the same η grid. Pinned at step 500
 (a different budget from the 1,000-step tables above, so compare within this
-block only), exact E[HV@10]:
+block only), Monte Carlo E[HV@10] -- the eta = 1 arms predate the exact
+column, so this table is MC throughout for internal consistency:
 
 | η | hypervolume | 0.5/0.5 scalarized |
 |---|---|---|

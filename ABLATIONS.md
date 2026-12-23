@@ -10,6 +10,14 @@ and 6. Hypotheses are labelled as such and kept separate from
 measurements throughout. Every number below is in *predictor* units; see
 `REPORT.md` §5 for why a predictor gain is not a biological gain.
 
+**Hypervolume convention.** Every `E[HV@10]` below is the **exact** value, by
+2-D enumeration over all 6,916 mutants, except in the one table that includes
+the eta = 1 arms (section 4.4 of `REPORT.md`), which predate the exact column
+and are therefore Monte Carlo throughout; that table says so. The two differ
+systematically -- MC runs about 0.0005-0.0007 high on these distributions, well
+inside the 0.0029 seed sigma but enough to matter if mixed within a table. The
+machine-readable exports in `results/paper/` carry both columns side by side.
+
 Unless stated otherwise all runs share: `facebook/esm2_t12_35M_UR50D`, fold-0
 reward table, uniform position sampling, batch size 256, lr 1e-5, AdamW, no
 schedule, no clipping, bf16 rollouts, fp32/fp64 evaluation by exact
@@ -38,14 +46,14 @@ that selection was run on:
 | | previous best | Phase 2 (3 seeds) | config | gain |
 |---|---:|---:|---|---:|
 | E[best-of-10] | 1.438 | **1.5588 ± 0.0197** | eta=100, lr 1e-5, 500 steps | **+8.4%** |
-| E[HV@10] | 0.49214 | **0.51015 ± 0.0029** | eta=60, lr 1e-5, 500 steps | **+3.7%** |
+| E[HV@10] | 0.49214 | **0.50955 ± 0.00289** | eta=60, lr 1e-5, 500 steps | **+3.7%** |
 
 Individual seeds (42 / 43 / 44), identical checkpoint protocol:
 
 | config | seed 42 | seed 43 | seed 44 | mean ± std | base ESM2 |
 |---|---:|---:|---:|---:|---:|
 | `bon_eta100`, E[best-of-10] | 1.57898 | 1.53954 | 1.55784 | **1.5588 ± 0.0197** | 1.00491 |
-| `hv_eta60`, E[HV@10] | 0.51349 | 0.50809 | 0.50887 | **0.51015 ± 0.0029** | 0.45338 |
+| `hv_eta60`, E[HV@10] | 0.51284 | 0.50744 | 0.50835 | **0.50955 ± 0.00289** | 0.45338 |
 
 Over the base generator that is +55.1% on expected best-of-10 and +12.5% on
 expected hypervolume.
@@ -356,10 +364,10 @@ distribution, all pinned at step 500 (seed 42):
 | arm | E[HV@10] | mean act | mean exp |
 |---|---:|---:|---:|
 | base ESM2 | 0.45338 | -0.9759 | -0.7793 |
-| on-policy (ours) | 0.51309 | -0.5390 | -0.2919 |
-| periodic, every 100 | 0.51106 | -0.5415 | -0.2765 |
-| periodic, every 25 | 0.50899 | -0.4775 | -0.3084 |
-| fixed (drawn once) | 0.50819 | -0.4253 | -0.2006 |
+| on-policy (ours) | 0.51254 | -0.5390 | -0.2919 |
+| periodic, every 100 | 0.51053 | -0.5415 | -0.2765 |
+| periodic, every 25 | 0.50843 | -0.4775 | -0.3084 |
+| fixed (drawn once) | 0.50774 | -0.4253 | -0.2006 |
 
 At one seed this looked like a clean monotone ordering in how closely the
 reference tracks the generator. **It was noise.** Repeating the decisive
@@ -367,12 +375,12 @@ contrast at three seeds:
 
 | | seed 42 | seed 43 | seed 44 | mean ± std |
 |---|---:|---:|---:|---:|
-| on-policy | 0.51309 | 0.50809 | 0.50887 | 0.51002 ± 0.00269 |
-| fixed | 0.50819 | 0.50838 | 0.51278 | 0.50978 ± 0.00260 |
-| **paired difference** | **+0.00490** | **-0.00029** | **-0.00390** | **+0.00023 ± 0.00442** |
+| on-policy | 0.51254 | 0.50744 | 0.50835 | 0.50945 ± 0.00272 |
+| fixed | 0.50774 | 0.50799 | 0.51218 | 0.50930 ± 0.00249 |
+| **paired difference** | **+0.00480** | **-0.00055** | **-0.00382** | **+0.00014 ± 0.00435** |
 
 On-policy wins in **1 of 3 seeds**, and the mean paired difference is
-0.00023 against a paired std of 0.00442 (t = 0.09, p = 0.94). **There is no
+0.00014 against a paired std of 0.00435 (t = 0.06, p = 0.96). **There is no
 measurable hypervolume advantage to the on-policy reference at this budget.**
 The seed-42 gap of 0.0049 that the single-seed table showed is entirely
 within run-to-run variation.
@@ -384,7 +392,7 @@ df = 2 and are weak, so the sign consistency is the stronger statement):
 
 | quantity | on-policy | fixed | paired difference | on-policy higher in | p |
 |---|---:|---:|---:|---:|---:|
-| E[HV@10] | 0.5100 ± 0.0027 | 0.5098 ± 0.0026 | **+0.0002 ± 0.0044** | 1/3 | 0.94 |
+| E[HV@10] | 0.5094 ± 0.0027 | 0.5093 ± 0.0025 | **+0.0001 ± 0.0044** | 1/3 | 0.96 |
 | mean activity | -0.5191 ± 0.0288 | -0.4283 ± 0.0059 | **-0.0908 ± 0.0347** | **0/3** | 0.045 |
 | mean expression | -0.2893 ± 0.0084 | -0.2039 ± 0.0107 | **-0.0854 ± 0.0191** | **0/3** | 0.016 |
 | joint entropy | 6.4043 ± 0.0171 | 6.2798 ± 0.0387 | **+0.1245 ± 0.0538** | **3/3** | 0.057 |

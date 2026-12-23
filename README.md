@@ -462,3 +462,38 @@ tests/          unit tests
 
 See [`REPORT.md`](REPORT.md) for what has been run, what was verified, the pilot
 results and the outstanding tasks.
+
+### Machine-readable results for papers and figures
+
+The tables in `REPORT.md` and `ABLATIONS.md` are hand-written prose. Do not
+build figures from them. Regenerate the CSVs instead:
+
+```bash
+./env/bin/python scripts/paper_tables.py --step 500 --out results/paper
+```
+
+This writes `results/paper/`: one `master_runs_step<N>.csv` with every run x
+every evaluation metric at a matched, pinned step, one `table_*.csv` per
+results table, and a `provenance.json` recording the git SHA, the pinned step
+and whether the working tree was dirty. Values are emitted unrounded, so
+rounding stays a formatting decision made once in the paper.
+
+Two things the script is careful about, both of which have already bitten this
+project:
+
+* It pins from `metrics.csv`, never `final_metrics.json`. Several runs were
+  resumed to 2,000 steps, so final metrics compare different budgets.
+* It never substitutes the Monte Carlo hypervolume for the exact one. Both
+  columns are emitted side by side, and any metric that had to be pinned at a
+  step other than the one requested is listed in `offstep_metrics`.
+
+What is **not** in Git, by design: `results/*/mutation_distribution.csv` (the
+full learned distribution over all 6,916 mutants, which also carries the
+collaborator's unpublished predictor columns) and `results/*/checkpoint_last/`
+(26 GB of weights). Both live on disk under `results/`. For handing the
+numbers to a collaborator without the checkpoints:
+
+```bash
+tar czf distributions_and_tables.tar.gz \
+    results/*/mutation_distribution.csv results/paper/ results/*.json
+```

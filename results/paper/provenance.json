@@ -1,0 +1,8 @@
+{
+  "git_sha": "25b8d5b7a7df8f9d38c18827bff04a6fa04644e3",
+  "working_tree_dirty": true,
+  "pinned_step": 500,
+  "n_runs": 70,
+  "note": "Values pinned from metrics.csv, not final_metrics.json: several runs were resumed to 2000 steps, so final metrics would compare different budgets.",
+  "units": "predictor units; a predictor gain is not a biological gain"
+}
