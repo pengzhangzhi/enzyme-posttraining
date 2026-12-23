@@ -24,6 +24,10 @@ __all__ = [
     "expected_hypervolume_mc",
     "exact_expected_hypervolume",
     "exact_expected_hypervolume_multi",
+    "preference_grid",
+    "preference_scalarized_values",
+    "preference_curve_best_of_n",
+    "preference_averaged_best_of_n",
     "entropy_metrics",
     "expected_unique_mutations",
     "amino_acid_frequencies",
@@ -246,6 +250,106 @@ def exact_expected_hypervolume(
 
     dominated = 1.0 - (1.0 - S).pow(N)
     return float((dx[:, None] * dy[None, :] * dominated).sum())
+
+
+# ------------------------------------------------- preference-averaged BoN
+
+
+def preference_grid(n_alpha: int = 101, device=None) -> torch.Tensor:
+    """`n_alpha` equally spaced preferences on the closed interval [0, 1].
+
+    The default 101 gives alpha = 0.00, 0.01, ..., 1.00.  Endpoints are
+    included because they are the interpretable extremes (one property only),
+    which is also why the integral below is a trapezoid rather than a midpoint
+    rule.
+    """
+    if n_alpha < 2:
+        raise ValueError(f"n_alpha must be >= 2, got {n_alpha}")
+    return torch.linspace(0.0, 1.0, n_alpha, dtype=torch.float64, device=device)
+
+
+def preference_scalarized_values(
+    rewards_normalized: torch.Tensor, alphas: torch.Tensor
+) -> torch.Tensor:
+    """`s_alpha(x) = alpha * R1(x) + (1 - alpha) * R2(x)` -> `[A, K]`.
+
+    `rewards_normalized` is `[K, 2]` = (activity, expression) on the *fixed*
+    table-wide min-max scale, so alpha = 1 is activity-only and alpha = 0 is
+    expression-only.  Using the shared normalisation is what makes a single
+    alpha mean the same thing for every method.
+    """
+    r = rewards_normalized.double().reshape(-1, 2)
+    a = alphas.double().reshape(-1, 1)
+    return a * r[None, :, 0] + (1.0 - a) * r[None, :, 1]
+
+
+def preference_curve_best_of_n(
+    probs: torch.Tensor,
+    rewards_normalized: torch.Tensor,
+    N: int,
+    alphas: torch.Tensor | None = None,
+    n_alpha: int = 101,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """The preference-performance curve `V_N(alpha) = E[max_i s_alpha(X_i)]`.
+
+    Returns `(alphas, V)`, both `[A]`.  Each point is the same exact
+    computation `exact_expected_max` performs -- `E[max] = sum_i s_(i) *
+    (F_i^N - F_{i-1}^N)` over values sorted ascending -- just evaluated for
+    every alpha at once, since the sort order is the only thing that changes
+    with alpha.
+    """
+    if N < 1:
+        raise ValueError(f"N must be >= 1, got {N}")
+    p = probs.double().flatten()
+    if alphas is None:
+        alphas = preference_grid(n_alpha, device=p.device)
+    alphas = alphas.double().flatten()
+
+    s = preference_scalarized_values(rewards_normalized, alphas)   # [A, K]
+    s_sorted, order = torch.sort(s, dim=1)
+    p_sorted = p[order]                                            # [A, K]
+
+    cdf = p_sorted.cumsum(1)
+    cdf = cdf / cdf[:, -1:]                  # guard against 1e-16 drift
+    cdf_prev = torch.cat([cdf.new_zeros(cdf.shape[0], 1), cdf[:, :-1]], dim=1)
+    V = (s_sorted * (cdf.pow(N) - cdf_prev.pow(N))).sum(dim=1)
+    return alphas, V
+
+
+def preference_averaged_best_of_n(
+    probs: torch.Tensor,
+    rewards_normalized: torch.Tensor,
+    N: int,
+    n_alpha: int = 101,
+    alphas: torch.Tensor | None = None,
+) -> dict:
+    """Preference-Averaged Best-of-N: `J_N(p) = E_{alpha~U(0,1)}[V_N(alpha)]`.
+
+    The downstream user screens `N` candidates drawn from `p`, *then* reveals a
+    preference alpha and keeps the best candidate under `s_alpha`.  Alpha is
+    uncertainty about that preference, not a knob: the candidate distribution
+    is fixed before it is revealed, so the objective averages over it rather
+    than optimising it.
+
+    Returns the integral along with the curve and the worst-case preference,
+    because a high average can hide a weak alpha and the two are different
+    claims about robustness.
+    """
+    alphas, V = preference_curve_best_of_n(
+        probs, rewards_normalized, N, alphas=alphas, n_alpha=n_alpha
+    )
+    # Uniform alpha, so the integral over [0, 1] *is* the expectation.
+    j = float(torch.trapezoid(V, alphas))
+    worst = int(torch.argmin(V))
+    return {
+        "preference_averaged_best_of_n": j,
+        "worst_case_utility": float(V[worst]),
+        "worst_case_alpha": float(alphas[worst]),
+        "alphas": alphas.tolist(),
+        "curve": V.tolist(),
+        "N": int(N),
+        "n_alpha": int(alphas.numel()),
+    }
 
 
 # --------------------------------------------------------------------- 9.6

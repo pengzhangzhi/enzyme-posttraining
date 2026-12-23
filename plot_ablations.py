@@ -39,6 +39,13 @@ QUAL = {"onpolicy": "#dc2626", "fixed": "#2563eb", "periodic25": "#059669",
         "affine": "#dc2626", "pure": "#7c3aed", "exp": "#0891b2",
         "none": "#0f172a"}
 
+# Experiment C methods. Keyed by objective so a method keeps its colour
+# between the matched and tuned panels.
+PREF = {"base_esm2": "#6b7280", "eta0_null": "#9ca3af",
+        "mean_activity": "#d97706", "mean_expression": "#059669",
+        "scalarized": "#2563eb", "best_of_n": "#dc2626",
+        "hypervolume": "#7c3aed"}
+
 BON = "eval/expected_max_activity_N10"
 HV_EXACT = "eval/exact_expected_hypervolume_N10"
 HV_MC = "eval/expected_hypervolume_N10"
@@ -426,6 +433,71 @@ def figure_reward_feedback(payload: dict, out_dir: Path, stem: str,
     save(fig, out_dir, stem)
 
 
+
+def figure_preference(payload: dict, out_dir: Path, stem: str,
+                      families: list[str] | None = None) -> None:
+    """Experiment C: expected best-of-N utility against downstream preference.
+
+    One panel per method family. The families differ only in eta, and they are
+    shown side by side because the ranking is not the same in both -- which is
+    the finding, not a presentation choice.
+
+    Bands are the min-max spread over seed replicates where more than one seed
+    exists; methods with a single seed are drawn as a line alone and the legend
+    says so, so a thin line is never mistaken for a tight band.
+    """
+    fams = [f for f in (families or list(payload["families"]))
+            if payload["families"].get(f, {}).get("methods")]
+    n = len(fams)
+    fig, axes = plt.subplots(1, n, figsize=(5.4 * n, 4.0), squeeze=False,
+                             sharey=True)
+    N = payload["N"]
+    titles = {"matched": "Matched $\\eta = 1$ (original study)",
+              "tuned": "Each objective at its tuned $\\eta$"}
+
+    for ax, fam in zip(axes[0], fams):
+        methods = payload["families"][fam]["methods"]
+        for m in methods:
+            al = np.asarray(m["alphas"])
+            col = PREF.get(m["key"], "#334155")
+            curves = m.get("seed_curves")
+            mean = np.asarray(curves).mean(0) if curves else np.asarray(m["curve"])
+            dash = (0, (4, 2)) if m["key"] in ("base_esm2", "eta0_null") else "-"
+            lab = m["label"] + (f"  (n={m['n_seeds']})" if m["n_seeds"] > 1 else "")
+            ax.plot(al, mean, color=col, lw=1.9, linestyle=dash, label=lab,
+                    zorder=3 if m["key"] not in ("base_esm2", "eta0_null") else 2)
+            if curves and len(curves) > 1:
+                arr = np.asarray(curves)
+                ax.fill_between(al, arr.min(0), arr.max(0), color=col,
+                                alpha=0.18, lw=0, zorder=1)
+        ax.set_title(titles.get(fam, fam), pad=8)
+        ax.set_xlabel("Downstream preference $\\alpha$", labelpad=24)
+        ax.set_xlim(0, 1)
+        ax.set_xticks([0.0, 0.25, 0.5, 0.75, 1.0])
+        # The three interpretable preferences. Placed *below* the axis rather
+        # than above it: at the top they collide with the panel title and the
+        # legend, and the upper-left corner is where the curves are read.
+        for x, txt in [(0.0, "expression\nonly"), (0.5, "equal\npreference"),
+                       (1.0, "activity\nonly")]:
+            ax.axvline(x, color="#94a3b8", lw=0.7, ls=":", zorder=0)
+            ax.annotate(txt, xy=(x, -0.075), xycoords=("data", "axes fraction"),
+                        ha={0.0: "left", 0.5: "center", 1.0: "right"}[x],
+                        va="top", fontsize=7.5, color="#475569",
+                        linespacing=1.1)
+        ax.legend(loc="upper left", ncol=1, borderpad=0.3, labelspacing=0.35)
+
+    axes[0][0].set_ylabel(f"Expected best-of-{N} utility")
+    fig.suptitle("Discovery Under Unknown Preferences", y=1.07,
+                 fontsize=12, fontweight="bold")
+    fig.text(0.5, 1.005,
+             f"A single candidate pool of {N} is committed before the "
+             "preference is revealed; utility is "
+             r"$s_\alpha = \alpha R_{\mathrm{act}} + (1-\alpha) "
+             r"R_{\mathrm{expr}}$ on the shared normalisation.",
+             ha="center", va="bottom", fontsize=8, color="#475569")
+    save(fig, out_dir, stem)
+
+
 def figure_tabular(payload: dict, out_dir: Path, stem: str,
                    esm2_entropy: tuple[float, float] | None = None) -> None:
     """Experiment 6 on a tabular policy over the same landscape.
@@ -796,7 +868,7 @@ def main() -> None:
     ap.add_argument("figure", choices=["eta", "budget", "reference",
                                        "gradients", "estimator", "weighting",
                                        "shape", "feedback", "tabular",
-                                       "tracked"])
+                                       "tracked", "preference"])
     ap.add_argument("--runs", nargs="+", default=[])
     ap.add_argument("--keyed", nargs="+", default=[],
                     help="key=results/dir pairs (reference/weighting figures)")
@@ -820,6 +892,10 @@ def main() -> None:
                     help="shade the concentration range real runs reach")
     ap.add_argument("--reward-feedback", default=None,
                     help="results/reward_feedback.json")
+    ap.add_argument("--preference", default=None,
+                    help="results/preference/preference_curves.json")
+    ap.add_argument("--families", nargs="*", default=None,
+                    help="which method families to draw (default: all present)")
     ap.add_argument("--reward-shape", default=None,
                     help="results/reward_shape.json from scripts/reward_shape.py")
     ap.add_argument("--stem", default=None)
@@ -853,6 +929,12 @@ def main() -> None:
               if a.reward_feedback else None)
         figure_tracked_rewards(json.loads(Path(a.track).read_text()), out_dir,
                                a.stem or "exp2_tracked_rewards", fb)
+    elif a.figure == "preference":
+        if not a.preference:
+            raise SystemExit("--preference results/preference/preference_curves.json "
+                             "is required for the preference figure")
+        figure_preference(json.loads(Path(a.preference).read_text()), out_dir,
+                          a.stem or "expC_preference_curves", a.families)
     elif a.figure == "tabular":
         figure_tabular(json.loads(Path(a.tabular).read_text()), out_dir,
                        a.stem or "exp6_tabular",

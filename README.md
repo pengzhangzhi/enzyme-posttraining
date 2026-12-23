@@ -366,7 +366,7 @@ which matters on scavenger partitions that hand out anything from an 11 GB
 ./env/bin/python -m pytest tests/ -q
 ```
 
-134 tests. Covers mutation validity, uniform positions, wild-type exclusion,
+147 tests. Covers mutation validity, uniform positions, wild-type exclusion,
 sampling/loss agreement, reward lookup and every validation failure mode,
 weight bounds, best-of-$N$ reduction at $N=1$ and monotonicity, hypervolume
 against hand-computed examples and **pymoo**, exact-vs-Monte-Carlo agreement,
@@ -462,6 +462,21 @@ tests/          unit tests
 
 See [`REPORT.md`](REPORT.md) for what has been run, what was verified, the pilot
 results and the outstanding tasks.
+
+### Experiment C: discovery under unknown preferences
+
+Scores saved candidate distributions under a downstream preference that is
+revealed only *after* the pool is generated. Purely retrospective and CPU-only
+-- it reads each run's exported `mutation_distribution.csv` and loads no model:
+
+```bash
+./env/bin/python scripts/preference_eval.py --N 10 --out results/preference
+./env/bin/python plot_ablations.py preference \
+    --preference results/preference/preference_curves.json
+```
+
+The metric is `metrics.preference_averaged_best_of_n`, validated by
+`tests/test_preference.py`. See `EXPERIMENT_C.md` for results.
 
 ### Machine-readable results for papers and figures
 
