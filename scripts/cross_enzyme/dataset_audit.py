@@ -163,6 +163,17 @@ def main() -> int:
 
         n_multi = int(df["mutant"].str.contains(":").sum())
 
+        # Measurement coverage of the GENERATION space.  The generator may
+        # emit any of the 19L single substitutions, but the DMS assay covers
+        # only some of them, and at only some positions.  Rewards outside the
+        # measured region are predictor extrapolation, which matters most for
+        # SRC (246 of 536 positions measured).
+        pos_measured = {int(m[1:-1]) for m in df["mutant"]
+                        if re.fullmatch(r"[A-Z]\d+[A-Z]", str(m))}
+        space_19L = 19 * res
+        pct_positions = round(100.0 * len(pos_measured) / res, 2)
+        pct_space = round(100.0 * n / space_19L, 2)
+
         splits = reproduce_splits(n)
         f0 = splits[0]
         # integrity: folds partition the data, no leakage within a fold
@@ -215,6 +226,10 @@ def main() -> int:
                 "duplicate_rows": dup_all,
                 "duplicate_mutants": dup_mut,
                 "residues": res,
+                "mutation_space_19L": space_19L,
+                "positions_measured": len(pos_measured),
+                "pct_positions_measured": pct_positions,
+                "pct_mutation_space_measured": pct_space,
                 "fold0_train": len(f0["train"]),
                 "fold0_val": len(f0["val"]),
                 "fold0_test": len(f0["test"]),
