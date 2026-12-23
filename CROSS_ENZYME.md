@@ -115,6 +115,12 @@ reproduces Phase 1's OXDA numbers to all 16 digits.
 | **Average rank** | 3.00 | 2.00 | **1.00** |
 | **Wins (all / excl. OXDA)** | 0/6, 0/5 | 0/6, 0/5 | **6/6, 5/5** |
 
+**Sensitivity to individual targets.** `aggregate_statistics.csv` also
+reports every leave-one-target-out subset. In all twelve of them (six
+exclusions × two experiments) the proposed method still ranks first on 5/5
+remaining targets. No single enzyme carries either conclusion, and that
+includes the development target.
+
 Raw activity scores are **never averaged across targets** — different assays,
 no shared unit. Aggregates are ranks and win counts only, and enzymes, not
 seeds, are the independent unit. Both tables are reported with and without the

@@ -1,0 +1,54 @@
+run_name: ce_HXK4_HUMAN_scalarized_seed43
+seed: 43
+device: cuda
+model_name: facebook/esm2_t12_35M_UR50D
+wild_type_fasta: data/cross_enzyme/HXK4_HUMAN_wild_type.fasta
+predictions_csv: results/cross_enzyme/rewards/HXK4_HUMAN_predictions_fold0.csv
+properties:
+- activity
+- abundance
+predictor_fold: 0
+objective: scalarized
+eta: 100.0
+N: 10
+M: 32
+alpha: 0.5
+n_alpha: 16
+reference_point:
+- 0.0
+- 0.0
+reference_mode: onpolicy
+reference_update_interval: 100
+weighting: affine
+batch_size: 256
+micro_batch_size: 64
+learning_rate: 1.0e-05
+weight_decay: 0.0
+num_steps: 500
+temperature: 1.0
+amp: true
+grad_clip: null
+max_forward_batch: 64
+log_interval: 10
+eval_interval: 25
+checkpoint_interval: 100
+snapshot_interval: 0
+deterministic: false
+results_dir: results
+eval:
+  n_values:
+  - 1
+  - 2
+  - 5
+  - 10
+  - 20
+  - 50
+  - 100
+  hv_groups: 2000
+  hv_groups_final: 10000
+  hv_seed: 12345
+  exact_hv: true
+  threshold_quantiles:
+  - 0.9
+  - 0.99
+  primary_N: 10

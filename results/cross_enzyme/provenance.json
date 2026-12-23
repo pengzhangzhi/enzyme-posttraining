@@ -1,5 +1,5 @@
 {
-  "commit": "b6be2b2148b0451bf9779478dc0d34eddbc46cad",
+  "commit": "d7e5c307738f0b37deb5be80c07daa4693dba789",
   "N": 10,
   "metric_definitions": {
     "best_of_n": "exact E[max activity over N iid draws], metrics.exact_expected_max on the normalized activity",
@@ -599,8 +599,32 @@
     },
     {
       "target": "CP2C9_HUMAN",
+      "method": "scalarized",
+      "run": "ce_CP2C9_HUMAN_scalarized_seed43",
+      "last_step": 500,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "CP2C9_HUMAN",
+      "method": "scalarized",
+      "run": "ce_CP2C9_HUMAN_scalarized_seed44",
+      "last_step": 500,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "CP2C9_HUMAN",
       "method": "hypervolume",
       "run": "ce_CP2C9_HUMAN_hypervolume",
+      "last_step": 500,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "CP2C9_HUMAN",
+      "method": "hypervolume",
+      "run": "ce_CP2C9_HUMAN_hypervolume_seed43",
       "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true

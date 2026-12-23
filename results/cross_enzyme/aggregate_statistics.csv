@@ -5,9 +5,45 @@ A_best_of_n,all_targets,Best-of-N,6,1.0,6,0
 A_best_of_n,excluding_OXDA,Base,5,3.0,0,5
 A_best_of_n,excluding_OXDA,Mean reward,5,2.0,0,5
 A_best_of_n,excluding_OXDA,Best-of-N,5,1.0,5,0
+A_best_of_n,leave_out_OXDA_RHOTO,Base,5,3.0,0,5
+A_best_of_n,leave_out_OXDA_RHOTO,Mean reward,5,2.0,0,5
+A_best_of_n,leave_out_OXDA_RHOTO,Best-of-N,5,1.0,5,0
+A_best_of_n,leave_out_CP2C9_HUMAN,Base,5,3.0,0,5
+A_best_of_n,leave_out_CP2C9_HUMAN,Mean reward,5,2.0,0,5
+A_best_of_n,leave_out_CP2C9_HUMAN,Best-of-N,5,1.0,5,0
+A_best_of_n,leave_out_HXK4_HUMAN,Base,5,3.0,0,5
+A_best_of_n,leave_out_HXK4_HUMAN,Mean reward,5,2.0,0,5
+A_best_of_n,leave_out_HXK4_HUMAN,Best-of-N,5,1.0,5,0
+A_best_of_n,leave_out_PTEN_HUMAN,Base,5,3.0,0,5
+A_best_of_n,leave_out_PTEN_HUMAN,Mean reward,5,2.0,0,5
+A_best_of_n,leave_out_PTEN_HUMAN,Best-of-N,5,1.0,5,0
+A_best_of_n,leave_out_VKOR1_HUMAN,Base,5,3.0,0,5
+A_best_of_n,leave_out_VKOR1_HUMAN,Mean reward,5,2.0,0,5
+A_best_of_n,leave_out_VKOR1_HUMAN,Best-of-N,5,1.0,5,0
+A_best_of_n,leave_out_SRC_HUMAN,Base,5,3.0,0,5
+A_best_of_n,leave_out_SRC_HUMAN,Mean reward,5,2.0,0,5
+A_best_of_n,leave_out_SRC_HUMAN,Best-of-N,5,1.0,5,0
 B_hypervolume,all_targets,Base,6,3.0,0,6
 B_hypervolume,all_targets,Scalarization,6,2.0,0,6
 B_hypervolume,all_targets,Hypervolume,6,1.0,6,0
 B_hypervolume,excluding_OXDA,Base,5,3.0,0,5
 B_hypervolume,excluding_OXDA,Scalarization,5,2.0,0,5
 B_hypervolume,excluding_OXDA,Hypervolume,5,1.0,5,0
+B_hypervolume,leave_out_OXDA_RHOTO,Base,5,3.0,0,5
+B_hypervolume,leave_out_OXDA_RHOTO,Scalarization,5,2.0,0,5
+B_hypervolume,leave_out_OXDA_RHOTO,Hypervolume,5,1.0,5,0
+B_hypervolume,leave_out_CP2C9_HUMAN,Base,5,3.0,0,5
+B_hypervolume,leave_out_CP2C9_HUMAN,Scalarization,5,2.0,0,5
+B_hypervolume,leave_out_CP2C9_HUMAN,Hypervolume,5,1.0,5,0
+B_hypervolume,leave_out_HXK4_HUMAN,Base,5,3.0,0,5
+B_hypervolume,leave_out_HXK4_HUMAN,Scalarization,5,2.0,0,5
+B_hypervolume,leave_out_HXK4_HUMAN,Hypervolume,5,1.0,5,0
+B_hypervolume,leave_out_PTEN_HUMAN,Base,5,3.0,0,5
+B_hypervolume,leave_out_PTEN_HUMAN,Scalarization,5,2.0,0,5
+B_hypervolume,leave_out_PTEN_HUMAN,Hypervolume,5,1.0,5,0
+B_hypervolume,leave_out_VKOR1_HUMAN,Base,5,3.0,0,5
+B_hypervolume,leave_out_VKOR1_HUMAN,Scalarization,5,2.0,0,5
+B_hypervolume,leave_out_VKOR1_HUMAN,Hypervolume,5,1.0,5,0
+B_hypervolume,leave_out_SRC_HUMAN,Base,5,3.0,0,5
+B_hypervolume,leave_out_SRC_HUMAN,Scalarization,5,2.0,0,5
+B_hypervolume,leave_out_SRC_HUMAN,Hypervolume,5,1.0,5,0

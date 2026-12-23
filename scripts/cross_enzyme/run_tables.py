@@ -203,8 +203,14 @@ def main() -> int:
     # ---- aggregates: ranks and wins over TARGETS, with and without OXDA
     agg = []
     for exp, t, methods in (("A_best_of_n", ta, EXP_A), ("B_hypervolume", tb, EXP_B)):
-        for scope, sel in (("all_targets", t), ("excluding_OXDA",
-                                                t[t["development_dataset"] == 0])):
+        # "all", "excluding the development target", and -- because the brief
+        # asks how sensitive the conclusion is to any one enzyme -- every
+        # leave-one-target-out subset.
+        scopes = [("all_targets", t),
+                  ("excluding_OXDA", t[t["development_dataset"] == 0])]
+        for name in t["target"]:
+            scopes.append((f"leave_out_{name}", t[t["target"] != name]))
+        for scope, sel in scopes:
             comp = sel[sel["complete"] == 1]
             for key, label in methods:
                 col = f"rank_{label}"
