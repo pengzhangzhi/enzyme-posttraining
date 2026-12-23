@@ -1,5 +1,5 @@
 {
-  "commit": "1b716c4fd35ed12fea760027781e98ef912fd6c8",
+  "commit": "5cb5abebcac766c2790506c62c0b0b01284abd04",
   "N": 10,
   "metric_definitions": {
     "best_of_n": "exact E[max activity over N iid draws], metrics.exact_expected_max on the normalized activity",
@@ -320,48 +320,7 @@
       }
     }
   },
-  "missing": [
-    {
-      "target": "HXK4_HUMAN",
-      "method": "mean_activity",
-      "reason": "no completed run with an exported distribution"
-    },
-    {
-      "target": "HXK4_HUMAN",
-      "method": "best_of_n",
-      "reason": "no completed run with an exported distribution"
-    },
-    {
-      "target": "HXK4_HUMAN",
-      "method": "scalarized",
-      "reason": "no completed run with an exported distribution"
-    },
-    {
-      "target": "HXK4_HUMAN",
-      "method": "hypervolume",
-      "reason": "no completed run with an exported distribution"
-    },
-    {
-      "target": "SRC_HUMAN",
-      "method": "mean_activity",
-      "reason": "no completed run with an exported distribution"
-    },
-    {
-      "target": "SRC_HUMAN",
-      "method": "best_of_n",
-      "reason": "no completed run with an exported distribution"
-    },
-    {
-      "target": "SRC_HUMAN",
-      "method": "scalarized",
-      "reason": "no completed run with an exported distribution"
-    },
-    {
-      "target": "SRC_HUMAN",
-      "method": "hypervolume",
-      "reason": "no completed run with an exported distribution"
-    }
-  ],
+  "missing": [],
   "runs": [
     {
       "target": "OXDA_RHOTO",
@@ -556,6 +515,38 @@
       "hypervolume_is_exact": true
     },
     {
+      "target": "HXK4_HUMAN",
+      "method": "mean_activity",
+      "run": "ce_HXK4_HUMAN_mean_activity",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "HXK4_HUMAN",
+      "method": "best_of_n",
+      "run": "ce_HXK4_HUMAN_best_of_n",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "HXK4_HUMAN",
+      "method": "scalarized",
+      "run": "ce_HXK4_HUMAN_scalarized",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "HXK4_HUMAN",
+      "method": "hypervolume",
+      "run": "ce_HXK4_HUMAN_hypervolume",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
       "target": "PTEN_HUMAN",
       "method": "base",
       "run": "ce_PTEN_HUMAN_base",
@@ -639,6 +630,38 @@
       "target": "SRC_HUMAN",
       "method": "base",
       "run": "ce_SRC_HUMAN_base",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "SRC_HUMAN",
+      "method": "mean_activity",
+      "run": "ce_SRC_HUMAN_mean_activity",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "SRC_HUMAN",
+      "method": "best_of_n",
+      "run": "ce_SRC_HUMAN_best_of_n",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "SRC_HUMAN",
+      "method": "scalarized",
+      "run": "ce_SRC_HUMAN_scalarized",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "SRC_HUMAN",
+      "method": "hypervolume",
+      "run": "ce_SRC_HUMAN_hypervolume",
       "last_step": null,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true

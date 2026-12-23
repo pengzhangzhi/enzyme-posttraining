@@ -68,60 +68,71 @@ def _grouped(ax, t: pd.DataFrame, methods: list[str], ylabel: str) -> None:
     ax.set_xticks(x)
     ax.set_xticklabels(labels)
     ax.set_ylabel(ylabel)
-    ax.legend(frameon=False, ncol=len(methods))
+    top = float(np.nanmax([comp[m].max() for m in methods]))
+    ax.set_ylim(0, top * 1.28)
+    ax.legend(frameon=False, ncol=len(methods), loc="upper center",
+              handlelength=1.2, columnspacing=1.1)
+
+
+def _wins(agg: pd.DataFrame, exp: str, method: str) -> tuple[int, int, int, int]:
+    a_ = agg[(agg["experiment"] == exp) & (agg["method"] == method)]
+    al = a_[a_["scope"] == "all_targets"].iloc[0]
+    ex = a_[a_["scope"] == "excluding_OXDA"].iloc[0]
+    return (int(al["wins"]), int(al["n_targets_complete"]),
+            int(ex["wins"]), int(ex["n_targets_complete"]))
+
+
+def _delta(ax, t: pd.DataFrame, base: str, methods: list[str]) -> None:
+    """Gain over the pretrained generator, within each target's own units."""
+    comp = t[t["complete"] == 1].reset_index(drop=True)
+    x = np.arange(len(comp))
+    w = 0.8 / len(methods)
+    for i, m in enumerate(methods):
+        d = (comp[m].to_numpy(dtype=float) - comp[base].to_numpy(dtype=float))
+        ax.bar(x + (i - (len(methods) - 1) / 2) * w, d, w, color=COLORS[m], label=m)
+    labels = [r["target"].split("_")[0] + ("\n(dev)" if r["development_dataset"] else "")
+              for _, r in comp.iterrows()]
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels, rotation=45, ha="right", fontsize=6.6)
+    ax.axhline(0, c="#0f172a", lw=0.8)
+    ax.set_ylabel("gain over pretrained\n(per-target normalized units)")
 
 
 def fig1(a) -> None:
     t = pd.read_csv(RES / "best_of_n_results.csv")
     agg = pd.read_csv(RES / "aggregate_statistics.csv")
-    fig, axes = plt.subplots(1, 2, figsize=(7.4, 2.9),
-                             gridspec_kw={"width_ratios": [2.3, 1]})
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.1),
+                             gridspec_kw={"width_ratios": [1.75, 1]})
     _grouped(axes[0], t, ["Base", "Mean reward", "Best-of-N"],
              "Expected best-of-10 activity\n(per-target normalized units)")
     axes[0].set_title("a  Per-target discovery", loc="left", fontweight="bold")
 
-    sub = agg[(agg["experiment"] == "A_best_of_n")]
-    scopes = ["all_targets", "excluding_OXDA"]
-    ms = ["Base", "Mean reward", "Best-of-N"]
-    x = np.arange(len(scopes)); w = 0.26
-    for i, m in enumerate(ms):
-        v = [sub[(sub["scope"] == s) & (sub["method"] == m)]["mean_rank"].iloc[0]
-             for s in scopes]
-        axes[1].bar(x + i * w - w, v, w, color=COLORS[m], label=m)
-    axes[1].set_xticks(x)
-    axes[1].set_xticklabels(["all\ntargets", "excluding\nOXDA (dev)"])
-    axes[1].set_ylabel("mean rank (1 = best)")
-    axes[1].invert_yaxis()
-    axes[1].set_title("b  Average rank", loc="left", fontweight="bold")
-    fig.suptitle("Does optimizing expected best-of-N transfer across enzymes?",
-                 fontsize=9.5, fontweight="bold", y=1.04)
+    _delta(axes[1], t, "Base", ["Mean reward", "Best-of-N"])
+    axes[1].set_title("b  Gain over pretrained", loc="left", fontweight="bold")
+    w = _wins(agg, "A_best_of_n", "Best-of-N")
+    fig.suptitle("Does optimizing expected best-of-N transfer across enzymes?\n"
+                 f"Best-of-N ranks first on {w[0]}/{w[1]} targets "
+                 f"({w[2]}/{w[3]} excluding the development target)",
+                 fontsize=9, fontweight="bold", y=1.10)
     _save(fig, "fig1_best_of_n", t)
 
 
 def fig2(a) -> None:
     t = pd.read_csv(RES / "hypervolume_results.csv")
     agg = pd.read_csv(RES / "aggregate_statistics.csv")
-    fig, axes = plt.subplots(1, 2, figsize=(7.4, 2.9),
-                             gridspec_kw={"width_ratios": [2.3, 1]})
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.1),
+                             gridspec_kw={"width_ratios": [1.75, 1]})
     _grouped(axes[0], t, ["Base", "Scalarization", "Hypervolume"],
              "Exact expected hypervolume@10\n(per-target normalized units)")
     axes[0].set_title("a  Per-target candidate-set quality", loc="left",
                       fontweight="bold")
-    sub = agg[(agg["experiment"] == "B_hypervolume")]
-    scopes = ["all_targets", "excluding_OXDA"]
-    ms = ["Base", "Scalarization", "Hypervolume"]
-    x = np.arange(len(scopes)); w = 0.26
-    for i, m in enumerate(ms):
-        v = [sub[(sub["scope"] == s) & (sub["method"] == m)]["mean_rank"].iloc[0]
-             for s in scopes]
-        axes[1].bar(x + i * w - w, v, w, color=COLORS[m], label=m)
-    axes[1].set_xticks(x)
-    axes[1].set_xticklabels(["all\ntargets", "excluding\nOXDA (dev)"])
-    axes[1].set_ylabel("mean rank (1 = best)")
-    axes[1].invert_yaxis()
-    axes[1].set_title("b  Average rank", loc="left", fontweight="bold")
-    fig.suptitle("Does distribution-level multi-objective training transfer?",
-                 fontsize=9.5, fontweight="bold", y=1.04)
+    _delta(axes[1], t, "Base", ["Scalarization", "Hypervolume"])
+    axes[1].set_title("b  Gain over pretrained", loc="left", fontweight="bold")
+    w = _wins(agg, "B_hypervolume", "Hypervolume")
+    fig.suptitle("Does distribution-level multi-objective training transfer?\n"
+                 f"Hypervolume ranks first on {w[0]}/{w[1]} targets "
+                 f"({w[2]}/{w[3]} excluding the development target)",
+                 fontsize=9, fontweight="bold", y=1.10)
     _save(fig, "fig2_multiobjective", t)
 
 

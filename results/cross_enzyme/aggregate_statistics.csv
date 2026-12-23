@@ -1,13 +1,13 @@
 experiment,scope,method,n_targets_complete,mean_rank,wins,losses
-A_best_of_n,all_targets,Base,4,3.0,0,4
-A_best_of_n,all_targets,Mean reward,4,2.0,0,4
-A_best_of_n,all_targets,Best-of-N,4,1.0,4,0
-A_best_of_n,excluding_OXDA,Base,3,3.0,0,3
-A_best_of_n,excluding_OXDA,Mean reward,3,2.0,0,3
-A_best_of_n,excluding_OXDA,Best-of-N,3,1.0,3,0
-B_hypervolume,all_targets,Base,4,3.0,0,4
-B_hypervolume,all_targets,Scalarization,4,2.0,0,4
-B_hypervolume,all_targets,Hypervolume,4,1.0,4,0
-B_hypervolume,excluding_OXDA,Base,3,3.0,0,3
-B_hypervolume,excluding_OXDA,Scalarization,3,2.0,0,3
-B_hypervolume,excluding_OXDA,Hypervolume,3,1.0,3,0
+A_best_of_n,all_targets,Base,6,3.0,0,6
+A_best_of_n,all_targets,Mean reward,6,2.0,0,6
+A_best_of_n,all_targets,Best-of-N,6,1.0,6,0
+A_best_of_n,excluding_OXDA,Base,5,3.0,0,5
+A_best_of_n,excluding_OXDA,Mean reward,5,2.0,0,5
+A_best_of_n,excluding_OXDA,Best-of-N,5,1.0,5,0
+B_hypervolume,all_targets,Base,6,3.0,0,6
+B_hypervolume,all_targets,Scalarization,6,2.0,0,6
+B_hypervolume,all_targets,Hypervolume,6,1.0,6,0
+B_hypervolume,excluding_OXDA,Base,5,3.0,0,5
+B_hypervolume,excluding_OXDA,Scalarization,5,2.0,0,5
+B_hypervolume,excluding_OXDA,Hypervolume,5,1.0,5,0
