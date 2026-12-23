@@ -581,13 +581,63 @@ This is the direct answer to research question 1 -- the learned distribution
 *is* controllable through the objective -- and unlike the earlier version of
 this comparison it is not an artefact of leaving the baseline untuned.
 
-### Still pending
+### Finding 6: the self-training gradient is measurably pure noise -- **verified at full parameter resolution**
 
-`scripts/gradient_diagnostics.py` (implemented and tested) measures
-`grad(loss_self)` and `grad(loss_reward)` separately at full parameter
-resolution, giving component norms, batch-to-batch covariance trace, SNR and
-cosine similarity. That turns the "noise floor" story into a measurement. It
-needs a GPU slot.
+`scripts/gradient_diagnostics.py` measures `grad(loss_self)` and
+`grad(loss_reward)` separately over **all 33,501,394 trainable parameters** --
+no parameter subset was needed, so no subset choice has to be defended -- across
+16 independent on-policy batches of 256, seed 9191, at six checkpoints.
+
+The statistic is `SNR = ||E[g]|| / sqrt(tr Cov[g])`, the mean over `n` batches
+against the per-batch noise scale. **This has a known null.** If a component's
+population mean is exactly zero, the `n`-batch mean is pure sampling error with
+`E||mean||^2 = tr(Cov)/n`, so the measured SNR should land at `1/sqrt(n)`,
+here `1/4 = 0.25`. That makes the population identity a falsifiable prediction
+rather than an interpretation.
+
+| checkpoint | objective | self SNR | / null | reward SNR | / null | self RMS | reward RMS | cos |
+|---|---|---|---|---|---|---|---|---|
+| base ESM2 | best-of-10 | 0.2445 | **0.98** | 0.4642 | 1.86 | 2.8944 | 0.2184 | 0.222 |
+| `bon_N1_eta20` | best-of-1 | 0.2554 | **1.02** | 0.2510 | 1.00 | 2.7949 | 1.1812 | 0.892 |
+| `bon_eta20` | best-of-10 | 0.2342 | **0.94** | 0.4579 | 1.83 | 2.5045 | 0.0095 | 0.204 |
+| `bon_N50_eta20` | best-of-50 | 0.2632 | **1.05** | 0.6435 | 2.57 | 3.9340 | 0.0055 | 0.048 |
+| `hv_eta60` | hypervolume | 0.2528 | **1.01** | 0.3022 | 1.21 | 2.7567 | 0.0097 | 0.217 |
+| `full_eta0_null` | mean activity | 0.2601 | **1.04** | 0.3746 | 1.50 | 0.9236 | 0.4911 | 0.911 |
+
+**The self component sits on the null at every single checkpoint**: mean SNR
+0.2517 +- 0.0107 against a predicted 0.2500, a ratio of 1.007. Across trained
+and untrained models, dense and sparse objectives, eta from 0 to 60, it is
+statistically indistinguishable from a zero-mean quantity. The population
+identity `E_p[grad CE] = 0` is now measured on the real 33.5M-parameter model,
+not only verified analytically and on small enumerated problems.
+
+**The reward component is not on the null** in five of six arms (ratio 1.21 to
+2.57), so it carries genuine population signal. The exception is `N_train = 1`
+at ratio 1.00, which is consistent with mean-reward training having the least
+concentrated weights, though 16 batches cannot resolve a weak signal and this
+should not be read as "no signal".
+
+**The magnitudes are the point.** The self component's per-batch noise is 250x
+to 700x larger than the reward component's entire per-batch magnitude in the
+sparse arms (RMS 2.50 vs 0.0095 at `bon_eta20`; 3.93 vs 0.0055 at
+`N_train = 50`). So the term that contributes **nothing** in population
+dominates what any single batch actually computes. That is the noise floor,
+measured: eta does not strengthen a weak signal so much as raise it out of a
+very loud zero-mean background, which is precisely the signal-to-noise reading
+sections 3 and 6 reached independently.
+
+Two smaller observations. The cosine between components tracks reward density
+exactly as expected -- 0.89 at `N_train = 1` and 0.91 at the eta = 0 null,
+where nearly every sample carries reward so the weighted update resembles plain
+CE, falling to 0.048 at `N_train = 50` where 93% of the batch is zero. And the
+`eta = 0` null has a much smaller self RMS (0.92 vs ~2.5-3.9), because its
+distribution stayed near the pretrained model.
+
+**Limitations.** Sixteen batches gives a coarse null test; it can confirm the
+self component sits at the noise floor but cannot bound a small non-zero mean
+tightly. One seed, one batch size, and the diagnostic runs outside the training
+loop, so it does not perturb normal training -- as the brief required -- but it
+also measures gradients at a checkpoint rather than along the trajectory.
 
 ## 4. Experiment 4: exact versus approximate marginal rewards
 
