@@ -109,7 +109,9 @@ def main() -> int:
                 vals.append(m)
                 prov_runs.append({
                     "target": name, "method": method, "run": d.name,
-                    "distribution_sha256": crosseval.__dict__.get("_x", None) or "",
+                    "last_step": m.get("last_step"),
+                    "best_of_n_is_exact": bool(m["best_of_n_is_exact"]),
+                    "hypervolume_is_exact": m.get("hypervolume_is_exact"),
                 })
             s = pd.DataFrame(vals)
             rec = {
@@ -230,6 +232,7 @@ def main() -> int:
             for n in TARGETS
         },
         "missing": missing,
+        "runs": prov_runs,
     }
     (out_dir / "provenance.json").write_text(json.dumps(prov, indent=2, default=str))
 

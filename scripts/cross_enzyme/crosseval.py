@@ -67,7 +67,7 @@ class RewardLandscape:
         missing = [c for c in cols if c not in self.table.columns]
         if missing:
             raise KeyError(f"{self.target.name}: missing columns {missing}")
-        return torch.tensor(self.table[cols].to_numpy(), dtype=torch.float64)
+        return torch.tensor(self.table[cols].to_numpy().copy(), dtype=torch.float64)
 
     def activity(self) -> torch.Tensor:
         return self.normalized([self.target.labels[self.target.activity_index]])[:, 0]

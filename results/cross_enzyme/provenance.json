@@ -1,0 +1,647 @@
+{
+  "commit": "1b716c4fd35ed12fea760027781e98ef912fd6c8",
+  "N": 10,
+  "metric_definitions": {
+    "best_of_n": "exact E[max activity over N iid draws], metrics.exact_expected_max on the normalized activity",
+    "hypervolume": "exact E[HV@N] over (activity, secondary) normalized, metrics.exact_expected_hypervolume, reference (0,0)"
+  },
+  "normalization": "per-target fixed min-max over that target's complete 19L reward table; never shared across targets",
+  "eta_policy": "transferred from the OXDA development target, not retuned",
+  "reward_tables": {
+    "OXDA_RHOTO": "data/predictions_fold0.meta.json",
+    "CP2C9_HUMAN": {
+      "created_utc": "2026-12-23T08:38:18.985615+00:00",
+      "target": "CP2C9_HUMAN",
+      "enzyme": "cytochrome P450 2C9",
+      "wild_type_sha256": "3f891626b6684fc43355f4146b0d0aad6273d9d39670b42340a49cff79fa8d24",
+      "wild_type_length": 490,
+      "properties": [
+        "abundance",
+        "activity"
+      ],
+      "assay_columns_in_head_order": [
+        "DMS_score_CP2C9_HUMAN_Amorosi_2021_abundance.csv",
+        "DMS_score_CP2C9_HUMAN_Amorosi_2021_activity.csv"
+      ],
+      "activity_property": "activity",
+      "activity_head": "B",
+      "secondary_property": "abundance",
+      "score_directions": {
+        "abundance": "maximize",
+        "activity": "maximize"
+      },
+      "normalization": {
+        "formula": "(score - score_min) / (score_max - score_min + 1e-8)",
+        "eps": 1e-08,
+        "bounds_computed_from": "the full 19L prediction table (fixed; never per batch)",
+        "abundance_min": -17.517349243164062,
+        "abundance_max": 5.3245320320129395,
+        "activity_min": -22.081321716308594,
+        "activity_max": 7.703225612640381
+      },
+      "predictor": {
+        "repository": "https://github.com/luo-group/MultiFit",
+        "model": "MultiFit 2-head joint model (shared esm2_t33_650M_UR50D encoder, frozen LM heads)",
+        "backbone": "facebook/esm2_t33_650M_UR50D",
+        "fold": 0,
+        "checkpoint": "/work/zp70/multifit_additional/checkpoints/CP2C9_HUMAN/fold_0/seed_42/best_model.pth",
+        "checkpoint_sha256": "7555c638a132c28377993ec49e0deced04e8daf1a69b079c33ebd49382486420",
+        "entrypoint": "code/predict.py --protein CP2C9_HUMAN --variants <csv> --fold 0",
+        "scoring": "masked-marginal log-ratio log P(mt | masked) - log P(wt | masked), summed over mutated positions; relative score, no physical unit",
+        "device": "cuda:0",
+        "batch_size": 32
+      },
+      "counts": {
+        "n_scored": 9310,
+        "expected_19L": 9310,
+        "n_missing_or_invalid": 0,
+        "n_measured_variants": 4421
+      },
+      "files": {
+        "predictions_csv": "/work/zp70/enzyme-posttraining/results/cross_enzyme/rewards/CP2C9_HUMAN_predictions_fold0.csv",
+        "predictions_sha256": "dfad27d54e5506141124ab3c036cfa12d3635a12d1fb6f306e8b57a4eef3910f",
+        "raw_predictor_output": "/work/zp70/enzyme-posttraining/results/cross_enzyme/rewards/CP2C9_HUMAN_raw_predictor_output_fold0.csv",
+        "raw_predictor_output_sha256": "85ca3597fb0181064193197b70b9e0024c70b686e615258d324dc8399408aa61",
+        "dms_csv": "/work/zp70/multifit_additional/data/CP2C9_HUMAN.csv",
+        "dms_sha256": "ac15112d39ed776fe9f4b3f8316dad631b5f268caf4a9bcb86e1f301f10c6b22"
+      },
+      "host": {
+        "node": "dcc-core-ferc-u-ab39-5-7",
+        "platform": "Linux-5.14.0-687.66.1.el9_8.x86_64-x86_64-with-glibc2.34"
+      }
+    },
+    "HXK4_HUMAN": {
+      "created_utc": "2026-12-23T08:43:13.783644+00:00",
+      "target": "HXK4_HUMAN",
+      "enzyme": "glucokinase",
+      "wild_type_sha256": "48ae6d5533dd7faf386b768e3da89f009ee6678a330e57c47be85385d5aca664",
+      "wild_type_length": 465,
+      "properties": [
+        "activity",
+        "abundance"
+      ],
+      "assay_columns_in_head_order": [
+        "DMS_score_HXK4_HUMAN_Gersing_2022_activity.csv",
+        "DMS_score_HXK4_HUMAN_Gersing_2023_abundance.csv"
+      ],
+      "activity_property": "activity",
+      "activity_head": "A",
+      "secondary_property": "abundance",
+      "score_directions": {
+        "activity": "maximize",
+        "abundance": "maximize"
+      },
+      "normalization": {
+        "formula": "(score - score_min) / (score_max - score_min + 1e-8)",
+        "eps": 1e-08,
+        "bounds_computed_from": "the full 19L prediction table (fixed; never per batch)",
+        "activity_min": -7.384984970092773,
+        "activity_max": 4.8118109703063965,
+        "abundance_min": -8.66819953918457,
+        "abundance_max": 3.5203857421875
+      },
+      "predictor": {
+        "repository": "https://github.com/luo-group/MultiFit",
+        "model": "MultiFit 2-head joint model (shared esm2_t33_650M_UR50D encoder, frozen LM heads)",
+        "backbone": "facebook/esm2_t33_650M_UR50D",
+        "fold": 0,
+        "checkpoint": "/work/zp70/multifit_additional/checkpoints/HXK4_HUMAN/fold_0/seed_42/best_model.pth",
+        "checkpoint_sha256": "e3f71181b908265d200d8bc8023e4081ef2a4d06969079b3c1b3d1d5d7c0e9a2",
+        "entrypoint": "code/predict.py --protein HXK4_HUMAN --variants <csv> --fold 0",
+        "scoring": "masked-marginal log-ratio log P(mt | masked) - log P(wt | masked), summed over mutated positions; relative score, no physical unit",
+        "device": "cuda:0",
+        "batch_size": 32
+      },
+      "counts": {
+        "n_scored": 8835,
+        "expected_19L": 8835,
+        "n_missing_or_invalid": 0,
+        "n_measured_variants": 8255
+      },
+      "files": {
+        "predictions_csv": "/work/zp70/enzyme-posttraining/results/cross_enzyme/rewards/HXK4_HUMAN_predictions_fold0.csv",
+        "predictions_sha256": "8687c6e8ae921264711059ffdd8980a0dfd3cc81953f3de0c88a9874dc5cb0c0",
+        "raw_predictor_output": "/work/zp70/enzyme-posttraining/results/cross_enzyme/rewards/HXK4_HUMAN_raw_predictor_output_fold0.csv",
+        "raw_predictor_output_sha256": "87f31704c757336b7a3e6a78a60a65a3861a197070782b174181e3f2469342ce",
+        "dms_csv": "/work/zp70/multifit_additional/data/HXK4_HUMAN.csv",
+        "dms_sha256": "1ded6695e3b0daca3b412f0659cca5dbf67fb9ca6b287c832a3b5ac8e580bc23"
+      },
+      "host": {
+        "node": "dcc-core-ferc-u-ab39-5-7",
+        "platform": "Linux-5.14.0-687.66.1.el9_8.x86_64-x86_64-with-glibc2.34"
+      }
+    },
+    "PTEN_HUMAN": {
+      "created_utc": "2026-12-23T08:43:22.523761+00:00",
+      "target": "PTEN_HUMAN",
+      "enzyme": "PTEN lipid phosphatase",
+      "wild_type_sha256": "2675a6cc946076d70342977845afe793269c5987a998382100bede64d1e61b42",
+      "wild_type_length": 403,
+      "properties": [
+        "abundance",
+        "activity"
+      ],
+      "assay_columns_in_head_order": [
+        "DMS_score_PTEN_HUMAN_Matreyek_2021.csv",
+        "DMS_score_PTEN_HUMAN_Mighell_2018.csv"
+      ],
+      "activity_property": "activity",
+      "activity_head": "B",
+      "secondary_property": "abundance",
+      "score_directions": {
+        "abundance": "maximize",
+        "activity": "maximize"
+      },
+      "normalization": {
+        "formula": "(score - score_min) / (score_max - score_min + 1e-8)",
+        "eps": 1e-08,
+        "bounds_computed_from": "the full 19L prediction table (fixed; never per batch)",
+        "abundance_min": -17.543745040893555,
+        "abundance_max": 7.170604705810547,
+        "activity_min": -11.331348419189453,
+        "activity_max": 3.205500602722168
+      },
+      "predictor": {
+        "repository": "https://github.com/luo-group/MultiFit",
+        "model": "MultiFit 2-head joint model (shared esm2_t33_650M_UR50D encoder, frozen LM heads)",
+        "backbone": "facebook/esm2_t33_650M_UR50D",
+        "fold": 0,
+        "checkpoint": "/work/zp70/multifit_additional/checkpoints/PTEN_HUMAN/fold_0/seed_42/best_model.pth",
+        "checkpoint_sha256": "370b304703f94713b2d1a50ca86cf1d99924b5d0e5206da597b3913e726d4416",
+        "entrypoint": "code/predict.py --protein PTEN_HUMAN --variants <csv> --fold 0",
+        "scoring": "masked-marginal log-ratio log P(mt | masked) - log P(wt | masked), summed over mutated positions; relative score, no physical unit",
+        "device": "cuda:0",
+        "batch_size": 32
+      },
+      "counts": {
+        "n_scored": 7657,
+        "expected_19L": 7657,
+        "n_missing_or_invalid": 0,
+        "n_measured_variants": 4839
+      },
+      "files": {
+        "predictions_csv": "/work/zp70/enzyme-posttraining/results/cross_enzyme/rewards/PTEN_HUMAN_predictions_fold0.csv",
+        "predictions_sha256": "434a0ae0b8dddf900d27c0e49082702163cca1d0064e05dd6ee4385b8a2a8fef",
+        "raw_predictor_output": "/work/zp70/enzyme-posttraining/results/cross_enzyme/rewards/PTEN_HUMAN_raw_predictor_output_fold0.csv",
+        "raw_predictor_output_sha256": "004567263eff2be35e4fe55e6a3c6db3d72df392ab6a00ff611b1302a4474d0b",
+        "dms_csv": "/work/zp70/multifit_additional/data/PTEN_HUMAN.csv",
+        "dms_sha256": "2591c7bff9a6d06e159d79d753e58966c8e66f79aa97c2f56c654280cb8c03fb"
+      },
+      "host": {
+        "node": "dcc-core-ferc-u-ab39-5-7",
+        "platform": "Linux-5.14.0-687.66.1.el9_8.x86_64-x86_64-with-glibc2.34"
+      }
+    },
+    "VKOR1_HUMAN": {
+      "created_utc": "2026-12-23T08:33:30.031680+00:00",
+      "target": "VKOR1_HUMAN",
+      "enzyme": "VKORC1 reductase",
+      "wild_type_sha256": "f8e6c25683dd1eb29c9ddee6be595cb5ac278018a028b0d07316b906a864763d",
+      "wild_type_length": 163,
+      "properties": [
+        "abundance",
+        "activity"
+      ],
+      "assay_columns_in_head_order": [
+        "DMS_score_VKOR1_HUMAN_Chiasson_2020_abundance.csv",
+        "DMS_score_VKOR1_HUMAN_Chiasson_2020_activity.csv"
+      ],
+      "activity_property": "activity",
+      "activity_head": "B",
+      "secondary_property": "abundance",
+      "score_directions": {
+        "abundance": "maximize",
+        "activity": "maximize"
+      },
+      "normalization": {
+        "formula": "(score - score_min) / (score_max - score_min + 1e-8)",
+        "eps": 1e-08,
+        "bounds_computed_from": "the full 19L prediction table (fixed; never per batch)",
+        "abundance_min": -14.424348831176758,
+        "abundance_max": 7.468194961547852,
+        "activity_min": -15.121780395507812,
+        "activity_max": 6.250357627868652
+      },
+      "predictor": {
+        "repository": "https://github.com/luo-group/MultiFit",
+        "model": "MultiFit 2-head joint model (shared esm2_t33_650M_UR50D encoder, frozen LM heads)",
+        "backbone": "facebook/esm2_t33_650M_UR50D",
+        "fold": 0,
+        "checkpoint": "/work/zp70/multifit_additional/checkpoints/VKOR1_HUMAN/fold_0/seed_42/best_model.pth",
+        "checkpoint_sha256": "e4572d910a6c9750e49b1ebb8df963fdc6d8e1e6177b334b690d824ff387bcd2",
+        "entrypoint": "code/predict.py --protein VKOR1_HUMAN --variants <csv> --fold 0",
+        "scoring": "masked-marginal log-ratio log P(mt | masked) - log P(wt | masked), summed over mutated positions; relative score, no physical unit",
+        "device": "cuda:0",
+        "batch_size": 32
+      },
+      "counts": {
+        "n_scored": 3097,
+        "expected_19L": 3097,
+        "n_missing_or_invalid": 0,
+        "n_measured_variants": 692
+      },
+      "files": {
+        "predictions_csv": "/work/zp70/enzyme-posttraining/results/cross_enzyme/rewards/VKOR1_HUMAN_predictions_fold0.csv",
+        "predictions_sha256": "f0beb5ef337445a0b51c113216dc16eff5b472200950417946f6b51d29716a91",
+        "raw_predictor_output": "/work/zp70/enzyme-posttraining/results/cross_enzyme/rewards/VKOR1_HUMAN_raw_predictor_output_fold0.csv",
+        "raw_predictor_output_sha256": "9526f4552d39b12f4d223bb359403ce72e81ccc7e7c726a8420663904d4bf14d",
+        "dms_csv": "/work/zp70/multifit_additional/data/VKOR1_HUMAN.csv",
+        "dms_sha256": "5759ace9fc6a53e0d8540566505200c6bf38dd1d666d40b2e358653e00d6e170"
+      },
+      "host": {
+        "node": "dcc-core-ferc-u-ab39-5-7",
+        "platform": "Linux-5.14.0-687.66.1.el9_8.x86_64-x86_64-with-glibc2.34"
+      }
+    },
+    "SRC_HUMAN": {
+      "created_utc": "2026-12-23T09:00:42.331004+00:00",
+      "target": "SRC_HUMAN",
+      "enzyme": "Src tyrosine kinase",
+      "wild_type_sha256": "bfb0c691493b552212f52a3e68ec9d6c2e67dc37339f19b6e71c22fd202292f8",
+      "wild_type_length": 536,
+      "properties": [
+        "activity",
+        "dasatinib_binding",
+        "growth"
+      ],
+      "assay_columns_in_head_order": [
+        "DMS_score_SRC_HUMAN_Ahler_2019.csv",
+        "DMS_score_SRC_HUMAN_Chakraborty_2023_binding-DAS_25uM.csv",
+        "DMS_score_SRC_HUMAN_Nguyen_2022.csv"
+      ],
+      "activity_property": "activity",
+      "activity_head": "A",
+      "secondary_property": "dasatinib_binding",
+      "score_directions": {
+        "activity": "maximize",
+        "dasatinib_binding": "maximize",
+        "growth": "maximize"
+      },
+      "normalization": {
+        "formula": "(score - score_min) / (score_max - score_min + 1e-8)",
+        "eps": 1e-08,
+        "bounds_computed_from": "the full 19L prediction table (fixed; never per batch)",
+        "activity_min": -21.552989959716797,
+        "activity_max": 15.043096542358398,
+        "dasatinib_binding_min": -18.28762435913086,
+        "dasatinib_binding_max": 12.576803207397461,
+        "growth_min": -18.942241668701172,
+        "growth_max": 12.24448013305664
+      },
+      "predictor": {
+        "repository": "https://github.com/luo-group/MultiFit",
+        "model": "MultiFit 3-head joint model (shared esm2_t33_650M_UR50D encoder, frozen LM heads)",
+        "backbone": "facebook/esm2_t33_650M_UR50D",
+        "fold": 0,
+        "checkpoint": "/work/zp70/multifit_additional/checkpoints/SRC_HUMAN/fold_0/seed_42/best_model.pth",
+        "checkpoint_sha256": "efd0de79df9299378a653753f9ce784f8a4c7b703bc651847f44759a07260f88",
+        "entrypoint": "code/predict.py --protein SRC_HUMAN --variants <csv> --fold 0",
+        "scoring": "masked-marginal log-ratio log P(mt | masked) - log P(wt | masked), summed over mutated positions; relative score, no physical unit",
+        "device": "cuda:0",
+        "batch_size": 32
+      },
+      "counts": {
+        "n_scored": 10184,
+        "expected_19L": 10184,
+        "n_missing_or_invalid": 0,
+        "n_measured_variants": 3356
+      },
+      "files": {
+        "predictions_csv": "/work/zp70/enzyme-posttraining/results/cross_enzyme/rewards/SRC_HUMAN_predictions_fold0.csv",
+        "predictions_sha256": "b0bb92bd8bd7447602570e08d47dcb264579a2fecbe2083f30b6859b5f5dca51",
+        "raw_predictor_output": "/work/zp70/enzyme-posttraining/results/cross_enzyme/rewards/SRC_HUMAN_raw_predictor_output_fold0.csv",
+        "raw_predictor_output_sha256": "6df9b47d5e9d022b3fe267009e734673d61ce68d0b74c14e54930645e347085f",
+        "dms_csv": "/work/zp70/multifit_additional/data/SRC_HUMAN.csv",
+        "dms_sha256": "d2e0a4be562f915cf3cb13e5e318dbac0918b1abdfa3a7eb6a4b6e26538ba704"
+      },
+      "host": {
+        "node": "dcc-core-ferc-u-ab39-5-7",
+        "platform": "Linux-5.14.0-687.66.1.el9_8.x86_64-x86_64-with-glibc2.34"
+      }
+    }
+  },
+  "missing": [
+    {
+      "target": "HXK4_HUMAN",
+      "method": "mean_activity",
+      "reason": "no completed run with an exported distribution"
+    },
+    {
+      "target": "HXK4_HUMAN",
+      "method": "best_of_n",
+      "reason": "no completed run with an exported distribution"
+    },
+    {
+      "target": "HXK4_HUMAN",
+      "method": "scalarized",
+      "reason": "no completed run with an exported distribution"
+    },
+    {
+      "target": "HXK4_HUMAN",
+      "method": "hypervolume",
+      "reason": "no completed run with an exported distribution"
+    },
+    {
+      "target": "SRC_HUMAN",
+      "method": "mean_activity",
+      "reason": "no completed run with an exported distribution"
+    },
+    {
+      "target": "SRC_HUMAN",
+      "method": "best_of_n",
+      "reason": "no completed run with an exported distribution"
+    },
+    {
+      "target": "SRC_HUMAN",
+      "method": "scalarized",
+      "reason": "no completed run with an exported distribution"
+    },
+    {
+      "target": "SRC_HUMAN",
+      "method": "hypervolume",
+      "reason": "no completed run with an exported distribution"
+    }
+  ],
+  "runs": [
+    {
+      "target": "OXDA_RHOTO",
+      "method": "base",
+      "run": "full_base_esm2",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "OXDA_RHOTO",
+      "method": "mean_activity",
+      "run": "meanact_eta100",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "OXDA_RHOTO",
+      "method": "mean_activity",
+      "run": "meanact_eta100_seed43",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "OXDA_RHOTO",
+      "method": "mean_activity",
+      "run": "meanact_eta100_seed44",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "OXDA_RHOTO",
+      "method": "best_of_n",
+      "run": "bon_eta100_seed42",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "OXDA_RHOTO",
+      "method": "best_of_n",
+      "run": "bon_eta100_seed43",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "OXDA_RHOTO",
+      "method": "best_of_n",
+      "run": "bon_eta100_seed44",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "OXDA_RHOTO",
+      "method": "scalarized",
+      "run": "scal_eta100",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "OXDA_RHOTO",
+      "method": "scalarized",
+      "run": "scal_eta100_seed43",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "OXDA_RHOTO",
+      "method": "scalarized",
+      "run": "scal_eta100_seed44",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "OXDA_RHOTO",
+      "method": "hypervolume",
+      "run": "hv_eta60_seed42",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "OXDA_RHOTO",
+      "method": "hypervolume",
+      "run": "hv_eta60_seed43",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "OXDA_RHOTO",
+      "method": "hypervolume",
+      "run": "hv_eta60_seed44",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "OXDA_RHOTO",
+      "method": "hypervolume",
+      "run": "hv_eta60_seed45",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "OXDA_RHOTO",
+      "method": "hypervolume",
+      "run": "hv_eta60_seed46",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "OXDA_RHOTO",
+      "method": "hypervolume",
+      "run": "hv_eta60_seed47",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "OXDA_RHOTO",
+      "method": "hypervolume",
+      "run": "hv_eta60_seed48",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "OXDA_RHOTO",
+      "method": "hypervolume",
+      "run": "hv_eta60_seed49",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "CP2C9_HUMAN",
+      "method": "base",
+      "run": "ce_CP2C9_HUMAN_base",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "CP2C9_HUMAN",
+      "method": "mean_activity",
+      "run": "ce_CP2C9_HUMAN_mean_activity",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "CP2C9_HUMAN",
+      "method": "best_of_n",
+      "run": "ce_CP2C9_HUMAN_best_of_n",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "CP2C9_HUMAN",
+      "method": "scalarized",
+      "run": "ce_CP2C9_HUMAN_scalarized",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "CP2C9_HUMAN",
+      "method": "hypervolume",
+      "run": "ce_CP2C9_HUMAN_hypervolume",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "HXK4_HUMAN",
+      "method": "base",
+      "run": "ce_HXK4_HUMAN_base",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "PTEN_HUMAN",
+      "method": "base",
+      "run": "ce_PTEN_HUMAN_base",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "PTEN_HUMAN",
+      "method": "mean_activity",
+      "run": "ce_PTEN_HUMAN_mean_activity",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "PTEN_HUMAN",
+      "method": "best_of_n",
+      "run": "ce_PTEN_HUMAN_best_of_n",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "PTEN_HUMAN",
+      "method": "scalarized",
+      "run": "ce_PTEN_HUMAN_scalarized",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "PTEN_HUMAN",
+      "method": "hypervolume",
+      "run": "ce_PTEN_HUMAN_hypervolume",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "VKOR1_HUMAN",
+      "method": "base",
+      "run": "ce_VKOR1_HUMAN_base",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "VKOR1_HUMAN",
+      "method": "mean_activity",
+      "run": "ce_VKOR1_HUMAN_mean_activity",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "VKOR1_HUMAN",
+      "method": "best_of_n",
+      "run": "ce_VKOR1_HUMAN_best_of_n",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "VKOR1_HUMAN",
+      "method": "scalarized",
+      "run": "ce_VKOR1_HUMAN_scalarized",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "VKOR1_HUMAN",
+      "method": "hypervolume",
+      "run": "ce_VKOR1_HUMAN_hypervolume",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "SRC_HUMAN",
+      "method": "base",
+      "run": "ce_SRC_HUMAN_base",
+      "last_step": null,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    }
+  ]
+}
