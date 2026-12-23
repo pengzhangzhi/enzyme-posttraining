@@ -478,6 +478,33 @@ revealed only *after* the pool is generated. Purely retrospective and CPU-only
 The metric is `metrics.preference_averaged_best_of_n`, validated by
 `tests/test_preference.py`. See `EXPERIMENT_C.md` for results.
 
+### Phase 4: cross-enzyme generalization
+
+Repeats the two primary comparisons on five additional targets (CP2C9, HXK4,
+PTEN, VKOR1, SRC) alongside the OXDA development dataset. Needs GPU: the
+collaborator shipped no post-training outputs for the new targets, so both the
+19L reward tables and the runs are built here.
+
+```bash
+./env/bin/python scripts/cross_enzyme/dataset_audit.py \
+    --data-dirs /work/zp70/multifit_additional/data \
+                /work/zp70/multifit_extracted/multifit_OXDA_RHOTO_for_fred/data \
+    --logs /work/zp70/multifit_additional/training_logs
+./env/bin/python scripts/cross_enzyme/prepare_rewards_multi.py --target CP2C9_HUMAN \
+    --predictor-dir /work/zp70/multifit_additional --fold 0 --device cuda:0
+./env/bin/python scripts/cross_enzyme/gen_cross_configs.py
+./env/bin/python train.py --config configs/cross_enzyme/ce_CP2C9_HUMAN_best_of_n.yaml \
+    --num-steps 500 --micro-batch 64 --max-forward-batch 64
+./env/bin/python scripts/cross_enzyme/run_tables.py
+./env/bin/python scripts/cross_enzyme/predictor_validation.py
+./env/bin/python scripts/cross_enzyme/plot_cross_enzyme.py
+./env/bin/python scripts/cross_enzyme/verify_tables.py
+```
+
+Best-of-N beats mean reward and hypervolume beats scalarization on 6/6 targets
+(5/5 excluding the development target). Every number is a predictor score --
+see `CROSS_ENZYME.md` §5 for how far that reaches on each target.
+
 ### Machine-readable results for papers and figures
 
 The tables in `REPORT.md` and `ABLATIONS.md` are hand-written prose. Do not
