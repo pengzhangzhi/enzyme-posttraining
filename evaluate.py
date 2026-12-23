@@ -252,6 +252,11 @@ def main() -> None:
     ap.add_argument("--model-name", default="facebook/esm2_t12_35M_UR50D")
     ap.add_argument("--wild-type-fasta", default=str(REPO / "data" / "wild_type.fasta"))
     ap.add_argument("--predictions-csv", default=str(REPO / "data" / "predictions_fold0.csv"))
+    ap.add_argument("--properties", nargs=2, default=["activity", "expression"],
+                    metavar=("SLOT0", "SLOT1"),
+                    help="the two property columns of --predictions-csv, slot 0 "
+                         "first. Slot 0 must be the target's catalytic-activity "
+                         "assay. Defaults to the OXDA development target's pair.")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--hv-groups", type=int, default=10_000)
     ap.add_argument("--hv-seed", type=int, default=12345)
@@ -265,7 +270,8 @@ def main() -> None:
         raise SystemExit("give --checkpoint or --base")
 
     _, wild_type = load_wild_type(args.wild_type_fasta)
-    table = RewardTable(args.predictions_csv, wild_type, device=args.device)
+    table = RewardTable(args.predictions_csv, wild_type, device=args.device,
+                        properties=tuple(args.properties))
     model_name = args.model_name if args.base else args.checkpoint
     gen = ESM2MutationGenerator(wild_type, model_name=model_name, device=args.device)
 

@@ -22,7 +22,13 @@ CANONICAL_AA = "ACDEFGHIKLMNPQRSTVWY"
 AA_TO_IDX = {aa: i for i, aa in enumerate(CANONICAL_AA)}
 N_AA = len(CANONICAL_AA)
 
-REQUIRED_COLUMNS = ["mutation", "position", "wt_aa", "mut_aa", "activity", "expression"]
+BASE_COLUMNS = ["mutation", "position", "wt_aa", "mut_aa"]
+#: The two property columns of the OXDA development target.  Other targets in
+#: the cross-enzyme benchmark name their properties differently (abundance,
+#: dasatinib_binding, ...), so the pair is a constructor argument; these stay
+#: the default so every Phase 1-3 call site is unchanged.
+DEFAULT_PROPERTIES = ("activity", "expression")
+REQUIRED_COLUMNS = BASE_COLUMNS + list(DEFAULT_PROPERTIES)
 
 
 def sha256_file(path: str | Path) -> str:
@@ -87,8 +93,17 @@ class RewardTable:
         device: torch.device | str = "cpu",
         dtype: torch.dtype = torch.float64,
         eps: float = 1e-8,
+        properties: tuple[str, str] = DEFAULT_PROPERTIES,
     ) -> None:
         self.path = Path(predictions_csv)
+        if len(properties) != 2:
+            raise ValueError(
+                f"RewardTable handles exactly two properties, got {properties}")
+        #: Column names read from the CSV.  `self.activity`/`self.expression`
+        #: below are SLOT names -- slot 0 is whichever property is listed
+        #: first here, which for every cross-enzyme target is its catalytic
+        #: activity assay.  `property_names` records what they actually are.
+        self.property_names = tuple(properties)
         self.wild_type = wild_type
         self.L = len(wild_type)
         self.device = torch.device(device)
@@ -97,10 +112,12 @@ class RewardTable:
         self.table_sha256 = sha256_file(self.path)
 
         df = pd.read_csv(self.path)
-        missing = [c for c in REQUIRED_COLUMNS if c not in df.columns]
+        required = BASE_COLUMNS + list(self.property_names)
+        missing = [c for c in required if c not in df.columns]
         if missing:
             raise ValueError(
-                f"{self.path} is missing required column(s) {missing}; "
+                f"{self.path} is missing required column(s) {missing} "
+                f"for properties {self.property_names}; "
                 f"found {list(df.columns)}"
             )
         self.df = df
@@ -113,8 +130,8 @@ class RewardTable:
 
         pos0 = df["position"].to_numpy() - 1
         aa_idx = np.array([AA_TO_IDX[a] for a in df["mut_aa"]])
-        activity[pos0, aa_idx] = df["activity"].to_numpy(dtype=np.float64)
-        expression[pos0, aa_idx] = df["expression"].to_numpy(dtype=np.float64)
+        activity[pos0, aa_idx] = df[self.property_names[0]].to_numpy(dtype=np.float64)
+        expression[pos0, aa_idx] = df[self.property_names[1]].to_numpy(dtype=np.float64)
         valid[pos0, aa_idx] = True
 
         self.activity = torch.as_tensor(activity, device=device, dtype=dtype)

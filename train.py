@@ -50,6 +50,12 @@ class Config:
     model_name: str = "facebook/esm2_t12_35M_UR50D"
     wild_type_fasta: str = "data/wild_type.fasta"
     predictions_csv: str = "data/predictions_fold0.csv"
+    # The two property columns of `predictions_csv`, slot 0 first.  Slot 0 is
+    # the objective that `best_of_n` and `mean_activity` optimise, so for the
+    # cross-enzyme targets it must be that target's catalytic-activity assay,
+    # whichever predictor head that happens to be.  Defaults to the OXDA
+    # development target's pair, leaving every Phase 1-3 config unchanged.
+    properties: tuple = ("activity", "expression")
     predictor_fold: int = 0
 
     # objective
@@ -329,7 +335,8 @@ def main() -> None:
 
     # ------------------------------------------------- reward + generator
     _, wild_type = load_wild_type(REPO / cfg.wild_type_fasta)
-    table = RewardTable(REPO / cfg.predictions_csv, wild_type, device=device)
+    table = RewardTable(REPO / cfg.predictions_csv, wild_type, device=device,
+                        properties=tuple(cfg.properties))
     amp_dtype = torch.bfloat16 if (cfg.amp and device.type == "cuda") else None
     gen = ESM2MutationGenerator(
         wild_type, model_name=cfg.model_name, device=device,
