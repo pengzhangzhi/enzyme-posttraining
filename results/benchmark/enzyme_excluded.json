@@ -1,0 +1,20 @@
+[
+  {
+    "target": "OXDA_RHOTO",
+    "objective": "best_of_n",
+    "algorithm": "affine_rwr",
+    "seed": 42,
+    "run": "bon_eta100",
+    "reason": "checkpoint mismatch",
+    "detail": "num_steps=2000, reached_step=2000, standard is 500"
+  },
+  {
+    "target": "OXDA_RHOTO",
+    "objective": "hypervolume",
+    "algorithm": "affine_rwr",
+    "seed": 42,
+    "run": "hv_eta60",
+    "reason": "checkpoint mismatch",
+    "detail": "num_steps=2000, reached_step=2000, standard is 500"
+  }
+]

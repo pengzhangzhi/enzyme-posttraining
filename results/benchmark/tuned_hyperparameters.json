@@ -1,0 +1,122 @@
+{
+  "protocol": {
+    "target": "OXDA_RHOTO (development target only)",
+    "tuning_seeds": [
+      900,
+      901
+    ],
+    "evaluation_seeds": [
+      42,
+      43,
+      44
+    ],
+    "configurations_per_algorithm": 4,
+    "grid_shape": "2 learning rates x 2 values of the algorithm's own knob",
+    "criterion": {
+      "mean_activity": "mean_activity",
+      "hypervolume": "exact_expected_hypervolume_N10",
+      "best_of_n": "expected_max_activity_N10",
+      "scalarized": "_scalarized"
+    },
+    "transfer": "none -- every reported objective is tuned directly",
+    "notes": [
+      "The learning rate is in every grid because the arms produce gradients of very different norm; comparing them at one fixed learning rate would leave the effective step size unmatched.",
+      "affine_rwr is tuned on the same four-point grid as the other arms, but its eta was ALSO selected in Phase 2 over a six-point grid, so its total historical tuning budget is the largest of any arm.  Reported, not corrected for.",
+      "grpo's n_inner is fixed at 2, not tuned: n_inner > 1 is what makes the clipped ratio active at all, and it costs n_inner x the gradient evaluations of the other arms at equal reward budget."
+    ]
+  },
+  "selected": {
+    "best_of_n": {
+      "affine_rwr": {
+        "eta": 100.0,
+        "learning_rate": 1e-05
+      },
+      "dpo": {
+        "dpo_beta": 0.1,
+        "learning_rate": 3e-05
+      },
+      "grpo": {
+        "clip": 0.2,
+        "n_inner": 2.0,
+        "learning_rate": 3e-05
+      },
+      "reinforce": {
+        "adv_norm": "center",
+        "learning_rate": 3e-05
+      },
+      "rejection": {
+        "top_q": 0.125,
+        "learning_rate": 1e-05
+      }
+    },
+    "hypervolume": {
+      "affine_rwr": {
+        "eta": 60.0,
+        "learning_rate": 1e-05
+      },
+      "dpo": {
+        "dpo_beta": 0.1,
+        "learning_rate": 3e-05
+      },
+      "grpo": {
+        "clip": 0.2,
+        "n_inner": 2.0,
+        "learning_rate": 3e-05
+      },
+      "reinforce": {
+        "adv_norm": "center",
+        "learning_rate": 1e-05
+      },
+      "rejection": {
+        "top_q": 0.125,
+        "learning_rate": 1e-05
+      }
+    },
+    "mean_activity": {
+      "affine_rwr": {
+        "eta": 100.0,
+        "learning_rate": 1e-05
+      },
+      "dpo": {
+        "dpo_beta": 0.1,
+        "learning_rate": 1e-05
+      },
+      "grpo": {
+        "clip": 0.1,
+        "n_inner": 2.0,
+        "learning_rate": 1e-05
+      },
+      "reinforce": {
+        "adv_norm": "std",
+        "learning_rate": 1e-05
+      },
+      "rejection": {
+        "top_q": 0.25,
+        "learning_rate": 1e-05
+      }
+    },
+    "scalarized": {
+      "affine_rwr": {
+        "eta": 100.0,
+        "learning_rate": 1e-05
+      },
+      "dpo": {
+        "dpo_beta": 0.1,
+        "learning_rate": 1e-05
+      },
+      "grpo": {
+        "clip": 0.1,
+        "n_inner": 2.0,
+        "learning_rate": 3e-05
+      },
+      "reinforce": {
+        "adv_norm": "std",
+        "learning_rate": 3e-05
+      },
+      "rejection": {
+        "top_q": 0.25,
+        "learning_rate": 1e-05
+      }
+    }
+  }
+}

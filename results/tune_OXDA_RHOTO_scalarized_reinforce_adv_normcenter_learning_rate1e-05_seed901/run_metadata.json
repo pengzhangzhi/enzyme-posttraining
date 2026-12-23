@@ -1,0 +1,162 @@
+{
+  "config": {
+    "run_name": "tune_OXDA_RHOTO_scalarized_reinforce_adv_normcenter_learning_rate1e-05_seed901",
+    "seed": 901,
+    "device": "cuda",
+    "model_name": "facebook/esm2_t12_35M_UR50D",
+    "wild_type_fasta": "data/wild_type.fasta",
+    "predictions_csv": "data/predictions_fold0.csv",
+    "properties": [
+      "activity",
+      "expression"
+    ],
+    "predictor_fold": 0,
+    "objective": "scalarized",
+    "eta": 100.0,
+    "N": 10,
+    "M": 32,
+    "alpha": 0.5,
+    "n_alpha": 16,
+    "reference_point": [
+      0.0,
+      0.0
+    ],
+    "reference_mode": "onpolicy",
+    "reference_update_interval": 100,
+    "weighting": "affine",
+    "algorithm": "reinforce",
+    "top_q": 0.25,
+    "adv_norm": "center",
+    "clip": 0.2,
+    "n_inner": 2,
+    "kl_coef": 0.0,
+    "dpo_beta": 0.1,
+    "batch_size": 256,
+    "micro_batch_size": 256,
+    "learning_rate": 1e-05,
+    "weight_decay": 0.0,
+    "num_steps": 500,
+    "temperature": 1.0,
+    "amp": true,
+    "grad_clip": null,
+    "max_forward_batch": 128,
+    "log_interval": 10,
+    "eval_interval": 25,
+    "checkpoint_interval": 100,
+    "snapshot_interval": 0,
+    "deterministic": false,
+    "results_dir": "results",
+    "eval": {
+      "n_values": [
+        1,
+        2,
+        5,
+        10,
+        20,
+        50,
+        100
+      ],
+      "hv_groups": 2000,
+      "hv_groups_final": 10000,
+      "hv_seed": 12345,
+      "exact_hv": true,
+      "threshold_quantiles": [
+        0.9,
+        0.99
+      ],
+      "primary_N": 10
+    }
+  },
+  "eval": {
+    "n_values": [
+      1,
+      2,
+      5,
+      10,
+      20,
+      50,
+      100
+    ],
+    "hv_groups": 2000,
+    "hv_groups_final": 10000,
+    "hv_seed": 12345,
+    "exact_hv": true,
+    "threshold_quantiles": [
+      0.9,
+      0.99
+    ],
+    "primary_N": 10
+  },
+  "thresholds": {
+    "activity_q0.9": 0.6792962551116943,
+    "expression_q0.9": 0.8357622623443604,
+    "activity_q0.99": 1.7432676553726196,
+    "expression_q0.99": 2.03667950630188
+  },
+  "environment": {
+    "code_version": "ef8011c-dirty",
+    "python": "3.11.18",
+    "torch": "2.6.0+cu124",
+    "transformers": "4.54.1",
+    "platform": "Linux-5.14.0-687.66.1.el9_8.x86_64-x86_64-with-glibc2.34",
+    "node": "dcc-h200-gpu-ferc-l-e36-1",
+    "cuda_available": true,
+    "gpu": "NVIDIA H200",
+    "gpu_count": 1
+  },
+  "reward_table": {
+    "predictions_csv": "/work/zp70/enzyme-posttraining/data/predictions_fold0.csv",
+    "table_sha256": "c84565a056fcfc3ba2f36d0e4ac59d3a7bc314acd3c0464dfd6830c6b41ff963",
+    "wild_type_sha256": "a0cf235fd832b8038bb819a871c9d7c97d6754b3d18a5563583860d2f23e5d71",
+    "wild_type_length": 364,
+    "n_mutations": 6916,
+    "expected_n_mutations": 6916,
+    "norm_bounds": {
+      "activity_min": -5.973719596862793,
+      "activity_max": 3.753234386444092,
+      "expression_min": -8.843215942382812,
+      "expression_max": 7.073784828186035
+    },
+    "properties": [
+      "activity",
+      "expression"
+    ],
+    "score_directions": {
+      "activity": "maximize",
+      "expression": "maximize"
+    }
+  },
+  "predictor_fold": 0,
+  "predictor": {
+    "repository": "https://github.com/luo-group/MultiFit",
+    "archive": "multifit_OXDA_RHOTO_for_fred.zip",
+    "model": "MultiFit 2-head joint model (shared esm2_t33_650M_UR50D encoder, frozen LM heads; head A = activity, head B = expression)",
+    "backbone": "facebook/esm2_t33_650M_UR50D",
+    "fold": 0,
+    "checkpoint": "/work/zp70/multifit_extracted/multifit_OXDA_RHOTO_for_fred/checkpoints/fold_0/seed_42/best_model.pth",
+    "checkpoint_sha256": "6adabca67dbae31a16d4660d3454344bbf2872b996941e382faeb3b06a8b173e",
+    "entrypoint": "code/predict.py --variants <csv> --fold 0",
+    "scoring": "masked-marginal log-ratio log P(mt | masked) - log P(wt | masked), summed over mutated positions; relative score, no physical unit",
+    "environment": {
+      "python": "3.10.22",
+      "torch": "2.5.1+cu121",
+      "transformers": "4.42.4",
+      "numpy": "1.26.4",
+      "pandas": "2.3.3",
+      "scipy": "1.15.3",
+      "scikit-learn": "1.6.1"
+    },
+    "device": "cuda:0",
+    "batch_size": 64,
+    "split_recipe": "KFold(n_splits=5, shuffle=True, random_state=0) over the 6387 filtered variants, then random_split 0.8/0.2 with torch.Generator().manual_seed(0); see code/reproduce_split.py"
+  },
+  "reward_normalization": {
+    "formula": "(score - score_min) / (score_max - score_min + 1e-8)",
+    "eps": 1e-08,
+    "bounds_computed_from": "the full 19L prediction table (fixed; never per batch)",
+    "activity_min": -5.973719596862793,
+    "activity_max": 3.753234386444092,
+    "expression_min": -8.843215942382812,
+    "expression_max": 7.073784828186035
+  }
+}

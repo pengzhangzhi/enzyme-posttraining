@@ -72,6 +72,17 @@ class Config:
     reference_update_interval: int = 100   # only for reference_mode=periodic
     weighting: str = "affine"         # affine: 1+eta*g | pure: g | exp: exp(eta*g)
 
+    # Phase 6 comparison algorithms.  `affine_rwr` is the method under study
+    # and takes the original code path in `train_step` unchanged, so every
+    # Phase 1-5 run reproduces exactly.  See algorithms.py.
+    algorithm: str = "affine_rwr"     # affine_rwr | rejection | reinforce | grpo | dpo
+    top_q: float = 0.25               # rejection FT: fraction of the batch kept
+    adv_norm: str = "center"          # reinforce advantage: center | std
+    clip: float = 0.2                 # grpo clip range
+    n_inner: int = 2                  # grpo gradient steps per rollout (>1 -> clip active)
+    kl_coef: float = 0.0              # grpo KL(pi||pi_old) penalty, k3 estimator
+    dpo_beta: float = 0.1             # dpo inverse temperature
+
     # optimization
     batch_size: int = 256             # rollout batch size B
     micro_batch_size: int = 256       # gradient accumulation chunk
@@ -189,6 +200,7 @@ def train_step(
     cfg: Config,
     rng: torch.Generator,
     reference_rewards: torch.Tensor | None = None,
+    reference_generator: "ESM2MutationGenerator | None" = None,
 ) -> dict:
     """One on-policy iteration.  Returns per-step diagnostics.
 
@@ -209,6 +221,36 @@ def train_step(
             n_alpha=cfg.n_alpha,
         )
         gn_logged = minmax_norm(g)
+
+    # ---- comparison algorithms: same rollout, same g, different update.
+    if cfg.algorithm != "affine_rwr":
+        from algorithms import run_update
+        res = run_update(cfg.algorithm, generator, optimizer, cfg,
+                         positions, amino_acids, g, rng=rng,
+                         reference=reference_generator)
+        flat = positions * 20 + amino_acids
+        return {
+            "loss": res.loss, "grad_norm": res.grad_norm,
+            "weight_mean": res.weight_mean, "weight_min": res.weight_min,
+            "weight_max": res.weight_max,
+            "marginal_reward_mean": float(g.mean()),
+            "batch_activity_mean": float(rewards[:, 0].mean()),
+            "batch_expression_mean": float(rewards[:, 1].mean()),
+            "n_unique_sampled": int(torch.unique(flat).numel()),
+            "frac_zero_reward": float((g == 0).float().mean()),
+            "reward_std": float(g.std()),
+            "reward_std_normalized": float(gn_logged.std()),
+            "reward_mean_normalized": float(gn_logged.mean()),
+            "reward_p90_normalized": float(gn_logged.quantile(0.90)),
+            "reward_evals": B,
+            "sampled_forwards": res.sampled_forwards,
+            "sampled_backwards": res.sampled_backwards,
+            "reference_forwards": res.reference_forwards,
+            "skipped": int(res.extra.get("skipped", 0)),
+            **{f"alg/{k}": v for k, v in res.extra.items() if k != "skipped"},
+        }
+
+    with torch.no_grad():
         weights = reward_weights(g, cfg)
     weights = weights.detach()
 
@@ -272,6 +314,10 @@ def train_step(
         "reward_std_normalized": float(gn_logged.std()),
         "reward_mean_normalized": float(gn_logged.mean()),
         "reward_p90_normalized": float(gn_logged.quantile(0.90)),
+        "reward_evals": B,
+        "sampled_forwards": B,
+        "sampled_backwards": B,
+        "reference_forwards": 0,
         "skipped": 0,
     }
 
@@ -287,6 +333,8 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--num-steps", type=int, default=None)
     ap.add_argument("--eta", type=float, default=None)
+    ap.add_argument("--algorithm", default=None,
+                    help="override the post-training algorithm (Phase 6)")
     ap.add_argument("--micro-batch", type=int, default=None,
                     help="override micro_batch_size.  Memory only: gradient "
                          "accumulation reproduces the full weighted batch mean "
@@ -298,6 +346,10 @@ def main() -> None:
                          "Memory only: the rollout is deduplicated by position "
                          "and chunked, so the chunk size cannot change which "
                          "mutations are sampled.")
+    ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
+                    help="override any config field, e.g. --set top_q=0.05 "
+                         "--set learning_rate=3e-5.  The value is coerced to "
+                         "the declared type of the field.")
     ap.add_argument("--resume", action="store_true",
                     help="continue from checkpoint_last/ in the run directory")
     args = ap.parse_args()
@@ -306,10 +358,26 @@ def main() -> None:
         k: v for k, v in
         {"run_name": args.run_name, "seed": args.seed,
          "num_steps": args.num_steps, "eta": args.eta,
+         "algorithm": args.algorithm,
          "micro_batch_size": args.micro_batch,
          "max_forward_batch": args.max_forward_batch}.items()
         if v is not None
     }
+    for item in args.set:
+        if "=" not in item:
+            raise SystemExit(f"--set expects KEY=VALUE, got {item!r}")
+        key, raw = item.split("=", 1)
+        field = Config.__dataclass_fields__.get(key)
+        if field is None:
+            raise SystemExit(f"--set: unknown config field {key!r}")
+        if field.type in ("int", int):
+            overrides[key] = int(raw)
+        elif field.type in ("float", float):
+            overrides[key] = float(raw)
+        elif field.type in ("bool", bool):
+            overrides[key] = raw.lower() in ("1", "true", "yes")
+        else:
+            overrides[key] = raw
     cfg = Config.load(args.config, overrides)
     ev = {**DEFAULT_EVAL, **(cfg.eval or {})}
 
@@ -344,10 +412,28 @@ def main() -> None:
         amp_dtype=amp_dtype,
     )
 
+    from algorithms import ALGORITHMS
+    if cfg.algorithm not in ALGORITHMS:
+        raise ValueError(f"unknown algorithm {cfg.algorithm!r}; "
+                         f"expected one of {ALGORITHMS}")
+
     optimizer = torch.optim.AdamW(
         gen.model.parameters(), lr=cfg.learning_rate,
         weight_decay=cfg.weight_decay,
     )  # constant learning rate, no schedule
+
+    # DPO needs a frozen copy of the pretrained policy as its reference.  It is
+    # a second ESM2-35M (~140 MB) and is never updated.
+    reference_generator = None
+    if cfg.algorithm == "dpo":
+        reference_generator = ESM2MutationGenerator(
+            wild_type, model_name=cfg.model_name, device=device,
+            temperature=cfg.temperature,
+            max_forward_batch=cfg.max_forward_batch, amp_dtype=amp_dtype,
+        )
+        for prm in reference_generator.model.parameters():
+            prm.requires_grad_(False)
+        print("dpo: frozen reference generator loaded from the pretrained model")
 
     # Thresholds come from the *pretrained* model's reward quantiles, computed
     # before any update, so they are identical across methods by construction.
@@ -393,6 +479,7 @@ def main() -> None:
     (run_dir / "run_metadata.json").write_text(json.dumps(meta, indent=2) + "\n")
 
     print(f"run_dir: {run_dir}")
+    print(f"algorithm={cfg.algorithm}")
     print(f"objective={cfg.objective} eta={cfg.eta} N={cfg.N} M={cfg.M} "
           f"B={cfg.batch_size} lr={cfg.learning_rate} steps={cfg.num_steps} seed={cfg.seed}")
 
@@ -461,7 +548,8 @@ def main() -> None:
                 and (step - 1) % cfg.reference_update_interval == 0):
             reference_pool = draw_reference_pool()
         stats = train_step(gen, table, optimizer, cfg, rng,
-                           reference_rewards=reference_pool)
+                           reference_rewards=reference_pool,
+                           reference_generator=reference_generator)
         row = {"step": step, "wall_clock_s": time.time() - t0, **stats}
 
         if step % cfg.eval_interval == 0 or step == cfg.num_steps:

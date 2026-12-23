@@ -1,0 +1,139 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrr}
+\toprule
+Objective & Weighting & $\eta$ & Exact metric & Entropy (nats) \\
+\midrule
+$\mathbb{E}[\max_{10}]$ activity & affine $1+\eta\tilde g$ & 100 & 0.776 & 6.483 \\
+ & affine $1+\eta\tilde g$ & 40 & 0.774 & 6.479 \\
+ & affine $1+\eta\tilde g$ & 10 & 0.768 & 6.667 \\
+ & affine $1+\eta\tilde g$ & 5 & 0.767 & 6.722 \\
+ & exponential $e^{\eta\tilde g}$ & 3.561 & 0.760 & 6.939 \\
+ & pure $\tilde g$ & 20 & 0.776 & 6.676 \\
+\midrule
+HV@10 & affine $1+\eta\tilde g$ & 60 & 0.513 & 6.413 \\
+ & affine $1+\eta\tilde g$ & 40 & 0.510 & 6.371 \\
+ & affine $1+\eta\tilde g$ & 10 & 0.504 & 6.684 \\
+ & affine $1+\eta\tilde g$ & 5 & 0.493 & 6.731 \\
+ & exponential $e^{\eta\tilde g}$ & 4.382 & 0.500 & 6.736 \\
+ & pure $\tilde g$ & 60 & 0.511 & 6.540 \\
+\bottomrule
+\end{tabular}
+\caption{Reward-weighting ablation on the development target (OXDA, seed 42, 500 steps throughout).  $\tilde g$ is the min--max normalised marginal reward.  Each scheme carries its own $\eta$ because Phase~3 tuned them separately: the exponential scheme overflows at the $\eta$ the affine scheme selects, so a shared $\eta$ would compare a working arm with a broken one. These runs predate the Phase~6 protocol (one seed, no independent tuning seeds) and are reported as a weighting ablation, not as a baseline arm.  Values are recomputed exactly from the enumerated $19L$ law, not read from training logs.}
+\label{tab:weighting}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llllrr}
+\toprule
+Objective & Algorithm & Selected & Criterion & Best & Worst in grid \\
+\midrule
+best of n & affine_rwr & \texttt{\scriptsize True} & \texttt{\scriptsize expected\_max\_activity\_N10} & nan & nan \\
+ & affine_rwr & \texttt{\scriptsize False} & \texttt{\scriptsize expected\_max\_activity\_N10} & nan & nan \\
+ & affine_rwr & \texttt{\scriptsize False} & \texttt{\scriptsize expected\_max\_activity\_N10} & nan & nan \\
+ & affine_rwr & \texttt{\scriptsize False} & \texttt{\scriptsize expected\_max\_activity\_N10} & nan & nan \\
+ & dpo & \texttt{\scriptsize True} & \texttt{\scriptsize expected\_max\_activity\_N10} & nan & nan \\
+ & dpo & \texttt{\scriptsize False} & \texttt{\scriptsize expected\_max\_activity\_N10} & nan & nan \\
+ & dpo & \texttt{\scriptsize False} & \texttt{\scriptsize expected\_max\_activity\_N10} & nan & nan \\
+ & dpo & \texttt{\scriptsize False} & \texttt{\scriptsize expected\_max\_activity\_N10} & nan & nan \\
+ & grpo & \texttt{\scriptsize True} & \texttt{\scriptsize expected\_max\_activity\_N10} & nan & nan \\
+ & grpo & \texttt{\scriptsize False} & \texttt{\scriptsize expected\_max\_activity\_N10} & nan & nan \\
+ & grpo & \texttt{\scriptsize False} & \texttt{\scriptsize expected\_max\_activity\_N10} & nan & nan \\
+ & grpo & \texttt{\scriptsize False} & \texttt{\scriptsize expected\_max\_activity\_N10} & nan & nan \\
+ & reinforce & \texttt{\scriptsize True} & \texttt{\scriptsize expected\_max\_activity\_N10} & nan & nan \\
+ & reinforce & \texttt{\scriptsize False} & \texttt{\scriptsize expected\_max\_activity\_N10} & nan & nan \\
+ & reinforce & \texttt{\scriptsize False} & \texttt{\scriptsize expected\_max\_activity\_N10} & nan & nan \\
+ & reinforce & \texttt{\scriptsize False} & \texttt{\scriptsize expected\_max\_activity\_N10} & nan & nan \\
+ & rejection & \texttt{\scriptsize True} & \texttt{\scriptsize expected\_max\_activity\_N10} & nan & nan \\
+ & rejection & \texttt{\scriptsize False} & \texttt{\scriptsize expected\_max\_activity\_N10} & nan & nan \\
+ & rejection & \texttt{\scriptsize False} & \texttt{\scriptsize expected\_max\_activity\_N10} & nan & nan \\
+ & rejection & \texttt{\scriptsize False} & \texttt{\scriptsize expected\_max\_activity\_N10} & nan & nan \\
+\midrule
+hypervolume & affine_rwr & \texttt{\scriptsize True} & \texttt{\scriptsize exact\_expected\_hypervolume\_N10} & nan & nan \\
+ & affine_rwr & \texttt{\scriptsize False} & \texttt{\scriptsize exact\_expected\_hypervolume\_N10} & nan & nan \\
+ & affine_rwr & \texttt{\scriptsize False} & \texttt{\scriptsize exact\_expected\_hypervolume\_N10} & nan & nan \\
+ & affine_rwr & \texttt{\scriptsize False} & \texttt{\scriptsize exact\_expected\_hypervolume\_N10} & nan & nan \\
+ & dpo & \texttt{\scriptsize True} & \texttt{\scriptsize exact\_expected\_hypervolume\_N10} & nan & nan \\
+ & dpo & \texttt{\scriptsize False} & \texttt{\scriptsize exact\_expected\_hypervolume\_N10} & nan & nan \\
+ & dpo & \texttt{\scriptsize False} & \texttt{\scriptsize exact\_expected\_hypervolume\_N10} & nan & nan \\
+ & dpo & \texttt{\scriptsize False} & \texttt{\scriptsize exact\_expected\_hypervolume\_N10} & nan & nan \\
+ & grpo & \texttt{\scriptsize True} & \texttt{\scriptsize exact\_expected\_hypervolume\_N10} & nan & nan \\
+ & grpo & \texttt{\scriptsize False} & \texttt{\scriptsize exact\_expected\_hypervolume\_N10} & nan & nan \\
+ & grpo & \texttt{\scriptsize False} & \texttt{\scriptsize exact\_expected\_hypervolume\_N10} & nan & nan \\
+ & grpo & \texttt{\scriptsize False} & \texttt{\scriptsize exact\_expected\_hypervolume\_N10} & nan & nan \\
+ & reinforce & \texttt{\scriptsize True} & \texttt{\scriptsize exact\_expected\_hypervolume\_N10} & nan & nan \\
+ & reinforce & \texttt{\scriptsize False} & \texttt{\scriptsize exact\_expected\_hypervolume\_N10} & nan & nan \\
+ & reinforce & \texttt{\scriptsize False} & \texttt{\scriptsize exact\_expected\_hypervolume\_N10} & nan & nan \\
+ & reinforce & \texttt{\scriptsize False} & \texttt{\scriptsize exact\_expected\_hypervolume\_N10} & nan & nan \\
+ & rejection & \texttt{\scriptsize True} & \texttt{\scriptsize exact\_expected\_hypervolume\_N10} & nan & nan \\
+ & rejection & \texttt{\scriptsize False} & \texttt{\scriptsize exact\_expected\_hypervolume\_N10} & nan & nan \\
+ & rejection & \texttt{\scriptsize False} & \texttt{\scriptsize exact\_expected\_hypervolume\_N10} & nan & nan \\
+ & rejection & \texttt{\scriptsize False} & \texttt{\scriptsize exact\_expected\_hypervolume\_N10} & nan & nan \\
+\midrule
+mean activity & affine_rwr & \texttt{\scriptsize True} & \texttt{\scriptsize mean\_activity} & nan & nan \\
+ & affine_rwr & \texttt{\scriptsize False} & \texttt{\scriptsize mean\_activity} & nan & nan \\
+ & affine_rwr & \texttt{\scriptsize False} & \texttt{\scriptsize mean\_activity} & nan & nan \\
+ & affine_rwr & \texttt{\scriptsize False} & \texttt{\scriptsize mean\_activity} & nan & nan \\
+ & dpo & \texttt{\scriptsize True} & \texttt{\scriptsize mean\_activity} & nan & nan \\
+ & dpo & \texttt{\scriptsize False} & \texttt{\scriptsize mean\_activity} & nan & nan \\
+ & dpo & \texttt{\scriptsize False} & \texttt{\scriptsize mean\_activity} & nan & nan \\
+ & dpo & \texttt{\scriptsize False} & \texttt{\scriptsize mean\_activity} & nan & nan \\
+ & grpo & \texttt{\scriptsize True} & \texttt{\scriptsize mean\_activity} & nan & nan \\
+ & grpo & \texttt{\scriptsize False} & \texttt{\scriptsize mean\_activity} & nan & nan \\
+ & grpo & \texttt{\scriptsize False} & \texttt{\scriptsize mean\_activity} & nan & nan \\
+ & grpo & \texttt{\scriptsize False} & \texttt{\scriptsize mean\_activity} & nan & nan \\
+ & reinforce & \texttt{\scriptsize True} & \texttt{\scriptsize mean\_activity} & nan & nan \\
+ & reinforce & \texttt{\scriptsize False} & \texttt{\scriptsize mean\_activity} & nan & nan \\
+ & reinforce & \texttt{\scriptsize False} & \texttt{\scriptsize mean\_activity} & nan & nan \\
+ & reinforce & \texttt{\scriptsize False} & \texttt{\scriptsize mean\_activity} & nan & nan \\
+ & rejection & \texttt{\scriptsize True} & \texttt{\scriptsize mean\_activity} & nan & nan \\
+ & rejection & \texttt{\scriptsize False} & \texttt{\scriptsize mean\_activity} & nan & nan \\
+ & rejection & \texttt{\scriptsize False} & \texttt{\scriptsize mean\_activity} & nan & nan \\
+ & rejection & \texttt{\scriptsize False} & \texttt{\scriptsize mean\_activity} & nan & nan \\
+\midrule
+scalarized & affine_rwr & \texttt{\scriptsize True} & \texttt{\scriptsize \_scalarized} & nan & nan \\
+ & affine_rwr & \texttt{\scriptsize False} & \texttt{\scriptsize \_scalarized} & nan & nan \\
+ & affine_rwr & \texttt{\scriptsize False} & \texttt{\scriptsize \_scalarized} & nan & nan \\
+ & affine_rwr & \texttt{\scriptsize False} & \texttt{\scriptsize \_scalarized} & nan & nan \\
+ & dpo & \texttt{\scriptsize True} & \texttt{\scriptsize \_scalarized} & nan & nan \\
+ & dpo & \texttt{\scriptsize False} & \texttt{\scriptsize \_scalarized} & nan & nan \\
+ & dpo & \texttt{\scriptsize False} & \texttt{\scriptsize \_scalarized} & nan & nan \\
+ & dpo & \texttt{\scriptsize False} & \texttt{\scriptsize \_scalarized} & nan & nan \\
+ & grpo & \texttt{\scriptsize True} & \texttt{\scriptsize \_scalarized} & nan & nan \\
+ & grpo & \texttt{\scriptsize False} & \texttt{\scriptsize \_scalarized} & nan & nan \\
+ & grpo & \texttt{\scriptsize False} & \texttt{\scriptsize \_scalarized} & nan & nan \\
+ & grpo & \texttt{\scriptsize False} & \texttt{\scriptsize \_scalarized} & nan & nan \\
+ & reinforce & \texttt{\scriptsize True} & \texttt{\scriptsize \_scalarized} & nan & nan \\
+ & reinforce & \texttt{\scriptsize False} & \texttt{\scriptsize \_scalarized} & nan & nan \\
+ & reinforce & \texttt{\scriptsize False} & \texttt{\scriptsize \_scalarized} & nan & nan \\
+ & reinforce & \texttt{\scriptsize False} & \texttt{\scriptsize \_scalarized} & nan & nan \\
+ & rejection & \texttt{\scriptsize True} & \texttt{\scriptsize \_scalarized} & nan & nan \\
+ & rejection & \texttt{\scriptsize False} & \texttt{\scriptsize \_scalarized} & nan & nan \\
+ & rejection & \texttt{\scriptsize False} & \texttt{\scriptsize \_scalarized} & nan & nan \\
+ & rejection & \texttt{\scriptsize False} & \texttt{\scriptsize \_scalarized} & nan & nan \\
+\bottomrule
+\end{tabular}
+\caption{Hyperparameter selection.  Every arm was tuned on the development target OXDA over tuning seeds 900/901, disjoint from the evaluation seeds 42/43/44, each arm on a four-point grid at a matched reward budget, and selected on the objective it was trained for.  No held-out experimental label entered selection.  Affine RWR reselected its Phase~4 configuration exactly for all four objectives, so its cells reuse those runs.}
+\label{tab:tuning}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llrrr}
+\toprule
+Objective & Algorithm & KL from pretrained (nats) & Joint entropy (nats) & $n$ \\
+\midrule
+- & pretrained & 0.000\,\tiny{$\pm$0.000} & 8.155\,\tiny{$\pm$0.380} & 6 \\
+best of n & affine\_rwr & 1.496\,\tiny{$\pm$0.245} & 6.645\,\tiny{$\pm$0.539} & 18 \\
+hypervolume & affine\_rwr & 1.696\,\tiny{$\pm$0.356} & 6.487\,\tiny{$\pm$0.567} & 18 \\
+mean activity & affine\_rwr & 1.450\,\tiny{$\pm$0.277} & 6.555\,\tiny{$\pm$0.538} & 18 \\
+scalarized & affine\_rwr & 1.488\,\tiny{$\pm$0.286} & 6.496\,\tiny{$\pm$0.562} & 18 \\
+\bottomrule
+\end{tabular}
+\caption{Distributional drift, pooled over the six targets and the three evaluation seeds.  Both quantities are exact: the KL is computed over the enumerated $19L$ support against the pretrained generator, with no clamping, and the entropy is the joint entropy of the same law.  Pooling across targets is legitimate here because nats are comparable across targets while the assay log-ratios are not.}
+\label{tab:drift}
+\end{table}

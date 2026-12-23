@@ -1,5 +1,78 @@
 # Phase 5 — Comprehensive Baseline Comparisons
 
+> ## CORRECTION NOTICE (added in Phase 6)
+>
+> An adversarial audit of this report, run as part of Phase 6, found several
+> claims below that do not survive. The raw numbers reproduce -- every
+> equivalence check, inventory count, and Experiment A/B/matrix/budget-sweep
+> value that was spot-checked matches its artifact exactly. **The failures are
+> definitional and selection choices, not fabricated numbers.** The full audit
+> is `results/benchmark/phase5_audit.md`; Phase 6
+> (`BASELINE_BENCHMARK.md`) rebuilds the enzyme comparison from scratch under
+> a protocol that fixes each of these.
+>
+> **1. The headline "2.4x to 361x" is an artifact of a cancelling definition.**
+> The optimizer main effect was computed as the range of optimizer means
+> *averaged over objectives*, which lets a win under one objective erase a loss
+> under another. On PAB@10 the signed per-objective gaps (ours minus
+> reinforce) are -0.0198, +0.0096, +0.0111: they sum to +0.00087, and
+> 0.00087/3 is exactly the 0.00029 reported as the optimizer effect. Under a
+> non-cancelling definition the ratios become **PAB 7.8x (not 361x),
+> hypervolume 9.8x (not 60x), best-of-10 2.4x (not 20x), activity 1.8x (not
+> 2.4x)** -- that is, **1.8x to 9.8x**. This report's own
+> `statistical_summary.csv` already contradicted the claim: 9 of 12
+> per-objective optimizer effects sit at p < 0.001 with paired effect sizes up
+> to |d_z| = 2.21.
+>
+> **2. GRPO's equal-compute win is an artifact of one unrecorded integer.**
+> The grpo arm ran `n_inner = 2`, giving it **1,000 Adam steps per 500
+> rollouts against every other arm's 500** -- while `optimizers.py` promised
+> "equal gradient steps" and `benchmark_summary.csv` recorded no update count,
+> making it undiscoverable from the artifacts. Re-running the grid with
+> `n_inner = 1` as the only change, GRPO **loses** to ours on best-of-N
+> (0.9770 vs 0.9795) and hypervolume (0.8250 vs 0.8350), and its KL drift
+> falls to at or below ours. **Both the GRPO win and the distributional-drift
+> explanation offered for it are artifacts of that integer.** Separately, with
+> `n_inner = 2` the clip still never bound: 0 of 204,800 sample-updates were
+> clipped and the tuning grid was bit-identical across clip in {0.1, 0.2, 0.4}.
+> The arm was std-normalised REINFORCE run for two steps per rollout.
+>
+> **3. Main table A's OXDA winner flips away from "Ours".**
+> `results/bon_eta100_seed42` and `results/hv_eta60_seed42` exist at 500 steps,
+> are certified `directly_comparable = yes`, and have exported distributions,
+> but were omitted from the hard-coded arm lists while ours kept its own
+> seed-42 run. The 2,000-step `bon_eta100` and `hv_eta60` directories were
+> correctly excluded; their valid 500-step siblings were then never picked up.
+> Restoring them: **Max@k 0.77336 -> 0.77440, beating Ours' 0.77418**. That
+> erases the only cell "Ours" wins anywhere in the cross-enzyme evaluation
+> (rank 1.00, wins 1/1 becomes rank 2.00, wins 0/1). Table B's lead shrinks to
+> +0.00110 (p = 0.248).
+>
+> **4. One unfavourable matched-drift result is reported with the wrong sign.**
+> The matched-drift cells average over different replicate sets
+> (`obj_at_kl_1.0_count` is 54 for ours but 41 for reinforce). Published: ours
+> 0.9436 > reinforce 0.9432. Paired on the 41 shared replicates, **ours loses
+> by 0.00379 at p = 1e-05** (5 wins, 36 losses). Favourable GRPO paired numbers
+> are quoted from the same file.
+>
+> **5. Smaller defects.** "Steps to 90%" is survivorship-biased, averaging over
+> between 17 and 54 attainers with no n printed. Tuning budgets were unequal
+> and undisclosed: ours searched eta over seven values while mean-reward and
+> scalarized searched three, and three competitors selected the largest eta
+> they ever tried. `provenance.json` records `K: 256` when the grid ran at
+> K = 512, and the Phase 4 commit hash. PAB@10 is described as the primary
+> metric but is not among the three trained objectives. The published GRPO
+> gradient diagnostics were computed with `logp_old = logp`, so they describe a
+> different estimator than the one that produced the results.
+>
+> **What stands.** The two published-method equivalences (max@k to 9.2e-16,
+> EHVFT to 2.9e-07), the exactness checks against Monte Carlo and finite
+> differences, the inventory, and the direction of the objective effect itself
+> all reproduce. The objective does still account for more of the improvement
+> than the algorithm on every metric tested -- just by 1.8x to 9.8x, not by up
+> to 361x.
+
+
 This report answers three questions: how much of our improvement comes from the
 **discovery objective**, how much comes from the **optimization algorithm**, and whether
 simple reward-weighted generative learning is competitive with reinforcement learning.
@@ -7,7 +80,9 @@ simple reward-weighted generative learning is competitive with reinforcement lea
 The short answer, established over 1,296 controlled runs and 95 retrospective enzyme
 evaluations: **the objective accounts for essentially all of the improvement and the
 optimizer for almost none of it.** On the paper's primary metric the objective effect is
-361x the optimizer effect. Our optimizer is not the best optimizer in the comparison; at
+361x the optimizer effect. **[Superseded -- see the correction notice above: under a
+non-cancelling definition of the optimizer effect this is 7.8x, and the range across
+metrics is 1.8x to 9.8x, not 2.4x to 361x.]** Our optimizer is not the best optimizer in the comparison; at
 equal compute GRPO reaches a higher objective value on all three objectives. It does so
 by travelling further from the initial distribution, and when the comparison is made at
 matched distributional drift the optimizers become indistinguishable. Both halves of that

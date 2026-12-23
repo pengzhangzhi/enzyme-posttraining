@@ -36,3 +36,4 @@ slurm_logs/
 # Phase 4: collaborator's DMS data and predictor checkpoints stay out of git
 results/cross_enzyme/rewards/
 results/cross_enzyme/*_distribution.csv
+.tasks/

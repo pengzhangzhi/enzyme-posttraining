@@ -1,0 +1,15 @@
+# Cross-enzyme naming mirror for the OXDA_RHOTO development target -- mean_activity.
+# Identical in content to configs/mean_activity.yaml plus the eta tuned on this
+# target in Phase 2, so an affine_rwr run from here reproduces the
+# existing OXDA arm.  Added in Phase 6 so one sweep driver covers all
+# six targets; no existing run or config is changed.
+_base_: ../default.yaml
+run_name: ce_OXDA_RHOTO_mean_activity
+objective: mean_activity
+eta: 100.0
+wild_type_fasta: data/wild_type.fasta
+predictions_csv: data/predictions_fold0.csv
+properties: [activity, expression]
+batch_size: 256
+micro_batch_size: 256
+learning_rate: 1.0e-05
