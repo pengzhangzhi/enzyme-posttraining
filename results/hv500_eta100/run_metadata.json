@@ -83,14 +83,14 @@
     "expression_q0.99": 2.03667950630188
   },
   "environment": {
-    "code_version": "66c0157-dirty",
+    "code_version": "0425fc6-dirty",
     "python": "3.11.18",
     "torch": "2.6.0+cu124",
     "transformers": "4.54.1",
-    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
-    "node": "dcc-cellbiology-dgx-01",
+    "platform": "Linux-5.14.0-687.66.1.el9_8.x86_64-x86_64-with-glibc2.34",
+    "node": "dcc-h200-gpu-ferc-l-ac46-9",
     "cuda_available": true,
-    "gpu": "NVIDIA A100-SXM4-80GB",
+    "gpu": "NVIDIA H200",
     "gpu_count": 1
   },
   "reward_table": {

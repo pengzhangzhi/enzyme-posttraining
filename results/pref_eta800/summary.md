@@ -4,17 +4,17 @@
 - generator: facebook/esm2_t12_35M_UR50D, full fine-tune, B=256, lr=1e-05, AdamW(wd=0.0), 500 steps, seed 42
 - reward: fold 0 of the MultiFit 2-head predictor, cached over the full 19L space
 - reward table sha256: `c84565a056fcfc3b...`
-- code version: `cd24b46-dirty`, GPU: NVIDIA A100-SXM4-80GB
+- code version: `0425fc6-dirty`, GPU: NVIDIA H200
 
 | metric | pretrained ESM2 | after post-training | change |
 |---|---|---|---|
-| Mean activity (exact) | -0.975887 | -0.493103 | +0.4828 |
-| Mean expression (exact) | -0.779331 | -0.255105 | +0.5242 |
-| Expected best-of-10 activity (exact) | 1.00491 | 1.54071 | +0.5358 |
-| Expected hypervolume of 10 (MC) | 0.453381 | 0.509464 | +0.05608 |
-| Joint entropy (nats) | 8.11427 | 6.52798 | -1.586 |
-| Effective substitutions / position | 9.18079 | 1.87916 | -7.302 |
-| Expected unique mutations in 10 | 9.97672 | 9.909 | -0.06771 |
+| Mean activity (exact) | -0.975887 | -0.476376 | +0.4995 |
+| Mean expression (exact) | -0.779331 | -0.210126 | +0.5692 |
+| Expected best-of-10 activity (exact) | 1.00491 | 1.55427 | +0.5494 |
+| Expected hypervolume of 10 (MC) | 0.453381 | 0.512341 | +0.05896 |
+| Joint entropy (nats) | 8.11427 | 6.52698 | -1.587 |
+| Effective substitutions / position | 9.18079 | 1.87728 | -7.304 |
+| Expected unique mutations in 10 | 9.97672 | 9.90937 | -0.06734 |
 
 All "exact" metrics are computed by enumerating the full 19L mutation distribution, not by sampling.
 

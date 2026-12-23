@@ -1,21 +1,34 @@
 # Experiment C: Multi-Objective Best-of-N Under Unknown Preferences
 
-**Status: retrospective evaluation complete and verified.** No model was
-trained, retrained or modified for this experiment. Every number below comes
-from re-scoring candidate distributions that were already exported by earlier
-runs, using a new evaluation metric.
+**Status: retrospective evaluation complete and verified; the proposed
+objective has now also been trained.** Sections 1-5 are the retrospective
+study, in which no model was trained, retrained or modified -- every number
+there comes from re-scoring candidate distributions already exported by
+earlier runs. Section 4c reports the *new* training results for the
+preference-averaged objective. The distinction is kept explicit throughout, as
+the brief requires.
 
-The headline is a **split verdict with an important caveat**, and the caveat
-comes first because it changes the answer:
+The headline has three parts:
 
 * At the original matched `eta = 1`, **the hypervolume generator is the worst
   trained method under unknown preferences** -- below equal-weight
   scalarization, below both single-property baselines.
 * At each objective's tuned `eta`, **the ordering inverts and hypervolume is
-  the best**, with the lowest regret at every preference.
-* The *average* advantage over best-of-N is marginal (+0.0039, `t = 2.76`,
-  `n = 3` per arm). The **worst-case** advantage is not (+0.0176, ~9x the seed
-  sigma). These are different claims and this report keeps them apart.
+  the best** among the pre-existing objectives, with the lowest regret at
+  every preference. The `eta` confound, not the objective, drives the flip.
+* **Training `J_N` directly gives a small, marginally significant improvement
+  over hypervolume: +0.00083 at `n = 8` seeds per arm (paired `p = 0.034`,
+  unpaired `p = 0.20`).** Ours is ahead in 7 of 8 paired seeds. This is a
+  modest win, not a decisive one, and the honest reading is that hypervolume
+  is already a very good proxy for `J_N` -- which is what §5.4 hypothesised
+  before the objective was trained.
+
+A note on how that last number moved, because it is the most important
+methodological lesson here: at `n = 3` the gap looked like **+0.00159**, and
+at `n = 8` it is **+0.00083**. The early estimate was optimistic, in the
+textbook way -- the first seed (42) happens to be a high draw for *both* arms.
+No conclusion should have been drawn from the three-seed number, and the
+`n = 3` figures are retained in §4c only to show the drift.
 
 Everything here is in *predictor* units on the shared normalisation. A
 predictor gain is not a biological gain; see `REPORT.md` §5.
@@ -136,12 +149,138 @@ by **0.0142**, roughly 7 pooled sigma, and best-of-N beats it by 0.0103. The
 best-of-N.
 
 **Not available:** mean expression was never swept over `eta`, so the tuned
-family has no single-property expression arm. The proposed training objective
-`J_N` itself has **never been trained on** -- every row above is an existing
-objective scored under the new metric.
+family has no single-property expression arm.
 
-**Figure:** `results/figures/expC_preference_curves.pdf` / `.png`, both panels,
+**Every row above is an existing objective scored under the new metric.** The
+proposed objective's own training results are in §4c.
+
+**Figure:** `results/figures/expC_preference_curves.pdf` / `.png`,
 bands = min-max over seed replicates (drawn only where `n > 1`).
+
+### 4c. Training the proposed objective -- new results
+
+Everything in this subsection is a **new training run**, not a re-scoring.
+
+**The objective.** The per-sample reward is the expected marginal contribution
+of `x` to a pool of `N`, averaged over preferences:
+
+    g(x) = E_alpha E_ref[ max(0, s_alpha(x) - max_j s_alpha(ref_j)) ]
+
+estimated with `M = 32` reference groups of `N - 1 = 9` drawn from the same
+batch, on a `n_alpha = 16` deterministic preference grid, then fed through the
+unchanged `w = 1 + eta * minmax_norm(g)` weighting. The method is not modified:
+only the reward changes.
+
+**This is an exact policy gradient, not a heuristic.** On an enumerated
+categorical, with reference-pool expectations summed exactly from the order
+statistics rather than sampled:
+
+    grad J_N(p) = N * grad E_p[g]
+
+to cosine `1.000000`, with norm ratio 1.9986 / 5.015 / 10.009 / 20.04 at
+`N = 2 / 5 / 10 / 20`. The residual falls as `O(1/n_alpha)` -- 1.39e-2,
+7.03e-3, 1.77e-3, 4.44e-4 at `n_alpha` 51/101/401/1601 -- confirming the only
+error is grid discretisation. Combined with the weighting identity already
+verified in Experiment 6 (`grad L = -(eta/(b-a)) * grad E_p[g]`, for any
+detached `g`), a descent step on the weighted CE loss is an ascent step on
+`J_N` itself, up to the scalar `N` that Adam's scale invariance absorbs.
+Script: `scripts/pref_gradient_check.py`; six tests pin it.
+
+**`eta` sweep** (500 steps, one seed, `J_N@10` at step 500):
+
+| `eta` | 5 | 20 | 60 | 100 | **200** | 400 | 800 |
+|---|---|---|---|---|---|---|---|
+| `J_N@10` | 0.69526 | 0.70159 | 0.70256 | 0.70374 | **0.70711** | 0.70434 | 0.70260 |
+
+The grid was extended past the original maximum because it had not saturated
+at 100; `eta = 200` is an interior optimum. Since Adam is scale invariant,
+large `eta` approaches **pure** reward weighting (the `+1` becomes negligible),
+so pure weighting is the `eta -> infinity` end of the same axis, not a separate
+method -- the pure arms are therefore included in the selection below.
+
+**Selection is symmetric.** Phase 2 chose each baseline's `eta` on *that
+objective's own* eval metric. Selecting ours on `J_N@10` while the baselines
+were tuned on something else would hand the new objective an advantage
+unrelated to the objective. `scripts/pref_eta_selection.py` therefore re-selects
+`eta` for **every** objective on `J_N@10` under one rule, and refuses to
+compare across training budgets (several early `eta` runs were later resumed to
+2,000 steps and export at their final step; four 500-step replicates --
+`bon500_eta20/60`, `hv500_eta20/100` -- were run to fill the grid without
+touching the 2,000-step results).
+
+**How much is a single-seed `eta` point worth?** Less than the gaps being
+selected on. While racing mirrored jobs across partitions to beat queue waits,
+`hv500_eta100` was run twice -- same config, same seed, different GPU -- and
+the two complete runs scored **0.70371** and **0.70617**. That 0.0025 spread
+is larger than the gap between hypervolume's best two `eta` values (0.0004)
+and larger than the headline gap below (0.00083).
+
+This is why the `eta` points in the sweep table above should not be read as
+precise, and why the two arms in contention are seeded eight deep rather than
+compared at their single-seed optima. (The duplicate run was an accident:
+`submit_sweep.sh` launched `train.py` directly without the completion guard
+that `run_batch.sh` has carried since the `hv_ref_periodic100` incident, so a
+slower mirror could overwrite a finished result. The guard is now in both
+paths, and all 102 run directories were checked for internal coherence --
+`final_metrics.json` against the last eval row of `metrics.csv` -- with no
+partial writes found. The affected runs are complete runs, just a different
+CUDA draw than first read.)
+
+**Headline, every arm's `eta` chosen on `J_N@10`, 500 steps:**
+
+| Method | `J_N@10` | seeds | worst case |
+|---|---|---|---|
+| **Preference-averaged best-of-N (ours, η=200)** | **0.70449 ± 0.00132** | 8 | **0.66524** |
+| Expected hypervolume (η=60) | 0.70366 ± 0.00116 | 8 | 0.66470 |
+| Best-of-N activity (pure weighting) | 0.70090 ± 0.00142 | 6 | 0.65165 |
+| Equal-weight scalarization (η=100) | 0.68933 ± 0.00042 | 3 | 0.65352 |
+| Mean activity (η=100) | 0.68697 ± 0.00057 | 3 | 0.64850 |
+| Base ESM2 (untrained) | 0.66176 | 1 | 0.63130 |
+
+Pairwise, unpaired Welch:
+
+| comparison | gap | `t` | `p` |
+|---|---|---|---|
+| ours vs best-of-N | **+0.00359** | 4.825 | **0.0006** |
+| hypervolume vs best-of-N | **+0.00276** | 3.880 | **0.0033** |
+| ours vs hypervolume | +0.00083 | 1.339 | 0.20 |
+
+Both pool-shaping objectives clear the single-property best-of-N decisively.
+Only the gap *between* them is in doubt.
+
+**Ours versus hypervolume, the only comparison in doubt** (8 seeds each):
+
+| statistic | value |
+|---|---|
+| gap | **+0.00083** |
+| seeds favouring ours | **7 of 8** |
+| paired `t` (by seed) | 2.621, `p = 0.034` |
+| unpaired Welch `t` | 1.339, `p = 0.20` |
+| Mann-Whitney | `p = 0.19` |
+| paired 95% CI on the gap | `[+0.00008, +0.00158]` |
+| Cohen's `d` | 0.670 |
+| seed correlation between arms | +0.745 |
+
+The paired test is the more appropriate one -- the two arms' seeds are
+genuinely correlated (+0.745), so pairing removes a real shared noise term --
+but it is also the one that reaches significance, and that asymmetry should be
+stated rather than buried. **The defensible claim is a small positive effect
+of roughly +0.0008, about 0.6 seed standard deviations.**
+
+Three further observations, all of which cut against over-claiming:
+
+1. **The gap shrank with more seeds**: +0.00159 at `n = 3`, +0.00083 at
+   `n = 8`. Seed 42 is a high draw for both arms. Had this stopped at three
+   seeds it would have reported roughly double the true effect.
+2. **It is not a diversity collapse artefact.** Ours has the *highest* joint
+   entropy of the trained arms (6.498 nats, against hypervolume 6.413 and
+   best-of-N 6.483) and the best mean expression (-0.235, against -0.260 and
+   -0.455). It is not winning by concentrating on a few good sequences.
+3. **Ours is above hypervolume at 100% of preferences**, with a stable margin,
+   and its worst case is also better (0.66524 against 0.66470). Uniform
+   dominance is a more robust pattern than the single-crossing one that
+   separates hypervolume from best-of-N -- but it is computed from
+   seed-averaged curves and is not an independent significance test.
 
 ## 5. Interpretation
 
@@ -207,22 +346,35 @@ resolve.
 
 ### 5.4 Does hypervolume already approximate the preference-averaged objective?
 
-**Empirically it is the best available proxy, and the mechanism is plausible.**
-Both objectives reward spread across the trade-off surface rather than central
-tendency, and the Pareto front is exactly the set of candidates that are
-optimal for *some* `alpha`, so improving expected hypervolume should improve
-the preference-averaged utility.
+**Yes, very nearly -- and this is now a measured result rather than a
+hypothesis.** When this section was first written, `J_N` had never been
+trained on, and the honest statement was that hypervolume was merely the best
+of the objectives we happened to try. That gap is now closed (§4c).
 
-**But this is not established, and two things argue for caution.** First, the
-average-case advantage over best-of-N is +0.0039 with `t = 2.76` at `n = 3`
-per arm (`p` around 0.06) -- suggestive, not decisive. Second, and more
-fundamentally, `J_N` has never been trained on, so the real question --
-*does optimising `J_N` directly beat optimising hypervolume?* -- is untouched.
-Hypervolume being the best of the objectives we happened to try is weak
-evidence that it is near-optimal. The honest statement is that **`J_N` is a
-newly proposed training objective with no training results yet**, and the
-retrospective finding is that hypervolume is a good proxy among existing
-options.
+Training `J_N` directly -- with a weighting that is provably an exact ascent
+direction on `J_N`, and with `eta` selected under the same rule as every
+baseline -- beats hypervolume by **+0.00083** at 8 seeds per arm, about 0.6
+seed standard deviations (paired `p = 0.034`, unpaired `p = 0.20`).
+
+The interpretation worth taking seriously is **not** "the new objective wins".
+It is that **hypervolume captures almost all of what `J_N` targets**. The
+mechanism proposed here originally survives the test: both objectives reward
+spread across the trade-off surface rather than central tendency, and the
+Pareto front is exactly the set of candidates optimal for *some* `alpha`, so
+improving expected hypervolume improves preference-averaged utility nearly as
+efficiently as optimising it directly. A practitioner already using a
+hypervolume objective is leaving very little on the table.
+
+Two caveats in the other direction, so this is not read as a null result:
+
+* The effect is small but **consistent in sign** -- 7 of 8 seeds, uniform
+  across all preferences, and better in the worst case too.
+* Both arms were tuned over `eta` on a single seed each, which adds selection
+  noise to *both* and plausibly understates a small true effect in either
+  direction.
+
+What would settle it is a larger seed budget or a longer training horizon, not
+a cleverer analysis of these runs; see §7.
 
 ### 5.5 How much is lost when preferences differ from the training objective?
 
@@ -317,39 +469,60 @@ robustness also disagree: hypervolume's lead on the average is marginal
 
 ## 6. Limitations
 
-* **Retrospective only.** The proposed objective `J_N` has not been trained on.
-  Everything here scores existing generators under a new metric. All
-  interpretation in §5.4 about whether hypervolume is *near-optimal* is
-  hypothesis, explicitly not a result.
+* **Retrospective and prospective parts are separate.** §§1-5 score existing
+  generators under a new metric and train nothing. §4c is the only section
+  with new training runs. Conclusions drawn from one are not transferred to
+  the other without saying so.
+* **The headline margin is small and only marginally significant.** Ours beats
+  hypervolume by +0.00083 at `n = 8`: paired `p = 0.034`, but unpaired
+  `p = 0.20` and Mann-Whitney `p = 0.19`. The paired test is defensible (seed
+  correlation +0.745) yet it is also the only one that clears 0.05. This is
+  reported as a small positive effect, not a demonstrated superiority.
+* **The three-seed estimate was nearly double the eight-seed one** (+0.00159
+  against +0.00083). Any future arm added to this table needs a comparable
+  seed budget before being ranked.
 * **Budget families, not a single comparison.** 4a is 1,000 steps at `eta = 1`;
   4b is 500 steps at tuned `eta`. Families are internally matched and must not
   be compared across. The 2,000-step runs are excluded from both.
-* **Seeds.** Three for all four trained arms in the tuned family; the matched
-  family still has one seed for scalarization, mean expression and
-  hypervolume. The hypervolume-vs-best-of-N average comparison rests on
+* **Seeds.** Eight each for ours and hypervolume in the `J_N`-selected family;
+  three for scalarization and mean activity; the matched family still has one
+  seed for scalarization, mean expression and hypervolume. The hypervolume-vs-best-of-N average comparison rests on
   `n = 3` per arm and is only `p` around 0.06 -- it is the one comparison in
   4b that three seeds do not settle.
 * **One preference model.** Linear scalarization. Non-uniform `alpha` priors
   are now tested (§5.7) and do reorder the top two in one case; other
   preference families (Chebyshev scalarization, more than two properties)
   remain untested and could reorder these methods further.
+* **One training length.** Every arm in §4c is 500 steps. Training longer
+  changes `J_N` materially -- the 2,000-step `hv_eta60` reaches 0.70706, above
+  every 500-step arm here -- so the ranking is established at one budget only,
+  and whether it survives at 2,000 steps is untested.
 * **One landscape, one predictor fold.** Fold-0 predictions throughout.
 * **Predictor units.** Held-out experimental labels were not used anywhere in
   this experiment, for scoring or for checkpoint selection.
 
 ## 7. Recommended follow-ups
 
-1. **Train on `J_N` directly.** This is the experiment that converts §5.4 from
-   hypothesis to result. `J_N` is differentiable in the categorical law by the
-   same argument `scripts/tabular_optimizers.py` already uses for
-   `exact_expected_max`, so a marginal-reward form should be straightforward.
-2. ~~Seed the two single-seed tuned arms.~~ **Done.** Scalarization and mean
+1. ~~Train on `J_N` directly.~~ **Done, see §4c.** The marginal-reward form
+   turned out to be an *exact* ascent direction (`grad J_N = N * grad E_p[g]`),
+   not the approximation anticipated here. Result: +0.00083 over hypervolume
+   at `n = 8`, paired `p = 0.034`.
+2. **Settle the ours-versus-hypervolume margin.** It is the one comparison
+   these runs leave open: significant paired, not significant unpaired, at
+   `n = 8`. Roughly 25-30 seeds per arm would resolve an effect this size
+   unpaired, and that is ~4 min of compute per run. This is the single highest
+   value follow-up and it is cheap.
+3. **Repeat §4c at 2,000 steps.** Every arm there is 500 steps, and training
+   length moves `J_N` by more than the gap being measured (2,000-step
+   `hv_eta60` reaches 0.70706). A ranking that holds at one budget may not
+   hold at another -- Experiment 1 already produced exactly that surprise.
+4. ~~Seed the two single-seed tuned arms.~~ **Done.** Scalarization and mean
    activity now have three seeds each; both are far tighter (std 0.0004,
    0.0006) than the distribution-dependent objectives, and the gaps below
    best-of-N are decisive.
-3. **Sweep mean expression over `eta`**, closing the one gap in the tuned
+5. **Sweep mean expression over `eta`**, closing the one gap in the tuned
    family.
-4. ~~Non-uniform preference priors.~~ **Done, see §5.7.** The prediction held:
+6. ~~Non-uniform preference priors.~~ **Done, see §5.7.** The prediction held:
    concentrating users near `alpha = 0.5` shrinks the hypervolume margin to
    +0.0017, below the seed sigma.
 
@@ -359,16 +532,35 @@ robustness also disagree: hypervolume's lead on the average is marginal
 # Retrospective evaluation (CPU only, ~1 min; no model is loaded)
 ./env/bin/python scripts/preference_eval.py --N 10 --out results/preference
 
-# Primary figure, both families
+# eta selected on J_N@10 for every objective under one rule (CPU only)
+./env/bin/python scripts/pref_eta_selection.py
+
+# The gradient identity, enumerated exactly (CPU only, seconds)
+./env/bin/python scripts/pref_gradient_check.py --K 8 --N 2 5 10 20 --trials 4
+
+# Primary figure
 ./env/bin/python plot_ablations.py preference \
     --preference results/preference/preference_curves.json \
+    --families matched oracle_eta \
     --stem expC_preference_curves
 
 # Validation
 ./env/bin/python -m pytest tests/test_preference.py -q
 ```
 
+Training the proposed objective (GPU; 500 steps is about 4 min on one H200):
+
+```bash
+STEPS=500 bash scripts/submit_sweep.sh configs/sweep/pref_eta200.yaml
+# seed replicates
+for s in 43 44 45 46 47 48 49; do
+    STEPS=500 SEED=$s bash scripts/submit_sweep.sh configs/sweep/pref_eta200.yaml
+done
+```
+
 Outputs: `results/preference/preference_curves.json` (full curves, per-seed,
 budgets, regret, complementarity, grid convergence),
-`results/preference/table_preference.csv` (the tables above, machine-readable),
+`results/preference/table_preference.csv` and
+`results/preference/table_eta_selection_jn.csv` (machine-readable),
+`results/pref_gradient_check.json`,
 `results/figures/expC_preference_curves.{pdf,png}`.
