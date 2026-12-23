@@ -261,7 +261,42 @@ value (+0.0045) despite being competitive on the average. Its pool is less
 complementary in trade-off terms -- consistent with the specialisation in §5.3,
 and a second, independent signature of the same thing.
 
-### 5.7 No method dominates everywhere
+### 5.7 Does the result depend on assuming uniform preferences?
+
+The objective specifies `alpha ~ Uniform(0,1)`. That is an assumption about
+downstream users, so it is worth asking whether the ranking survives other
+preference priors. This is a pure re-weighting of curves already computed --
+no model, no extra evaluation -- using Beta densities:
+
+| Method | uniform | centred Beta(5,5) | expression-leaning Beta(2,5) | activity-leaning Beta(5,2) | polarised Beta(0.5,0.5) |
+|---|---|---|---|---|---|
+| Expected hypervolume (η=60) | **0.7035** | **0.6978** | **0.6764** | 0.7279 | **0.7073** |
+| Best-of-N activity (η=100) | 0.6996 | 0.6961 | 0.6696 | **0.7280** | 0.7020 |
+| Equal-weight scalarization (η=100) | 0.6890 | 0.6834 | 0.6630 | 0.7125 | 0.6924 |
+| Mean activity (η=100) | 0.6865 | 0.6808 | 0.6596 | 0.7110 | 0.6899 |
+| Base ESM2 (untrained) | 0.6618 | 0.6570 | 0.6404 | 0.6811 | 0.6648 |
+
+Hypervolume leads under four of the five priors, and the exceptions are
+informative rather than incidental:
+
+* Under an **activity-leaning** prior the two methods are a **dead tie**
+  (0.7280 vs 0.7279, a gap of 0.0001). If you already know users will lean
+  toward activity, training for activity directly is just as good -- which is
+  what it should be.
+* Under a **centred** prior the hypervolume margin falls to **+0.0017, below
+  the 0.0020 seed sigma**. Concentrating users near `alpha = 0.5` removes the
+  advantage, because that is exactly where the curves nearly touch (§5.3).
+* The margin is **largest** under the polarised and expression-leaning priors
+  (+0.0052, +0.0067), i.e. precisely when users are spread out or lean the way
+  the activity-trained generator does not.
+
+So the sharper claim is not "hypervolume is better" but **"hypervolume is
+better the less you know about downstream preferences, and ties when you know
+them."** That is a more useful statement for the framework and it is what the
+data support. It also means the headline advantage is contingent on the
+uniform assumption in a way the specified objective alone does not reveal.
+
+### 5.8 No method dominates everywhere
 
 As the brief anticipated. Best-of-N activity holds `alpha = 0.75` and
 `alpha = 1`; hypervolume holds `alpha <= 0.68`; in the matched family
@@ -282,9 +317,10 @@ robustness also disagree: hypervolume's lead on the average is marginal
 * **Seeds.** Three for hypervolume and best-of-N in the tuned family, one for
   scalarization and mean activity. The hypervolume-vs-best-of-N average
   comparison rests on `n = 3` per arm and is only `p` around 0.06.
-* **One preference model.** Linear scalarization with `alpha ~ U(0,1)`. Other
-  preference families (Chebyshev scalarization, non-uniform `alpha`, more than
-  two properties) are untested and could reorder these methods.
+* **One preference model.** Linear scalarization. Non-uniform `alpha` priors
+  are now tested (§5.7) and do reorder the top two in one case; other
+  preference families (Chebyshev scalarization, more than two properties)
+  remain untested and could reorder these methods further.
 * **One landscape, one predictor fold.** Fold-0 predictions throughout.
 * **Predictor units.** Held-out experimental labels were not used anywhere in
   this experiment, for scoring or for checkpoint selection.
@@ -299,9 +335,9 @@ robustness also disagree: hypervolume's lead on the average is marginal
    error bars.
 3. **Sweep mean expression over `eta`**, closing the one gap in the tuned
    family.
-4. **Non-uniform preference priors.** If downstream users concentrate near
-   `alpha = 0.5`, the hypervolume advantage should shrink -- the curves nearly
-   touch there. That is a cheap re-weighting of existing curves.
+4. ~~Non-uniform preference priors.~~ **Done, see §5.7.** The prediction held:
+   concentrating users near `alpha = 0.5` shrinks the hypervolume margin to
+   +0.0017, below the seed sigma.
 
 ## 8. Reproducing this
 

@@ -161,6 +161,41 @@ def complementarity(probs, rewards_normalized, N: int, n_alpha: int) -> dict:
     return out
 
 
+# Sensitivity analysis beyond the specified objective. The experiment defines
+# J_N under alpha ~ Uniform(0,1); these re-weightings ask whether the ranking
+# depends on that choice. They are a pure re-weighting of curves already
+# computed -- no model, no extra evaluation.
+PRIORS = {
+    "uniform":          (1.0, 1.0),   # the specified objective
+    "centred":          (5.0, 5.0),   # users mostly want a balance
+    "expression_leaning": (2.0, 5.0),
+    "activity_leaning": (5.0, 2.0),
+    "polarised":        (0.5, 0.5),   # users mostly want one property or other
+}
+
+
+def beta_weights(alphas: torch.Tensor, a: float, b: float) -> torch.Tensor:
+    """Unnormalised Beta(a, b) density on the preference grid.
+
+    Beta(0.5, 0.5) diverges at the endpoints, so the density is evaluated on
+    the open interval and the endpoints are clipped inward by half a grid step.
+    The weights are renormalised by their own trapezoid integral, which makes
+    the result a proper weighted average regardless of the clipping.
+    """
+    x = alphas.clone()
+    if alphas.numel() > 1:
+        h = float(alphas[1] - alphas[0])
+        x = x.clamp(min=h / 2, max=1.0 - h / 2)
+    return x.pow(a - 1.0) * (1.0 - x).pow(b - 1.0)
+
+
+def prior_weighted_J(alphas: torch.Tensor, curve: torch.Tensor,
+                     a: float, b: float) -> float:
+    w = beta_weights(alphas, a, b)
+    return float(torch.trapezoid(w * curve, alphas)
+                 / torch.trapezoid(w, alphas))
+
+
 def run_family(name, spec, N, n_alpha, n_budgets):
     print(f"\n=== family: {name} ===")
     methods, rows = [], []
@@ -243,6 +278,10 @@ def main():
                 m["regret"] = {"mean": float(reg.mean()),
                                "max": float(reg[i]),
                                "max_at_alpha": float(al[i])}
+            for m in methods:
+                cur_m = cur[m["label"]]
+                m["priors"] = {k: prior_weighted_J(al, cur_m, *ab)
+                               for k, ab in PRIORS.items()}
         payload["families"][fam] = {"methods": methods}
         all_rows += rows
 
