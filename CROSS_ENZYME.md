@@ -1,8 +1,8 @@
 # Phase 4 — Cross-Enzyme Generalization
 
-**Status: both primary comparisons are complete on all six targets.**
-Seed replicates for the five new targets were still running when this was
-written; every table below marks how many seeds stand behind each number.
+**Status: both primary comparisons are complete on all six targets, with
+three training seeds per target and method.** Every table marks how many
+seeds stand behind each number.
 
 Two questions were asked, and both have the same answer on every enzyme:
 
@@ -75,8 +75,11 @@ cost is that no new target sits at its own optimum — so these are *lower*
 bounds on each method's achievable performance, measured under one fixed
 transferred setting.
 
-CP2C9 (L=490), HXK4 (L=465) and SRC (L=536) exceed 80 GB at batch 256 and were
-run with gradient accumulation. This does not change the method: the batchwise
+CP2C9 (L=490), HXK4 (L=465), SRC (L=536) and PTEN (L=403) exceed or sit at
+the 80 GB limit at batch 256 and were run with gradient accumulation. (PTEN's
+seed-42 run predates that change and used a single 256 chunk; the two are
+equivalent up to float32 accumulation rounding, which `train.py` measures at
+relative L2 3e-7.) This does not change the method: the batchwise
 min-max weights are computed on the full batch of 256 first, and each
 microbatch then contributes `(w·ce).sum()/B`, which is the full-batch mean
 exactly.
@@ -91,29 +94,29 @@ reproduces Phase 1's OXDA numbers to all 16 digits.
 
 ### Experiment A — expected best-of-10 activity
 
-| Target | Base | Mean reward | Best-of-N |
-|---|---|---|---|
-| OXDA_RHOTO *(dev)* | 0.7175 | 0.7546 | **0.7744** |
-| CP2C9_HUMAN | 0.8299 | 0.8493 | **0.8691** |
-| HXK4_HUMAN | 0.6729 | 0.7012 | **0.7210** |
-| PTEN_HUMAN | 0.8362 | 0.8647 | **0.8940** |
-| VKOR1_HUMAN | 0.7718 | 0.8116 | **0.8291** |
-| SRC_HUMAN | 0.6871 | 0.7048 | **0.7389** |
-| **Average rank** | 3.00 | 2.00 | **1.00** |
-| **Wins (all / excl. OXDA)** | 0/6, 0/5 | 0/6, 0/5 | **6/6, 5/5** |
+| Target | Base | Mean reward | Best-of-N | seeds |
+|---|---|---|---|---|
+| OXDA_RHOTO *(dev)* | 0.7175 | 0.7546 ± 0.0013 | **0.7744 ± 0.0020** | 1/3/3 |
+| CP2C9_HUMAN | 0.8299 | 0.8472 ± 0.0029 | **0.8687 ± 0.0016** | 1/3/3 |
+| HXK4_HUMAN | 0.6729 | 0.6993 ± 0.0038 | **0.7224 ± 0.0021** | 1/3/3 |
+| PTEN_HUMAN | 0.8362 | 0.8628 ± 0.0020 | **0.8951 ± 0.0026** | 1/3/3 |
+| VKOR1_HUMAN | 0.7718 | 0.8090 ± 0.0068 | **0.8280 ± 0.0011** | 1/3/3 |
+| SRC_HUMAN | 0.6871 | 0.7082 ± 0.0038 | **0.7408 ± 0.0028** | 1/3/3 |
+| **Average rank** | 3.00 | 2.00 | **1.00** | |
+| **Wins (all / excl. OXDA)** | 0/6, 0/5 | 0/6, 0/5 | **6/6, 5/5** | |
 
 ### Experiment B — exact expected hypervolume@10
 
-| Target | Base | Scalarization | Hypervolume |
-|---|---|---|---|
-| OXDA_RHOTO *(dev)* | 0.4510 | 0.4892 | **0.5099** |
-| CP2C9_HUMAN | 0.6869 | 0.7096 | **0.7434** |
-| HXK4_HUMAN | 0.5229 | 0.5696 | **0.6012** |
-| PTEN_HUMAN | 0.6491 | 0.6975 | **0.7526** |
-| VKOR1_HUMAN | 0.5771 | 0.6449 | **0.6701** |
-| SRC_HUMAN | 0.4800 | 0.5083 | **0.5498** |
-| **Average rank** | 3.00 | 2.00 | **1.00** |
-| **Wins (all / excl. OXDA)** | 0/6, 0/5 | 0/6, 0/5 | **6/6, 5/5** |
+| Target | Base | Scalarization | Hypervolume | seeds |
+|---|---|---|---|---|
+| OXDA_RHOTO *(dev)* | 0.4510 | 0.4892 ± 0.0004 | **0.5099 ± 0.0018** | 1/3/8 |
+| CP2C9_HUMAN | 0.6869 | 0.7132 ± 0.0037 | **0.7442 ± 0.0026** | 1/3/3 |
+| HXK4_HUMAN | 0.5229 | 0.5682 ± 0.0016 | **0.6004 ± 0.0024** | 1/3/3 |
+| PTEN_HUMAN | 0.6491 | 0.7026 ± 0.0045 | **0.7515 ± 0.0012** | 1/3/3 |
+| VKOR1_HUMAN | 0.5771 | 0.6506 ± 0.0050 | **0.6707 ± 0.0008** | 1/3/3 |
+| SRC_HUMAN | 0.4800 | 0.5112 ± 0.0033 | **0.5525 ± 0.0039** | 1/3/3 |
+| **Average rank** | 3.00 | 2.00 | **1.00** | |
+| **Wins (all / excl. OXDA)** | 0/6, 0/5 | 0/6, 0/5 | **6/6, 5/5** | |
 
 **Sensitivity to individual targets.** `aggregate_statistics.csv` also
 reports every leave-one-target-out subset. In all twelve of them (six
@@ -126,15 +129,23 @@ no shared unit. Aggregates are ranks and win counts only, and enzymes, not
 seeds, are the independent unit. Both tables are reported with and without the
 development target; removing OXDA changes nothing.
 
-The ordering is not merely unanimous but large relative to run-to-run noise.
-On the development target, where 3–8 seeds are available, the seed standard
-deviation is 0.0013–0.0021 on best-of-10 and 0.0002–0.0021 on hypervolume@10.
-The gains that produce the ordering above are 0.017–0.034 (best-of-N over mean
-reward) and 0.021–0.055 (hypervolume over scalarization) — roughly 8× to 25×
-that spread. Seed replicates for the five new targets were still running when
-this was written; the per-target numbers above are single-seed (seed 42) for
-those targets, so their individual margins are not yet backed by a per-target
-variance estimate.
+The ordering is not merely unanimous but large relative to run-to-run noise,
+and this now rests on a per-target variance estimate rather than one borrowed
+from the development target. Each margin, in pooled standard deviations of
+its own target's seeds:
+
+| Target | A: best-of-N over mean reward | B: hypervolume over scalarization |
+|---|---|---|
+| OXDA_RHOTO *(dev)* | +0.0198 (11.7σ) | +0.0208 (16.4σ) |
+| CP2C9_HUMAN | +0.0215 (9.1σ) | +0.0310 (9.6σ) |
+| HXK4_HUMAN | +0.0231 (7.6σ) | +0.0322 (15.7σ) |
+| PTEN_HUMAN | +0.0323 (13.8σ) | +0.0488 (14.8σ) |
+| VKOR1_HUMAN | +0.0190 (3.9σ) | +0.0201 (5.6σ) |
+| SRC_HUMAN | +0.0326 (9.9σ) | +0.0413 (11.5σ) |
+
+The weakest separation is VKOR1 — the smallest dataset, with the weakest
+activity predictor and the least measurement coverage — and even there the
+margin is roughly four to six standard deviations.
 
 ## 5. What these numbers are, and what they are not
 
@@ -230,7 +241,7 @@ into either.
 ./env/bin/python scripts/cross_enzyme/verify_tables.py
 ```
 
-`verify_tables.py` currently runs **190 checks, all passing**. It does not
+`verify_tables.py` currently runs **262 checks, all passing**. It does not
 simply re-run `run_tables.py` — that would only prove determinism. Each check
 reaches the same number by a different route: the exact order-statistic
 `E[max]` and the exact survival-grid `E[HV@10]` are each compared against a
