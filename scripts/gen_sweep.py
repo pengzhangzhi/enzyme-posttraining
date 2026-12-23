@@ -16,6 +16,9 @@ OBJ = {
     "bon": dict(objective="best_of_n", comment="best-of-10 activity"),
     "hv": dict(objective="hypervolume", comment="expected hypervolume",
                extra={"reference_point": [0.0, 0.0]}),
+    "pref": dict(objective="preference_best_of_n",
+                 comment="preference-averaged best-of-10",
+                 extra={"n_alpha": 16}),
 }
 # Defaults for the knobs we sweep; anything not overridden falls through to
 # configs/default.yaml.

@@ -117,13 +117,23 @@ same pools.
 
 ### 4b. Each objective at its tuned `eta`
 
-| Method | α=0 | α=0.25 | α=0.5 | α=0.75 | α=1 | **Average J** | Worst | @α | Regret mean/max | Option value |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Expected hypervolume (η=60) | **0.6746** | **0.6712** | **0.6985** | 0.7345 | 0.7746 | **0.7035 ± 0.0020** | **0.6670** | 0.14 | **0.0003 / 0.0015** | +0.0073 |
-| Best-of-N activity (η=100) | 0.6495 | 0.6637 | 0.6965 | **0.7346** | **0.7765** | **0.6996 ± 0.0013** | 0.6494 | 0.02 | 0.0042 / 0.0226 | +0.0045 |
-| Equal-weight scalarization (η=100) | 0.6555 | 0.6563 | 0.6816 | 0.7168 | 0.7561 | **0.6890** | 0.6520 | 0.12 | 0.0148 / 0.0183 | +0.0073 |
-| Mean activity (η=100) | 0.6492 | 0.6530 | 0.6790 | 0.7154 | 0.7561 | **0.6865** | 0.6477 | 0.09 | 0.0173 / 0.0223 | +0.0075 |
-| Base ESM2 (untrained) | 0.6358 | 0.6348 | 0.6555 | 0.6845 | 0.7175 | **0.6618** | 0.6313 | 0.13 | 0.0420 / 0.0569 | +0.0063 |
+| Method | α=0 | α=0.25 | α=0.5 | α=0.75 | α=1 | **Average J** | Worst | @α | Regret mean/max | Option value | n |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Expected hypervolume (η=60) | **0.6746** | **0.6712** | **0.6985** | 0.7345 | 0.7746 | **0.7035 ± 0.0020** | **0.6670** | 0.14 | **0.0003 / 0.0015** | +0.0073 | 3 |
+| Best-of-N activity (η=100) | 0.6495 | 0.6637 | 0.6965 | **0.7346** | **0.7765** | **0.6996 ± 0.0013** | 0.6494 | 0.02 | 0.0042 / 0.0226 | +0.0045 | 3 |
+| Equal-weight scalarization (η=100) | 0.6555 | 0.6563 | 0.6816 | 0.7168 | 0.7561 | **0.6893 ± 0.0004** | 0.6520 | 0.12 | 0.0145 / 0.0198 | +0.0073 | 3 |
+| Mean activity (η=100) | 0.6492 | 0.6530 | 0.6790 | 0.7154 | 0.7561 | **0.6870 ± 0.0006** | 0.6477 | 0.09 | 0.0168 / 0.0220 | +0.0075 | 3 |
+| Base ESM2 (untrained) | 0.6358 | 0.6348 | 0.6555 | 0.6845 | 0.7175 | **0.6618** | 0.6313 | 0.13 | 0.0420 / 0.0569 | +0.0063 | 1 |
+
+Four of the five arms now carry three seeds. The two that were added
+(scalarization and mean activity) turn out to be **far more reproducible**
+than the two distribution-dependent objectives -- std 0.0004 and 0.0006
+against 0.0020 and 0.0013. That is not surprising in hindsight: their rewards
+do not depend on the sampled batch, so they carry no reference-group noise.
+It does mean the gaps below them are decisive. Hypervolume beats scalarization
+by **0.0142**, roughly 7 pooled sigma, and best-of-N beats it by 0.0103. The
+**only** marginal comparison left in this table is hypervolume versus
+best-of-N.
 
 **Not available:** mean expression was never swept over `eta`, so the tuned
 family has no single-property expression arm. The proposed training objective
@@ -314,9 +324,11 @@ robustness also disagree: hypervolume's lead on the average is marginal
 * **Budget families, not a single comparison.** 4a is 1,000 steps at `eta = 1`;
   4b is 500 steps at tuned `eta`. Families are internally matched and must not
   be compared across. The 2,000-step runs are excluded from both.
-* **Seeds.** Three for hypervolume and best-of-N in the tuned family, one for
-  scalarization and mean activity. The hypervolume-vs-best-of-N average
-  comparison rests on `n = 3` per arm and is only `p` around 0.06.
+* **Seeds.** Three for all four trained arms in the tuned family; the matched
+  family still has one seed for scalarization, mean expression and
+  hypervolume. The hypervolume-vs-best-of-N average comparison rests on
+  `n = 3` per arm and is only `p` around 0.06 -- it is the one comparison in
+  4b that three seeds do not settle.
 * **One preference model.** Linear scalarization. Non-uniform `alpha` priors
   are now tested (§5.7) and do reorder the top two in one case; other
   preference families (Chebyshev scalarization, more than two properties)
@@ -331,8 +343,10 @@ robustness also disagree: hypervolume's lead on the average is marginal
    hypothesis to result. `J_N` is differentiable in the categorical law by the
    same argument `scripts/tabular_optimizers.py` already uses for
    `exact_expected_max`, so a marginal-reward form should be straightforward.
-2. **Seed the two single-seed tuned arms**, so the whole tuned family carries
-   error bars.
+2. ~~Seed the two single-seed tuned arms.~~ **Done.** Scalarization and mean
+   activity now have three seeds each; both are far tighter (std 0.0004,
+   0.0006) than the distribution-dependent objectives, and the gaps below
+   best-of-N are decisive.
 3. **Sweep mean expression over `eta`**, closing the one gap in the tuned
    family.
 4. ~~Non-uniform preference priors.~~ **Done, see §5.7.** The prediction held:

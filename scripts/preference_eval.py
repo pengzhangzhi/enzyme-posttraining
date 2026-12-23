@@ -62,8 +62,10 @@ MATCHED = [
 
 TUNED = [
     ("base_esm2",      "full_base_esm2",   "Base ESM2 (untrained)",            []),
-    ("mean_activity",  "meanact_eta100",   "Mean activity (eta=100)",          []),
-    ("scalarized",     "scal_eta100",      "Equal-weight scalarization (eta=100)", []),
+    ("mean_activity",  "meanact_eta100",   "Mean activity (eta=100)",
+     ["meanact_eta100_seed43", "meanact_eta100_seed44"]),
+    ("scalarized",     "scal_eta100",      "Equal-weight scalarization (eta=100)",
+     ["scal_eta100_seed43", "scal_eta100_seed44"]),
     ("best_of_n",      "bon_eta100_seed42", "Best-of-N activity (eta=100)",
      ["bon_eta100_seed43", "bon_eta100_seed44"]),
     ("hypervolume",    "hv_eta60_seed42",  "Expected hypervolume (eta=60)",

@@ -58,6 +58,7 @@ class Config:
     N: int = 10                       # downstream screening budget
     M: int = 32                       # reference groups
     alpha: float = 0.5                # scalarization weight
+    n_alpha: int = 16                 # preference grid for preference_best_of_n
     reference_point: tuple = (0.0, 0.0)
 
     # ablations (defaults reproduce the original algorithm exactly)
@@ -199,6 +200,7 @@ def train_step(
             rewards_n, objective=cfg.objective, N=cfg.N, M=cfg.M,
             alpha=cfg.alpha, reference_point=tuple(cfg.reference_point),
             generator=rng, reference_rewards=reference_rewards,
+            n_alpha=cfg.n_alpha,
         )
         gn_logged = minmax_norm(g)
         weights = reward_weights(g, cfg)

@@ -215,3 +215,97 @@ def test_rejects_bad_arguments():
         metrics.preference_averaged_best_of_n(p, r, N=0)
     with pytest.raises(ValueError):
         metrics.preference_grid(1)
+
+
+# ------------------------------------- the training objective (Experiment C)
+
+def _pref_g(r, **kw):
+    import objectives
+    kw.setdefault("generator", torch.Generator().manual_seed(0))
+    return objectives.preference_best_of_n_reward(r, **kw)
+
+
+def test_training_reward_n1_is_equal_weight_scalarization():
+    """`N = 1` leaves no selection, so the marginal reward is `E_alpha[s_alpha]`
+    = the equal-weight scalarisation -- the training-time counterpart of the
+    evaluation identity above."""
+    r = torch.rand(64, 2, dtype=torch.float64, generator=torch.Generator().manual_seed(2))
+    g = _pref_g(r, N=1)
+    assert torch.allclose(g, 0.5 * r[:, 0] + 0.5 * r[:, 1], atol=1e-12)
+
+
+def test_training_reward_reduces_to_best_of_n_when_properties_coincide():
+    """If both properties are the same column, every `s_alpha` is that column
+    and the objective must collapse onto the existing best-of-N reward --
+    with the *same* reference draws, so this is an exact equality."""
+    import objectives
+    r = torch.rand(48, 2, dtype=torch.float64, generator=torch.Generator().manual_seed(3))
+    same = torch.stack([r[:, 0], r[:, 0]], dim=1)
+    a = objectives.preference_best_of_n_reward(
+        same, N=10, M=16, generator=torch.Generator().manual_seed(11))
+    b = objectives.best_of_n_reward(
+        r[:, 0], N=10, M=16, generator=torch.Generator().manual_seed(11))
+    assert torch.allclose(a, b, atol=1e-12)
+
+
+def test_training_reward_is_non_negative_and_sparse():
+    """It is an improvement over a reference maximum, so it is clamped at 0 and
+    most samples should earn nothing -- the signature every best-of-N style
+    reward in this project shares."""
+    r = torch.rand(256, 2, dtype=torch.float64, generator=torch.Generator().manual_seed(4))
+    g = _pref_g(r, N=10, M=32)
+    assert bool((g >= 0).all())
+    assert 0.1 < float((g == 0).double().mean()) < 0.95
+
+
+def test_training_reward_matches_a_direct_alpha_loop():
+    """The vectorised preference axis must equal averaging `best_of_n_reward`
+    over the same grid with the same reference groups."""
+    import objectives
+    r = torch.rand(40, 2, dtype=torch.float64, generator=torch.Generator().manual_seed(5))
+    A, N, M = 8, 10, 16
+    got = objectives.preference_best_of_n_reward(
+        r, N=N, M=M, n_alpha=A, generator=torch.Generator().manual_seed(21))
+
+    idx = objectives.sample_reference_indices(
+        r.shape[0], M, N - 1, exclude_self=True, pool_size=r.shape[0],
+        device=r.device, generator=torch.Generator().manual_seed(21))
+    acc = torch.zeros(r.shape[0], dtype=torch.float64)
+    for a in torch.linspace(0.0, 1.0, A, dtype=torch.float64):
+        s = a * r[:, 0] + (1.0 - a) * r[:, 1]
+        acc += (s[:, None] - s[idx].max(dim=-1).values).clamp(min=0).mean(-1)
+    assert torch.allclose(got, acc / A, atol=1e-12)
+
+
+def test_training_reward_honours_a_fixed_reference_pool():
+    """A fixed reference pool must actually be used instead of the batch."""
+    import objectives
+    r = torch.rand(32, 2, dtype=torch.float64, generator=torch.Generator().manual_seed(6))
+    weak = torch.zeros(64, 2, dtype=torch.float64)      # every reference is 0
+    g = objectives.preference_best_of_n_reward(
+        r, N=10, M=8, reference_rewards=weak,
+        generator=torch.Generator().manual_seed(1))
+    # Against an all-zero reference every sample improves by its own s_alpha.
+    want = _pref_g(r, N=1)
+    assert torch.allclose(g, want, atol=1e-12)
+
+
+def test_training_reward_registered_and_dispatched():
+    import objectives
+    assert "preference_best_of_n" in objectives.OBJECTIVES
+    r = torch.rand(32, 2, dtype=torch.float64, generator=torch.Generator().manual_seed(8))
+    a = objectives.marginal_reward(
+        r, "preference_best_of_n", N=10, M=8,
+        generator=torch.Generator().manual_seed(9))
+    b = objectives.preference_best_of_n_reward(
+        r, N=10, M=8, generator=torch.Generator().manual_seed(9))
+    assert torch.allclose(a, b, atol=1e-12)
+
+
+def test_training_reward_rejects_bad_arguments():
+    import objectives
+    r = torch.rand(8, 2, dtype=torch.float64)
+    with pytest.raises(ValueError):
+        objectives.preference_best_of_n_reward(r, N=0)
+    with pytest.raises(ValueError):
+        objectives.preference_best_of_n_reward(r, n_alpha=0)

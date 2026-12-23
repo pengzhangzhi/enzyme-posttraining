@@ -144,6 +144,18 @@ def evaluate_generator(
             for N, v in exact.items():
                 out[f"exact_expected_hypervolume_N{N}"] = v
 
+    # Preference-averaged best-of-N (Experiment C). Exact, like the rest: the
+    # curve is evaluated on the same enumerated law, so this is the selection
+    # metric for the preference objective and a free diagnostic for every
+    # other run.
+    for N in n_values:
+        pref = M.preference_averaged_best_of_n(probs, rew_n, N=N, n_alpha=101)
+        out[f"preference_averaged_best_of_n_N{N}"] = pref[
+            "preference_averaged_best_of_n"]
+        if N == 10:
+            out["preference_worst_case_utility"] = pref["worst_case_utility"]
+            out["preference_worst_case_alpha"] = pref["worst_case_alpha"]
+
     # 9.6 diversity
     out.update(M.entropy_metrics(probs_cond))
     for N in (10, 100):

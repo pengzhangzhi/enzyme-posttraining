@@ -29,6 +29,7 @@ __all__ = [
     "sample_reference_indices",
     "mean_reward",
     "best_of_n_reward",
+    "preference_best_of_n_reward",
     "scalarized_reward",
     "hypervolume_2d",
     "hypervolume_reward",
@@ -260,7 +261,82 @@ OBJECTIVES = (
     "best_of_n",
     "scalarized",
     "hypervolume",
+    "preference_best_of_n",
 )
+
+
+
+# --------------------------------------------------------------------------
+# 6.5  Preference-averaged best-of-N (Experiment C's training objective)
+# --------------------------------------------------------------------------
+
+
+def preference_best_of_n_reward(
+    rewards_normalized: torch.Tensor,
+    N: int = 10,
+    M: int = 32,
+    n_alpha: int = 16,
+    generator: torch.Generator | None = None,
+    reference_rewards: torch.Tensor | None = None,
+) -> torch.Tensor:
+    """Marginal reward for `J_N(p) = E_{alpha~U(0,1)} E[max_i s_alpha(X_i)]`.
+
+    A sample's marginal contribution is its best-of-N improvement over a
+    reference group, averaged over the unknown downstream preference:
+
+        g(x) = E_alpha[ max(0, s_alpha(x) - max s_alpha(reference of N-1)) ]
+
+    where `s_alpha = alpha * activity + (1 - alpha) * expression` on the fixed
+    normalised scale. This is exactly `best_of_n_reward` with an extra
+    preference axis, and it reduces to it when both properties coincide.
+
+    Two deliberate choices:
+
+    * The preference grid is **deterministic and uniform** on [0, 1], not
+      sampled. `alpha` is uncertainty to average over, not a source of
+      exploration, so sampling it would only add variance to an expectation we
+      can take in closed form over the grid. `n_alpha = 16` matches the
+      trapezoid error on these landscapes to well below batch noise.
+    * The **same reference groups are reused across preferences** (common
+      random numbers). The quantity is a difference across alpha of the same
+      pool, so sharing the draws removes the dominant variance term and costs
+      nothing -- the reference pool is not itself preference-dependent.
+
+    `N = 1` reduces to `E_alpha[s_alpha]`, the equal-weight scalarisation,
+    which is the training-time counterpart of the identity verified in
+    `tests/test_preference.py`.
+    """
+    if N < 1:
+        raise ValueError(f"N must be >= 1, got {N}")
+    if n_alpha < 1:
+        raise ValueError(f"n_alpha must be >= 1, got {n_alpha}")
+
+    r = rewards_normalized
+    # Grid of preferences, endpoints included: [A, 1]
+    alphas = torch.linspace(0.0, 1.0, n_alpha, dtype=r.dtype,
+                            device=r.device)[:, None]
+    s = alphas * r[None, :, 0] + (1.0 - alphas) * r[None, :, 1]     # [A, B]
+
+    if N == 1:
+        return s.mean(dim=0)                                        # [B]
+
+    B = r.shape[0]
+    if reference_rewards is None:
+        pool_s, exclude, R = s, True, B
+    else:
+        ref = reference_rewards
+        pool_s = alphas * ref[None, :, 0] + (1.0 - alphas) * ref[None, :, 1]
+        exclude, R = False, ref.shape[0]
+
+    ref_idx = sample_reference_indices(
+        B, M, N - 1, exclude_self=exclude, pool_size=R,
+        device=r.device, generator=generator,
+    )                                                               # [B, M, N-1]
+    # Gather the same groups for every preference: [A, B, M, N-1] -> [A, B, M]
+    ref_max = pool_s[:, ref_idx].max(dim=-1).values
+    improvement = (s[:, :, None] - ref_max).clamp(min=0)            # [A, B, M]
+    return improvement.mean(dim=(0, 2))                             # [B]
+
 
 
 def marginal_reward(
@@ -272,6 +348,7 @@ def marginal_reward(
     reference_point: tuple[float, float] = (0.0, 0.0),
     generator: torch.Generator | None = None,
     reference_rewards: torch.Tensor | None = None,
+    n_alpha: int = 16,
 ) -> torch.Tensor:
     """Single entry point used by `train.py`.
 
@@ -302,6 +379,11 @@ def marginal_reward(
             rewards_normalized, N=N, M=M,
             reference_point=reference_point, generator=generator,
             reference_rewards=reference_rewards,
+        )
+    if objective == "preference_best_of_n":
+        return preference_best_of_n_reward(
+            rewards_normalized, N=N, M=M, n_alpha=n_alpha,
+            generator=generator, reference_rewards=reference_rewards,
         )
     raise ValueError(
         f"unknown objective {objective!r}; expected one of {OBJECTIVES}"

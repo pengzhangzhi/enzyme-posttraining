@@ -1,0 +1,11 @@
+# Sweep: preference-averaged best-of-10 -- eta200
+_base_: ../default.yaml
+run_name: pref_eta200
+objective: preference_best_of_n
+M: 32
+N: 10
+batch_size: 256
+eta: 200.0
+learning_rate: 1.0000000000e-05
+micro_batch_size: 256
+n_alpha: 16
