@@ -1,0 +1,25 @@
+downstream_metric,downstream_column,optimizer,trained_objective,mean,std,n
+E[best-of-10 activity],obj_best_of_n,reinforce,mean_activity,0.9399695572703884,0.06962355664739704,54
+E[best-of-10 activity],obj_best_of_n,reinforce,best_of_n,0.970582279971388,0.039193558045721326,54
+E[best-of-10 activity],obj_best_of_n,reinforce,hypervolume,0.9519443504879845,0.05458617729421735,54
+E[best-of-10 activity],obj_best_of_n,ours,mean_activity,0.9065537003118712,0.08646123937470242,54
+E[best-of-10 activity],obj_best_of_n,ours,best_of_n,0.9950595410178223,0.013528400110097106,54
+E[best-of-10 activity],obj_best_of_n,ours,hypervolume,0.9697214927795111,0.05165749493032739,54
+E[hypervolume@10],obj_hypervolume,reinforce,mean_activity,0.6158094250687213,0.22503650360405375,54
+E[hypervolume@10],obj_hypervolume,reinforce,best_of_n,0.6863350583307537,0.187655207428936,54
+E[hypervolume@10],obj_hypervolume,reinforce,hypervolume,0.7936274490876216,0.16462178123904905,54
+E[hypervolume@10],obj_hypervolume,ours,mean_activity,0.5898682719141127,0.20771517741647735,54
+E[hypervolume@10],obj_hypervolume,ours,best_of_n,0.6967454378508849,0.2302089331112303,54
+E[hypervolume@10],obj_hypervolume,ours,hypervolume,0.8194159513126921,0.177408683640192,54
+E[activity],obj_mean_activity,reinforce,mean_activity,0.8537576839496951,0.10609184275996432,54
+E[activity],obj_mean_activity,reinforce,best_of_n,0.6569750419836438,0.12697140878094748,54
+E[activity],obj_mean_activity,reinforce,hypervolume,0.6327817785421388,0.115916632570531,54
+E[activity],obj_mean_activity,ours,mean_activity,0.8179634387214243,0.12339624640972467,54
+E[activity],obj_mean_activity,ours,best_of_n,0.8054329123506315,0.08424151434689359,54
+E[activity],obj_mean_activity,ours,hypervolume,0.7208420443080091,0.12356944858463932,54
+PAB@10,obj_preference_best_of_n,reinforce,mean_activity,0.7907018951912836,0.12229169718179633,54
+PAB@10,obj_preference_best_of_n,reinforce,best_of_n,0.8313414286366272,0.09772114312164006,54
+PAB@10,obj_preference_best_of_n,reinforce,hypervolume,0.879885654787148,0.08649994033937566,54
+PAB@10,obj_preference_best_of_n,ours,mean_activity,0.7709138830140607,0.11740782746200366,54
+PAB@10,obj_preference_best_of_n,ours,best_of_n,0.8408902365700114,0.11682012350191764,54
+PAB@10,obj_preference_best_of_n,ours,hypervolume,0.8909938691036916,0.09238322432668065,54

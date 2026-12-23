@@ -1,0 +1,73 @@
+metric,target,method,mean,sd
+Expected Best-of-10 activity,OXDA_RHOTO,Uniform random sampling,0.6733258748082868,0.0
+Expected Best-of-10 activity,CP2C9_HUMAN,Uniform random sampling,0.7833184664745454,0.0
+Expected Best-of-10 activity,HXK4_HUMAN,Uniform random sampling,0.6563772445978028,0.0
+Expected Best-of-10 activity,PTEN_HUMAN,Uniform random sampling,0.8121336062362521,0.0
+Expected Best-of-10 activity,VKOR1_HUMAN,Uniform random sampling,0.7309859775369317,0.0
+Expected Best-of-10 activity,SRC_HUMAN,Uniform random sampling,0.667806154800596,0.0
+Expected Best-of-10 activity,OXDA_RHOTO,Pretrained generator,0.7174528842547989,0.0
+Expected Best-of-10 activity,CP2C9_HUMAN,Pretrained generator,0.8298673394545365,0.0
+Expected Best-of-10 activity,HXK4_HUMAN,Pretrained generator,0.6729360472126076,0.0
+Expected Best-of-10 activity,PTEN_HUMAN,Pretrained generator,0.836193859077026,0.0
+Expected Best-of-10 activity,VKOR1_HUMAN,Pretrained generator,0.7717513901982863,0.0
+Expected Best-of-10 activity,SRC_HUMAN,Pretrained generator,0.6870631886205136,0.0
+Expected Best-of-10 activity,OXDA_RHOTO,Expected reward maximization,0.7546023579692731,0.0012822311702104232
+Expected Best-of-10 activity,CP2C9_HUMAN,Expected reward maximization,0.8472309987415612,0.0029461163653194946
+Expected Best-of-10 activity,HXK4_HUMAN,Expected reward maximization,0.6992663070525872,0.003764076237534122
+Expected Best-of-10 activity,PTEN_HUMAN,Expected reward maximization,0.8627993391369841,0.002031228384142674
+Expected Best-of-10 activity,VKOR1_HUMAN,Expected reward maximization,0.8089560374455157,0.006783699112698038
+Expected Best-of-10 activity,SRC_HUMAN,Expected reward maximization,0.708209001353819,0.0037845716555393112
+Expected Best-of-10 activity,OXDA_RHOTO,Equal-weight scalarization,0.75456414522635,0.001844640462017613
+Expected Best-of-10 activity,CP2C9_HUMAN,Equal-weight scalarization,0.8456817490215558,0.0006791695822768602
+Expected Best-of-10 activity,HXK4_HUMAN,Equal-weight scalarization,0.6992727463619669,0.0032698104670424435
+Expected Best-of-10 activity,PTEN_HUMAN,Equal-weight scalarization,0.8609392892358009,0.005469447465128892
+Expected Best-of-10 activity,VKOR1_HUMAN,Equal-weight scalarization,0.8142920663222357,0.003199431098574669
+Expected Best-of-10 activity,SRC_HUMAN,Equal-weight scalarization,0.710666625512156,0.002493128006263414
+Expected Best-of-10 activity,OXDA_RHOTO,Max@k / Best-of-N optimization,0.7733568216477429,0.0013302854420839158
+Expected Best-of-10 activity,CP2C9_HUMAN,Max@k / Best-of-N optimization,0.8687496831205982,0.0016047583005954537
+Expected Best-of-10 activity,HXK4_HUMAN,Max@k / Best-of-N optimization,0.7223943106216025,0.002082775535133959
+Expected Best-of-10 activity,PTEN_HUMAN,Max@k / Best-of-N optimization,0.8951478926192223,0.002628155047970707
+Expected Best-of-10 activity,VKOR1_HUMAN,Max@k / Best-of-N optimization,0.8279619900181868,0.001133366482547766
+Expected Best-of-10 activity,SRC_HUMAN,Max@k / Best-of-N optimization,0.7408346242213831,0.002759908520959065
+Expected Best-of-10 activity,OXDA_RHOTO,Hypervolume fine-tuning,0.7731702480703826,0.0015230183770753862
+Expected Best-of-10 activity,CP2C9_HUMAN,Hypervolume fine-tuning,0.8658790309834016,0.002648436248293114
+Expected Best-of-10 activity,HXK4_HUMAN,Hypervolume fine-tuning,0.7213623066318661,0.00190070350276051
+Expected Best-of-10 activity,PTEN_HUMAN,Hypervolume fine-tuning,0.8874955435054943,0.0020761377788431237
+Expected Best-of-10 activity,VKOR1_HUMAN,Hypervolume fine-tuning,0.8258871332565833,0.0005618702931437152
+Expected Best-of-10 activity,SRC_HUMAN,Hypervolume fine-tuning,0.7375250072498671,0.002874446891714671
+Expected Hypervolume@10,OXDA_RHOTO,Uniform random sampling,0.4016529429247123,0.0
+Expected Hypervolume@10,CP2C9_HUMAN,Uniform random sampling,0.6166151084505006,0.0
+Expected Hypervolume@10,HXK4_HUMAN,Uniform random sampling,0.4950784366863702,0.0
+Expected Hypervolume@10,PTEN_HUMAN,Uniform random sampling,0.624835234471049,0.0
+Expected Hypervolume@10,VKOR1_HUMAN,Uniform random sampling,0.5229569694029139,0.0
+Expected Hypervolume@10,SRC_HUMAN,Uniform random sampling,0.4511317028708307,0.0
+Expected Hypervolume@10,OXDA_RHOTO,Pretrained generator,0.4510100948211763,0.0
+Expected Hypervolume@10,CP2C9_HUMAN,Pretrained generator,0.6869474942888012,0.0
+Expected Hypervolume@10,HXK4_HUMAN,Pretrained generator,0.5229391214795928,0.0
+Expected Hypervolume@10,PTEN_HUMAN,Pretrained generator,0.6490949636936123,0.0
+Expected Hypervolume@10,VKOR1_HUMAN,Pretrained generator,0.5770829070473891,0.0
+Expected Hypervolume@10,SRC_HUMAN,Pretrained generator,0.4800299723529846,0.0
+Expected Hypervolume@10,OXDA_RHOTO,Expected reward maximization,0.4851437987049663,0.0001889125403134391
+Expected Hypervolume@10,CP2C9_HUMAN,Expected reward maximization,0.7102731465926735,0.002127292246538131
+Expected Hypervolume@10,HXK4_HUMAN,Expected reward maximization,0.561106235199826,0.005527699382492908
+Expected Hypervolume@10,PTEN_HUMAN,Expected reward maximization,0.6810591659256181,0.002780885108687158
+Expected Hypervolume@10,VKOR1_HUMAN,Expected reward maximization,0.6338919621305938,0.008724128625014005
+Expected Hypervolume@10,SRC_HUMAN,Expected reward maximization,0.5062233518753271,0.004410706331172512
+Expected Hypervolume@10,OXDA_RHOTO,Equal-weight scalarization,0.48919338186026823,0.00035638930011832383
+Expected Hypervolume@10,CP2C9_HUMAN,Equal-weight scalarization,0.7132312426207995,0.0037396331765685463
+Expected Hypervolume@10,HXK4_HUMAN,Equal-weight scalarization,0.5681840821154515,0.0015825184833688736
+Expected Hypervolume@10,PTEN_HUMAN,Equal-weight scalarization,0.7026485976401377,0.004514338636324536
+Expected Hypervolume@10,VKOR1_HUMAN,Equal-weight scalarization,0.6505744640585553,0.005035637147258741
+Expected Hypervolume@10,SRC_HUMAN,Equal-weight scalarization,0.5112247237154183,0.0032624707166923547
+Expected Hypervolume@10,OXDA_RHOTO,Max@k / Best-of-N optimization,0.4976713528404868,0.002345757414235505
+Expected Hypervolume@10,CP2C9_HUMAN,Max@k / Best-of-N optimization,0.7365734024719016,0.0023830634345053236
+Expected Hypervolume@10,HXK4_HUMAN,Max@k / Best-of-N optimization,0.5789292520695749,0.0021000748049499205
+Expected Hypervolume@10,PTEN_HUMAN,Max@k / Best-of-N optimization,0.7129741753533767,0.0011448556557244669
+Expected Hypervolume@10,VKOR1_HUMAN,Max@k / Best-of-N optimization,0.6604003193762081,0.003978474200723451
+Expected Hypervolume@10,SRC_HUMAN,Max@k / Best-of-N optimization,0.5478623703269859,0.00493197755458168
+Expected Hypervolume@10,OXDA_RHOTO,Hypervolume fine-tuning,0.5095347472091853,0.0014106270376244368
+Expected Hypervolume@10,CP2C9_HUMAN,Hypervolume fine-tuning,0.744190275983133,0.0026360273401621
+Expected Hypervolume@10,HXK4_HUMAN,Hypervolume fine-tuning,0.6004125431703716,0.002432604548298297
+Expected Hypervolume@10,PTEN_HUMAN,Hypervolume fine-tuning,0.7514830004688612,0.0012339449845090765
+Expected Hypervolume@10,VKOR1_HUMAN,Hypervolume fine-tuning,0.6706571410026049,0.0008114023422858084
+Expected Hypervolume@10,SRC_HUMAN,Hypervolume fine-tuning,0.5524806088193394,0.003881702599218869

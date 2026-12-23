@@ -1,0 +1,39 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Expected Best-of-10 activity on the six-enzyme benchmark, in predictor units ($N=10$ screening budget, exact evaluation). Mean\,$\pm$\,s.d.\ over training seeds; a predictor gain is not a demonstrated biological gain. `--' marks a method never trained on that target.}
+\label{tab:phase5-best_of_n}
+\begin{tabular}{lcccccccc}
+\toprule
+Method & OXDA & CP2C9 & HXK4 & PTEN & VKOR1 & SRC & Avg.\ rank & Wins \\
+\midrule
+Uniform random sampling & 0.6733 & 0.7833 & 0.6564 & 0.8121 & 0.7310 & 0.6678 & 6.17 & 0/6 \\
+Pretrained generator & 0.7175 & 0.8299 & 0.6729 & 0.8362 & 0.7718 & 0.6871 & 5.17 & 0/6 \\
+Expected reward maximization & 0.7546\,$\pm$\,0.0013 & 0.8472\,$\pm$\,0.0029 & 0.6993\,$\pm$\,0.0038 & 0.8628\,$\pm$\,0.0020 & 0.8090\,$\pm$\,0.0068 & 0.7082\,$\pm$\,0.0038 & 3.67 & 0/6 \\
+Equal-weight scalarization & 0.7546\,$\pm$\,0.0018 & 0.8457\,$\pm$\,0.0007 & 0.6993\,$\pm$\,0.0033 & 0.8609\,$\pm$\,0.0055 & 0.8143\,$\pm$\,0.0032 & 0.7107\,$\pm$\,0.0025 & 3.67 & 0/6 \\
+Max@k / Best-of-N optimization & 0.7734\,$\pm$\,0.0013 & \textbf{0.8687\,$\pm$\,0.0016} & \textbf{0.7224\,$\pm$\,0.0021} & \textbf{0.8951\,$\pm$\,0.0026} & \textbf{0.8280\,$\pm$\,0.0011} & \textbf{0.7408\,$\pm$\,0.0028} & 1.17 & 5/6 \\
+Hypervolume fine-tuning & 0.7732\,$\pm$\,0.0015 & 0.8659\,$\pm$\,0.0026 & 0.7214\,$\pm$\,0.0019 & 0.8875\,$\pm$\,0.0021 & 0.8259\,$\pm$\,0.0006 & 0.7375\,$\pm$\,0.0029 & 2.17 & 0/6 \\
+\textbf{Ours} (pref.-avg.\ best-of-$N$) & \textbf{0.7742\,$\pm$\,0.0014} & -- & -- & -- & -- & -- & 1.00 & 1/1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Expected Hypervolume@10 on the six-enzyme benchmark, in predictor units ($N=10$ screening budget, exact evaluation). Mean\,$\pm$\,s.d.\ over training seeds; a predictor gain is not a demonstrated biological gain. `--' marks a method never trained on that target.}
+\label{tab:phase5-hypervolume}
+\begin{tabular}{lcccccccc}
+\toprule
+Method & OXDA & CP2C9 & HXK4 & PTEN & VKOR1 & SRC & Avg.\ rank & Wins \\
+\midrule
+Uniform random sampling & 0.4017 & 0.6166 & 0.4951 & 0.6248 & 0.5230 & 0.4511 & 6.17 & 0/6 \\
+Pretrained generator & 0.4510 & 0.6869 & 0.5229 & 0.6491 & 0.5771 & 0.4800 & 5.17 & 0/6 \\
+Expected reward maximization & 0.4851\,$\pm$\,0.0002 & 0.7103\,$\pm$\,0.0021 & 0.5611\,$\pm$\,0.0055 & 0.6811\,$\pm$\,0.0028 & 0.6339\,$\pm$\,0.0087 & 0.5062\,$\pm$\,0.0044 & 4.17 & 0/6 \\
+Equal-weight scalarization & 0.4892\,$\pm$\,0.0004 & 0.7132\,$\pm$\,0.0037 & 0.5682\,$\pm$\,0.0016 & 0.7026\,$\pm$\,0.0045 & 0.6506\,$\pm$\,0.0050 & 0.5112\,$\pm$\,0.0033 & 3.17 & 0/6 \\
+Max@k / Best-of-N optimization & 0.4977\,$\pm$\,0.0023 & 0.7366\,$\pm$\,0.0024 & 0.5789\,$\pm$\,0.0021 & 0.7130\,$\pm$\,0.0011 & 0.6604\,$\pm$\,0.0040 & 0.5479\,$\pm$\,0.0049 & 2.17 & 0/6 \\
+Hypervolume fine-tuning & 0.5095\,$\pm$\,0.0014 & \textbf{0.7442\,$\pm$\,0.0026} & \textbf{0.6004\,$\pm$\,0.0024} & \textbf{0.7515\,$\pm$\,0.0012} & \textbf{0.6707\,$\pm$\,0.0008} & \textbf{0.5525\,$\pm$\,0.0039} & 1.17 & 5/6 \\
+\textbf{Ours} (pref.-avg.\ best-of-$N$) & \textbf{0.5111\,$\pm$\,0.0019} & -- & -- & -- & -- & -- & 1.00 & 1/1 \\
+\bottomrule
+\end{tabular}
+\end{table}

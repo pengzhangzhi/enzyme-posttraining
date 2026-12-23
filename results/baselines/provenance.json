@@ -1,0 +1,213 @@
+{
+  "phase": "5 -- comprehensive baseline comparisons",
+  "generated_utc": "2026-12-23T19:33:20.563051+00:00",
+  "git_commit": "ecadbaf1bef2eac0fc851f1829d85f7cc5f59772",
+  "git_describe": "ecadbaf",
+  "git_status_clean": false,
+  "python": "3.11.18",
+  "torch": "2.6.0+cu124",
+  "platform": "Linux-5.14.0-687.66.1.el9_8.x86_64-x86_64-with-glibc2.34",
+  "scripts": {
+    "audit": "scripts/baselines/audit_baselines.py",
+    "literature": "scripts/baselines/literature_comparison.py",
+    "equivalences": "scripts/baselines/verify_equivalences.py",
+    "retrospective_eval": "scripts/baselines/retro_cross_enzyme.py",
+    "cross_enzyme_tables": "scripts/baselines/cross_enzyme_tables.py",
+    "benchmark": "scripts/baselines/categorical_benchmark.py",
+    "optimizers": "scripts/baselines/optimizers.py",
+    "tuning": "scripts/baselines/tune_arms.py",
+    "grid": "scripts/baselines/run_benchmark.py",
+    "analysis": "scripts/baselines/analyze_benchmark.py",
+    "figures": "scripts/baselines/plot_baselines.py",
+    "tests": "tests/test_baselines.py"
+  },
+  "controlled_benchmark_protocol": {
+    "policy": "tabular softmax over K outcomes",
+    "K": 256,
+    "steps": 400,
+    "optimizer": "Adam",
+    "lr": 0.01,
+    "batch_size": 256,
+    "landscapes": [
+      "dense",
+      "sparse",
+      "heavy_tail",
+      "correlated",
+      "conflicting",
+      "multimodal"
+    ],
+    "landscape_seeds_reported": [
+      0,
+      1,
+      2
+    ],
+    "landscape_seeds_tuning": [
+      900,
+      901
+    ],
+    "training_seeds": [
+      0,
+      1,
+      2
+    ],
+    "replicates_per_cell": 9,
+    "pairing": "arms paired by (landscape_seed, training_seed)",
+    "N": 10,
+    "M": 32,
+    "n_alpha": 16,
+    "exactness": "objective value, its gradient, KL and entropy are closed-form; no Monte Carlo enters any reported benchmark number"
+  },
+  "retrospective_protocol": {
+    "evaluator": "scripts/cross_enzyme/crosseval.py (unchanged from Phase 4)",
+    "screening_budget_N": 10,
+    "metrics": [
+      "expected_max_activity_N10 (exact)",
+      "expected_hypervolume_N10 (exact)"
+    ],
+    "training_budget": "500 steps, batch 256, for every trained arm",
+    "excluded": "results/bon_eta100 and results/hv_eta60 (seed 42) were resumed to 2,000 steps; their exported distributions are not budget-matched and are excluded -- see retro_excluded.json",
+    "uniform_reference": "analytic, p_i = 1/|M| over the 19L space",
+    "no_new_training": "section 7 evaluates saved distributions only; no biological generator was retrained"
+  },
+  "caveats": [
+    "All enzyme numbers are in predictor units. A predictor gain is not a demonstrated biological gain.",
+    "Held-out experimental measurements were not used for training or for any model selection in Phase 5.",
+    "eta for the five evaluation targets was transferred from the development target and never retuned, so cross-enzyme margins are lower bounds.",
+    "The preference-averaged objective was only ever trained on the development target; its cross-target cells are empty, not imputed.",
+    "Controlled-benchmark results are about optimizers on a tabular categorical policy and do not transfer automatically to a 365-position protein generator."
+  ],
+  "artifacts": {
+    "results/baselines/baseline_inventory.csv": {
+      "sha256": "7abb0dd7b1b085e8db29cc6624c06a61c3fc5c0ccbd08b5f5ba7275c1a772490",
+      "bytes": 107388
+    },
+    "results/baselines/benchmark_diagnostics.csv": {
+      "sha256": "991e11e4746496a8b4a9b839f84f03783f1fc4b9bcc60c7b6dec53b112098848",
+      "bytes": 468238
+    },
+    "results/baselines/benchmark_summary.csv": {
+      "sha256": "d171e23bd6b88ef809097d085067e4ba9486454447e57dcbe2d24232b88d6e91",
+      "bytes": 358869
+    },
+    "results/baselines/benchmark_summary_enriched.csv": {
+      "sha256": "506103eca490befcf2f900495ee83eed5792fd81b720b73eaea3169dbb4de278",
+      "bytes": 447236
+    },
+    "results/baselines/benchmark_trajectories.csv": {
+      "sha256": "6ec9b7a75c38b815f4f921de8cbf66d5a2e39da5dfee70c19b57514345058f4c",
+      "bytes": 4897094
+    },
+    "results/baselines/budget_sweep.csv": {
+      "sha256": "fdc2173124259d99f26e9c556a44026bacabcdb4297e218dbeffa0cd42408ae9",
+      "bytes": 43273
+    },
+    "results/baselines/cross_enzyme_best_of_n.csv": {
+      "sha256": "3514710ef3648a5614a25c37906e0f45ac324f872b1eeaf6c924b01f72ab0bb1",
+      "bytes": 2089
+    },
+    "results/baselines/cross_enzyme_hypervolume.csv": {
+      "sha256": "6cdddc6fb89a1b99e73a3b6061ac3ec889c60203ff59a0a4c881905c0db4162c",
+      "bytes": 2092
+    },
+    "results/baselines/effect_sizes.json": {
+      "sha256": "0175a91566424faa2b0317e18922809e9a8a582c1f6006fe1fc8995c965181a7",
+      "bytes": 1233
+    },
+    "results/baselines/equivalence_checks.json": {
+      "sha256": "063e8e4ab2da45599c50095948074c66b1d33ab55c7aa453a5eb48e08a4a2ca2",
+      "bytes": 12885
+    },
+    "results/baselines/figures/fig1_objective_vs_optimizer.csv": {
+      "sha256": "aeba40678e623e78a2c8aa90bcfc0654293ca54b3df35be8bb50a3e701562264",
+      "bytes": 1014
+    },
+    "results/baselines/figures/fig1_objective_vs_optimizer.pdf": {
+      "sha256": "acaff64a60ca479b7a30fb7b76592a59a62c67b35169d30cfe0c8673d6441979",
+      "bytes": 21591
+    },
+    "results/baselines/figures/fig1_objective_vs_optimizer.png": {
+      "sha256": "f5ab9fd4a28a2392c2acaee67d2a32d859bcd096c9cd0e50a0d088f6a826b0e3",
+      "bytes": 51505
+    },
+    "results/baselines/figures/fig2_performance_vs_drift.csv": {
+      "sha256": "fe9a77f9cd2b013c1fbb66c6057ef27b44f80b8cc1cc49e814b58e2d8ae300ae",
+      "bytes": 49457
+    },
+    "results/baselines/figures/fig2_performance_vs_drift.pdf": {
+      "sha256": "213f6abd85e60a79a452484f95eb24396b69d6a04af239f0b58780d84aacf423",
+      "bytes": 44187
+    },
+    "results/baselines/figures/fig2_performance_vs_drift.png": {
+      "sha256": "636ba059b3e93f210bf1b3fd0f9df3fa7b5908e0961d1ad30a557a22f15a33fd",
+      "bytes": 172660
+    },
+    "results/baselines/figures/fig3_learning_efficiency.csv": {
+      "sha256": "aee80f861a1936887dd1ecf0b11615ae4f36f9a8c1081b27a9dc605babdbb225",
+      "bytes": 9294
+    },
+    "results/baselines/figures/fig3_learning_efficiency.pdf": {
+      "sha256": "bc895aa749bbb635873f92ca7a9bc100443e7bca11545fc9d215668bad54197c",
+      "bytes": 29575
+    },
+    "results/baselines/figures/fig3_learning_efficiency.png": {
+      "sha256": "b37080519e527a37a3d01d52aa1f7eefcdba364c1e17e13168f22b233e6736fa",
+      "bytes": 121799
+    },
+    "results/baselines/figures/fig4_cross_target.csv": {
+      "sha256": "4587e27dfe7f8315e43bcf3e1ff7654d0f2c86292ac40dcb0b088f6b25b3792e",
+      "bytes": 7095
+    },
+    "results/baselines/figures/fig4_cross_target.pdf": {
+      "sha256": "8c0afbfcedc075bdac2a5759f8c2596287cfeca6c9c331698c5b663ab311eae1",
+      "bytes": 25626
+    },
+    "results/baselines/figures/fig4_cross_target.png": {
+      "sha256": "73bdf3c2ff2b19c9d67ea242721b1d399464baacf67da314f7686dc3493d4e4c",
+      "bytes": 72723
+    },
+    "results/baselines/gradient_alignment.csv": {
+      "sha256": "9039215d357586742092d6ceafa69f36725a5c46ae2d6873bcce3f69736487e7",
+      "bytes": 33584
+    },
+    "results/baselines/literature_comparison.csv": {
+      "sha256": "8e666e7c9892000d048b4f10b0f9acff16538a609fb759689b9f0ab727329903",
+      "bytes": 6987
+    },
+    "results/baselines/main_tables.tex": {
+      "sha256": "7825f12d59a20c63835436f8d80f6ff36e8b39cf1107c4dbb71b15b8a0a837bf",
+      "bytes": 3184
+    },
+    "results/baselines/method_coverage.csv": {
+      "sha256": "6f94e36bddfc786abb742cec08cf81e0b49a5c698371c5e3dd4981ab0bcba52e",
+      "bytes": 3223
+    },
+    "results/baselines/objective_optimizer_matrix.csv": {
+      "sha256": "1bdde4835cf4885ea49ae291c689a61a28e481c5f9e41b9e9439a0518dc3876f",
+      "bytes": 2342
+    },
+    "results/baselines/optimizer_comparison.csv": {
+      "sha256": "54b17948cf8c71132aa7652baf24117d85a558232e5fdb83bd6f6c491c2eb455",
+      "bytes": 17126
+    },
+    "results/baselines/retro_excluded.json": {
+      "sha256": "bef266b0eee103bd35d59b2f252ef8633a16e0988ab9fce605f245100b09f5bf",
+      "bytes": 1449
+    },
+    "results/baselines/retro_per_run.csv": {
+      "sha256": "184b7ff26008eb93f3b531aec766beb378af7c42a2f332c38246576faa344ad3",
+      "bytes": 46055
+    },
+    "results/baselines/statistical_summary.csv": {
+      "sha256": "8dcfe59acfeea34c1c38d927bbe51226d2f19f54fd3c4d999a9b1fc9154a1d67",
+      "bytes": 19228
+    },
+    "results/baselines/tuned_hyperparameters.json": {
+      "sha256": "b70423e44444d404998f512b069828f0634a91ca9cd68da9fa3e18cc8bd6e5ea",
+      "bytes": 1892
+    },
+    "results/baselines/tuning_sweep.csv": {
+      "sha256": "e17fa4a6f39a8bc476003a9d67b445b634a51f4f3e35c7852b6a0330db78757d",
+      "bytes": 42572
+    }
+  }
+}

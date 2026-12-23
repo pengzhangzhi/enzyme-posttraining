@@ -505,6 +505,26 @@ Best-of-N beats mean reward and hypervolume beats scalarization on 6/6 targets
 (5/5 excluding the development target). Every number is a predictor score --
 see `CROSS_ENZYME.md` §5 for how far that reaches on each target.
 
+### Baseline comparisons
+
+```bash
+./env/bin/python -I scripts/baselines/audit_baselines.py
+./env/bin/python -I scripts/baselines/retro_cross_enzyme.py
+./env/bin/python -I scripts/baselines/cross_enzyme_tables.py
+./env/bin/python -I scripts/baselines/tune_arms.py
+./env/bin/python -I scripts/baselines/run_benchmark.py
+./env/bin/python -I scripts/baselines/analyze_benchmark.py
+./env/bin/python -I scripts/baselines/plot_baselines.py
+./env/bin/python -I scripts/baselines/provenance.py
+```
+
+Eleven methods audited across 175 runs, three published methods reviewed and two
+of their objectives verified identical to ours after normalization, a 1,296-run
+controlled categorical benchmark comparing six optimizers, and a 2 x 3
+objective-versus-optimizer matrix. The objective accounts for 2.4x to 361x more
+of the improvement than the optimizer does. See `BASELINES.md`; artifacts in
+`results/baselines/`.
+
 ### Machine-readable results for papers and figures
 
 The tables in `REPORT.md` and `ABLATIONS.md` are hand-written prose. Do not

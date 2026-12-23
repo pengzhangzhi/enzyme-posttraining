@@ -1,0 +1,34 @@
+[
+  {
+    "downstream_metric": "E[best-of-10 activity]",
+    "downstream_column": "obj_best_of_n",
+    "objective_effect_range": 0.059559281703475575,
+    "optimizer_effect_range": 0.0029461821264811228,
+    "max_abs_interaction": 0.018181019542499288,
+    "objective_over_optimizer_ratio": 20.215750129002487
+  },
+  {
+    "downstream_metric": "E[hypervolume@10]",
+    "downstream_column": "obj_hypervolume",
+    "objective_effect_range": 0.20368285170873968,
+    "optimizer_effect_range": 0.0034192428635311245,
+    "max_abs_interaction": 0.014680198009069945,
+    "objective_over_optimizer_ratio": 59.569577195342035
+  },
+  {
+    "downstream_metric": "E[activity]",
+    "downstream_column": "obj_mean_activity",
+    "objective_effect_range": 0.15904864991048595,
+    "optimizer_effect_range": 0.06690796363486251,
+    "max_abs_interaction": 0.05135110443156654,
+    "objective_over_optimizer_ratio": 2.3771258497488237
+  },
+  {
+    "downstream_metric": "PAB@10",
+    "downstream_column": "obj_preference_best_of_n",
+    "objective_effect_range": 0.10463187284274755,
+    "optimizer_effect_range": 0.000289670024234967,
+    "max_abs_interaction": 0.010038841100728724,
+    "objective_over_optimizer_ratio": 361.21056405158095
+  }
+]

@@ -1,0 +1,351 @@
+{
+  "claim1_maxk_additive_constant": {
+    "statement": "max@k per-sample value equals our best-of-N marginal reward plus E[max of k-1 draws]; minmax_norm removes it",
+    "max_non_constancy_across_all_cases": 3.3306690738754696e-16,
+    "max_weight_difference_across_all_cases": 9.163196612776335e-16,
+    "rows": [
+      {
+        "landscape": "dense",
+        "k": 2,
+        "additive_offset": 0.5666757950069493,
+        "expected_offset_E_max_k_minus_1": 0.5666757950069494,
+        "max_deviation_from_constant": 1.1102230246251565e-16,
+        "max_weight_difference_after_minmax": 2.220446049250313e-16
+      },
+      {
+        "landscape": "dense",
+        "k": 5,
+        "additive_offset": 0.7561156040421194,
+        "expected_offset_E_max_k_minus_1": 0.7561156040421195,
+        "max_deviation_from_constant": 1.1102230246251565e-16,
+        "max_weight_difference_after_minmax": 2.7755575615628914e-16
+      },
+      {
+        "landscape": "dense",
+        "k": 10,
+        "additive_offset": 0.8586637774938644,
+        "expected_offset_E_max_k_minus_1": 0.8586637774938642,
+        "max_deviation_from_constant": 1.1102230246251565e-16,
+        "max_weight_difference_after_minmax": 4.440892098500626e-16
+      },
+      {
+        "landscape": "dense",
+        "k": 20,
+        "additive_offset": 0.9404200279066188,
+        "expected_offset_E_max_k_minus_1": 0.9404200279066188,
+        "max_deviation_from_constant": 0.0,
+        "max_weight_difference_after_minmax": 9.163196612776335e-16
+      },
+      {
+        "landscape": "sparse",
+        "k": 2,
+        "additive_offset": 0.06574487772542656,
+        "expected_offset_E_max_k_minus_1": 0.06574487772542655,
+        "max_deviation_from_constant": 2.7755575615628914e-17,
+        "max_weight_difference_after_minmax": 1.0408340855860843e-17
+      },
+      {
+        "landscape": "sparse",
+        "k": 5,
+        "additive_offset": 0.18634784729680515,
+        "expected_offset_E_max_k_minus_1": 0.1863478472968051,
+        "max_deviation_from_constant": 5.551115123125783e-17,
+        "max_weight_difference_after_minmax": 1.734723475976807e-17
+      },
+      {
+        "landscape": "sparse",
+        "k": 10,
+        "additive_offset": 0.3341503273904462,
+        "expected_offset_E_max_k_minus_1": 0.3341503273904461,
+        "max_deviation_from_constant": 1.6653345369377348e-16,
+        "max_weight_difference_after_minmax": 1.1102230246251565e-16
+      },
+      {
+        "landscape": "sparse",
+        "k": 20,
+        "additive_offset": 0.532936695265052,
+        "expected_offset_E_max_k_minus_1": 0.5329366952650522,
+        "max_deviation_from_constant": 2.220446049250313e-16,
+        "max_weight_difference_after_minmax": 2.220446049250313e-16
+      },
+      {
+        "landscape": "heavy_tail",
+        "k": 2,
+        "additive_offset": 0.11533121387030337,
+        "expected_offset_E_max_k_minus_1": 0.1153312138703034,
+        "max_deviation_from_constant": 5.551115123125783e-17,
+        "max_weight_difference_after_minmax": 1.1102230246251565e-16
+      },
+      {
+        "landscape": "heavy_tail",
+        "k": 5,
+        "additive_offset": 0.28567958187990117,
+        "expected_offset_E_max_k_minus_1": 0.28567958187990117,
+        "max_deviation_from_constant": 5.551115123125783e-17,
+        "max_weight_difference_after_minmax": 1.1102230246251565e-16
+      },
+      {
+        "landscape": "heavy_tail",
+        "k": 10,
+        "additive_offset": 0.42438789281910483,
+        "expected_offset_E_max_k_minus_1": 0.4243878928191047,
+        "max_deviation_from_constant": 1.6653345369377348e-16,
+        "max_weight_difference_after_minmax": 1.1102230246251565e-16
+      },
+      {
+        "landscape": "heavy_tail",
+        "k": 20,
+        "additive_offset": 0.5507871981520653,
+        "expected_offset_E_max_k_minus_1": 0.5507871981520656,
+        "max_deviation_from_constant": 2.220446049250313e-16,
+        "max_weight_difference_after_minmax": 2.220446049250313e-16
+      },
+      {
+        "landscape": "correlated",
+        "k": 2,
+        "additive_offset": 0.5050167597772567,
+        "expected_offset_E_max_k_minus_1": 0.5050167597772568,
+        "max_deviation_from_constant": 1.1102230246251565e-16,
+        "max_weight_difference_after_minmax": 2.220446049250313e-16
+      },
+      {
+        "landscape": "correlated",
+        "k": 5,
+        "additive_offset": 0.6472296119543621,
+        "expected_offset_E_max_k_minus_1": 0.6472296119543621,
+        "max_deviation_from_constant": 0.0,
+        "max_weight_difference_after_minmax": 2.220446049250313e-16
+      },
+      {
+        "landscape": "correlated",
+        "k": 10,
+        "additive_offset": 0.704138498147754,
+        "expected_offset_E_max_k_minus_1": 0.704138498147754,
+        "max_deviation_from_constant": 1.1102230246251565e-16,
+        "max_weight_difference_after_minmax": 2.220446049250313e-16
+      },
+      {
+        "landscape": "correlated",
+        "k": 20,
+        "additive_offset": 0.7390807757499934,
+        "expected_offset_E_max_k_minus_1": 0.7390807757499933,
+        "max_deviation_from_constant": 1.1102230246251565e-16,
+        "max_weight_difference_after_minmax": 2.1196830098449415e-16
+      },
+      {
+        "landscape": "conflicting",
+        "k": 2,
+        "additive_offset": 0.5050167597772567,
+        "expected_offset_E_max_k_minus_1": 0.5050167597772568,
+        "max_deviation_from_constant": 1.1102230246251565e-16,
+        "max_weight_difference_after_minmax": 2.220446049250313e-16
+      },
+      {
+        "landscape": "conflicting",
+        "k": 5,
+        "additive_offset": 0.6472296119543621,
+        "expected_offset_E_max_k_minus_1": 0.6472296119543621,
+        "max_deviation_from_constant": 0.0,
+        "max_weight_difference_after_minmax": 2.220446049250313e-16
+      },
+      {
+        "landscape": "conflicting",
+        "k": 10,
+        "additive_offset": 0.704138498147754,
+        "expected_offset_E_max_k_minus_1": 0.704138498147754,
+        "max_deviation_from_constant": 1.1102230246251565e-16,
+        "max_weight_difference_after_minmax": 2.220446049250313e-16
+      },
+      {
+        "landscape": "conflicting",
+        "k": 20,
+        "additive_offset": 0.7390807757499934,
+        "expected_offset_E_max_k_minus_1": 0.7390807757499933,
+        "max_deviation_from_constant": 1.1102230246251565e-16,
+        "max_weight_difference_after_minmax": 2.1196830098449415e-16
+      },
+      {
+        "landscape": "multimodal",
+        "k": 2,
+        "additive_offset": 0.32401148227433213,
+        "expected_offset_E_max_k_minus_1": 0.3240114822743322,
+        "max_deviation_from_constant": 1.1102230246251565e-16,
+        "max_weight_difference_after_minmax": 1.1102230246251565e-16
+      },
+      {
+        "landscape": "multimodal",
+        "k": 5,
+        "additive_offset": 0.6271484728509555,
+        "expected_offset_E_max_k_minus_1": 0.6271484728509558,
+        "max_deviation_from_constant": 2.220446049250313e-16,
+        "max_weight_difference_after_minmax": 2.220446049250313e-16
+      },
+      {
+        "landscape": "multimodal",
+        "k": 10,
+        "additive_offset": 0.7867707078291056,
+        "expected_offset_E_max_k_minus_1": 0.7867707078291054,
+        "max_deviation_from_constant": 3.3306690738754696e-16,
+        "max_weight_difference_after_minmax": 3.3306690738754696e-16
+      },
+      {
+        "landscape": "multimodal",
+        "k": 20,
+        "additive_offset": 0.8792753733888271,
+        "expected_offset_E_max_k_minus_1": 0.879275373388827,
+        "max_deviation_from_constant": 1.1102230246251565e-16,
+        "max_weight_difference_after_minmax": 4.718447854656915e-16
+      }
+    ]
+  },
+  "claim2_hvft_positive_scale": {
+    "statement": "HVFT's first variation f_{n,p} equals n times our hypervolume marginal reward; minmax_norm removes the positive factor",
+    "max_weight_difference_across_all_cases": 2.8918282612977464e-07,
+    "rows": [
+      {
+        "landscape": "dense",
+        "n": 5,
+        "scale_factor_observed": 5.0,
+        "scale_factor_expected": 5.0,
+        "scale_factor_max_deviation": 8.881784197001252e-16,
+        "max_weight_difference_after_minmax": 1.8647864696852423e-08
+      },
+      {
+        "landscape": "dense",
+        "n": 10,
+        "scale_factor_observed": 10.0,
+        "scale_factor_expected": 10.0,
+        "scale_factor_max_deviation": 1.7763568394002505e-15,
+        "max_weight_difference_after_minmax": 2.4453701286120122e-08
+      },
+      {
+        "landscape": "dense",
+        "n": 20,
+        "scale_factor_observed": 20.0,
+        "scale_factor_expected": 20.0,
+        "scale_factor_max_deviation": 3.552713678800501e-15,
+        "max_weight_difference_after_minmax": 3.372739343365794e-08
+      },
+      {
+        "landscape": "sparse",
+        "n": 5,
+        "scale_factor_observed": 5.0,
+        "scale_factor_expected": 5.0,
+        "scale_factor_max_deviation": 8.881784197001252e-16,
+        "max_weight_difference_after_minmax": 1.1682476319663238e-08
+      },
+      {
+        "landscape": "sparse",
+        "n": 10,
+        "scale_factor_observed": 10.0,
+        "scale_factor_expected": 10.0,
+        "scale_factor_max_deviation": 1.7763568394002505e-15,
+        "max_weight_difference_after_minmax": 1.3148573230203908e-08
+      },
+      {
+        "landscape": "sparse",
+        "n": 20,
+        "scale_factor_observed": 20.0,
+        "scale_factor_expected": 20.0,
+        "scale_factor_max_deviation": 3.552713678800501e-15,
+        "max_weight_difference_after_minmax": 1.6688901038897086e-08
+      },
+      {
+        "landscape": "heavy_tail",
+        "n": 5,
+        "scale_factor_observed": 5.0,
+        "scale_factor_expected": 5.0,
+        "scale_factor_max_deviation": 8.881784197001252e-16,
+        "max_weight_difference_after_minmax": 1.9189519084861217e-08
+      },
+      {
+        "landscape": "heavy_tail",
+        "n": 10,
+        "scale_factor_observed": 10.0,
+        "scale_factor_expected": 10.0,
+        "scale_factor_max_deviation": 1.7763568394002505e-15,
+        "max_weight_difference_after_minmax": 2.4847726320942343e-08
+      },
+      {
+        "landscape": "heavy_tail",
+        "n": 20,
+        "scale_factor_observed": 20.0,
+        "scale_factor_expected": 20.0,
+        "scale_factor_max_deviation": 3.552713678800501e-15,
+        "max_weight_difference_after_minmax": 3.244767821097838e-08
+      },
+      {
+        "landscape": "correlated",
+        "n": 5,
+        "scale_factor_observed": 5.0,
+        "scale_factor_expected": 5.0,
+        "scale_factor_max_deviation": 8.881784197001252e-16,
+        "max_weight_difference_after_minmax": 1.8244842636683245e-08
+      },
+      {
+        "landscape": "correlated",
+        "n": 10,
+        "scale_factor_observed": 10.0,
+        "scale_factor_expected": 10.0,
+        "scale_factor_max_deviation": 1.7763568394002505e-15,
+        "max_weight_difference_after_minmax": 2.4119282682200094e-08
+      },
+      {
+        "landscape": "correlated",
+        "n": 20,
+        "scale_factor_observed": 20.0,
+        "scale_factor_expected": 20.0,
+        "scale_factor_max_deviation": 3.552713678800501e-15,
+        "max_weight_difference_after_minmax": 2.8997759193849504e-08
+      },
+      {
+        "landscape": "conflicting",
+        "n": 5,
+        "scale_factor_observed": 5.0,
+        "scale_factor_expected": 5.0,
+        "scale_factor_max_deviation": 8.881784197001252e-16,
+        "max_weight_difference_after_minmax": 1.3324598691077938e-07
+      },
+      {
+        "landscape": "conflicting",
+        "n": 10,
+        "scale_factor_observed": 10.0,
+        "scale_factor_expected": 10.0,
+        "scale_factor_max_deviation": 1.7763568394002505e-15,
+        "max_weight_difference_after_minmax": 2.1135633543334365e-07
+      },
+      {
+        "landscape": "conflicting",
+        "n": 20,
+        "scale_factor_observed": 20.0,
+        "scale_factor_expected": 20.0,
+        "scale_factor_max_deviation": 3.552713678800501e-15,
+        "max_weight_difference_after_minmax": 2.8918282612977464e-07
+      },
+      {
+        "landscape": "multimodal",
+        "n": 5,
+        "scale_factor_observed": 5.0,
+        "scale_factor_expected": 5.0,
+        "scale_factor_max_deviation": 8.881784197001252e-16,
+        "max_weight_difference_after_minmax": 1.861716214524023e-08
+      },
+      {
+        "landscape": "multimodal",
+        "n": 10,
+        "scale_factor_observed": 10.0,
+        "scale_factor_expected": 10.0,
+        "scale_factor_max_deviation": 1.7763568394002505e-15,
+        "max_weight_difference_after_minmax": 3.244918722611345e-08
+      },
+      {
+        "landscape": "multimodal",
+        "n": 20,
+        "scale_factor_observed": 20.0,
+        "scale_factor_expected": 20.0,
+        "scale_factor_max_deviation": 3.552713678800501e-15,
+        "max_weight_difference_after_minmax": 7.224484976919854e-08
+      }
+    ]
+  }
+}

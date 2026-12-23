@@ -1,0 +1,13 @@
+downstream_metric,optimizer,trained_objective,mean,sem
+E[best-of-10 activity],reinforce,mean_activity,0.9399695572703884,0.009474565992437923
+E[best-of-10 activity],reinforce,best_of_n,0.970582279971388,0.0053335676897873045
+E[best-of-10 activity],reinforce,hypervolume,0.9519443504879845,0.0074282378544405225
+E[best-of-10 activity],ours,mean_activity,0.9065537003118712,0.011765884388703034
+E[best-of-10 activity],ours,best_of_n,0.9950595410178223,0.00184098207255276
+E[best-of-10 activity],ours,hypervolume,0.9697214927795111,0.0070296946649839424
+E[hypervolume@10],reinforce,mean_activity,0.6158094250687213,0.03062358929610663
+E[hypervolume@10],reinforce,best_of_n,0.6863350583307537,0.025536639209834906
+E[hypervolume@10],reinforce,hypervolume,0.7936274490876216,0.022402186921319272
+E[hypervolume@10],ours,mean_activity,0.5898682719141127,0.028266455361224962
+E[hypervolume@10],ours,best_of_n,0.6967454378508849,0.03132746779738985
+E[hypervolume@10],ours,hypervolume,0.8194159513126921,0.024142263936517562

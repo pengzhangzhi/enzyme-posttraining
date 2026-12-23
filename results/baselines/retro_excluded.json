@@ -1,0 +1,46 @@
+{
+  "excluded_runs": [
+    {
+      "run": "results/bon_eta100",
+      "target": "OXDA_RHOTO",
+      "reason": "resumed to 2,000 steps; exported distribution is step 2,000, not the step-500 budget every other arm uses"
+    },
+    {
+      "run": "results/hv_eta60",
+      "target": "OXDA_RHOTO",
+      "reason": "resumed to 2,000 steps; exported distribution is step 2,000, not the step-500 budget every other arm uses"
+    }
+  ],
+  "missing_arms": [
+    {
+      "target": "CP2C9_HUMAN",
+      "method": "Ours (preference-averaged best-of-N)",
+      "run_dir": "",
+      "reason": "never trained on this target; left empty rather than imputed"
+    },
+    {
+      "target": "HXK4_HUMAN",
+      "method": "Ours (preference-averaged best-of-N)",
+      "run_dir": "",
+      "reason": "never trained on this target; left empty rather than imputed"
+    },
+    {
+      "target": "PTEN_HUMAN",
+      "method": "Ours (preference-averaged best-of-N)",
+      "run_dir": "",
+      "reason": "never trained on this target; left empty rather than imputed"
+    },
+    {
+      "target": "VKOR1_HUMAN",
+      "method": "Ours (preference-averaged best-of-N)",
+      "run_dir": "",
+      "reason": "never trained on this target; left empty rather than imputed"
+    },
+    {
+      "target": "SRC_HUMAN",
+      "method": "Ours (preference-averaged best-of-N)",
+      "run_dir": "",
+      "reason": "never trained on this target; left empty rather than imputed"
+    }
+  ]
+}

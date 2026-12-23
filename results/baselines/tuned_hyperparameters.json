@@ -1,0 +1,94 @@
+{
+  "ours": {
+    "hyperparameter": "eta",
+    "value": 200.0,
+    "mean_improvement": 0.4020857236291242,
+    "grid": [
+      200.0,
+      60.0,
+      20.0,
+      5.0
+    ],
+    "grid_mean_improvement": [
+      0.4020857236291242,
+      0.4008665326929008,
+      0.39910705080902725,
+      0.38307269452041903
+    ]
+  },
+  "exp_rwr": {
+    "hyperparameter": "beta",
+    "value": 0.1,
+    "mean_improvement": 0.3987671025875659,
+    "grid": [
+      0.1,
+      0.3,
+      0.05,
+      1.0
+    ],
+    "grid_mean_improvement": [
+      0.3987671025875659,
+      0.3961394516218299,
+      0.3958179829120044,
+      0.3418992578469818
+    ]
+  },
+  "rejection": {
+    "hyperparameter": "top_q",
+    "value": 0.05,
+    "mean_improvement": 0.4017205417397012,
+    "grid": [
+      0.05,
+      0.125,
+      0.25,
+      0.5
+    ],
+    "grid_mean_improvement": [
+      0.4017205417397012,
+      0.40082990448362515,
+      0.3838665008365185,
+      0.3085814319034839
+    ]
+  },
+  "grpo": {
+    "hyperparameter": "clip",
+    "value": 0.1,
+    "mean_improvement": 0.42016411696738104,
+    "grid": [
+      0.1,
+      0.2,
+      0.4
+    ],
+    "grid_mean_improvement": [
+      0.42016411696738104,
+      0.42016411696738104,
+      0.42016411696738104
+    ]
+  },
+  "_protocol": {
+    "tuning_landscape_seeds": [
+      900,
+      901
+    ],
+    "reported_landscape_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "tuning_landscapes": [
+      "dense",
+      "sparse",
+      "conflicting"
+    ],
+    "tuning_objectives": [
+      "best_of_n",
+      "hypervolume"
+    ],
+    "runs_per_grid_point": 24,
+    "total_tuning_runs": 360,
+    "selection_metric": "mean exact objective improvement on tuning seeds",
+    "note": "reinforce has no scale hyperparameter (centred advantage, Adam-normalised), so it received no tuning budget; this favours the tuned arms and is stated, not corrected for."
+  }
+}
