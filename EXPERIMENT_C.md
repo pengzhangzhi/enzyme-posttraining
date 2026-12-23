@@ -217,7 +217,14 @@ and larger than the headline gap below (0.00083).
 
 This is why the `eta` points in the sweep table above should not be read as
 precise, and why the two arms in contention are seeded eight deep rather than
-compared at their single-seed optima. (The duplicate run was an accident:
+compared at their single-seed optima.
+
+That re-seeding was also run as a fairness check on hypervolume, whose
+single-seed optimum moved to `eta = 100` after the duplicate run. With eight
+seeds each the two candidates are indistinguishable -- `eta = 100` gives
+**0.70361 ± 0.00083** and `eta = 60` gives **0.70366 ± 0.00116** -- so the
+single-seed 0.70617 was noise, hypervolume is not being reported at a
+handicapped `eta`, and the headline comparison is unchanged. (The duplicate run was an accident:
 `submit_sweep.sh` launched `train.py` directly without the completion guard
 that `run_batch.sh` has carried since the `hv_ref_periodic100` incident, so a
 slower mirror could overwrite a finished result. The guard is now in both
