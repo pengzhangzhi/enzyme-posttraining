@@ -1,0 +1,51 @@
+check_id,target,category,statement,value,unit,verdict,detail
+coverage.n_candidates,OXDA_RHOTO,coverage,candidates in the enumerable single-mutant space (19L),6916,variants,info,L=364
+coverage.n_measured,OXDA_RHOTO,coverage,measured variants (experimental DMS labels available),6387,variants,info,
+coverage.n_measured_in_space,OXDA_RHOTO,coverage,measured variants that are inside the candidate space,6387,variants,pass,every measured variant is reachable by the generator
+coverage.fraction_measured,OXDA_RHOTO,coverage,fraction of the candidate space with an experimental measurement,0.92351069982648926,fraction,info,529 candidates are unmeasured
+reward.source,OXDA_RHOTO,reward_provenance,reward table used by the post-training runs in this comparison,1,distinct files,pass,"{""<no config.yaml>"": 1, ""data/predictions_fold0.csv"": 6}"
+reward.is_ensemble,OXDA_RHOTO,reward_provenance,the reward is the 5-fold ensemble rather than a single fold,0,boolean,fail,all runs optimise a single fold-0 MultiFit checkpoint; predictions_ensemble.csv exists but was never used for training
+overlap.fold0_train,OXDA_RHOTO,train_test_overlap,measured variants in fold 0's train split,4087,variants,info,
+overlap.fold0_val,OXDA_RHOTO,train_test_overlap,measured variants in fold 0's val split,1022,variants,info,
+overlap.fold0_test,OXDA_RHOTO,train_test_overlap,measured variants in fold 0's test split,1278,variants,info,
+overlap.seen_by_reward,OXDA_RHOTO,train_test_overlap,measured variants the reward predictor was fitted on (train + val),5109,variants,warn,predictions for these variants are in-sample and optimistically biased
+overlap.held_out_from_reward,OXDA_RHOTO,train_test_overlap,measured variants genuinely held out from the reward predictor,1278,variants,pass,fold 0 test split -- the only unbiased evaluation population
+overlap.fraction_contaminated,OXDA_RHOTO,train_test_overlap,fraction of the measured set that the reward predictor saw,0.79990605918271485,fraction,warn,evaluating on all measured variants is biased for this reward
+folds.test_partition,OXDA_RHOTO,ensemble_independence,the five fold test sets exactly partition the measured set,1,boolean,pass,"pairwise overlap=0, union=6387"
+folds.n_holdouts_per_variant,OXDA_RHOTO,ensemble_independence,folds that hold out any given measured variant,1,folds,warn,each measured variant is in the training data of the other 4 folds
+folds.oos_spread_available,OXDA_RHOTO,ensemble_independence,measured variants with an out-of-sample across-fold spread,0,variants,fail,across-fold disagreement is never a fully out-of-sample disagreement on any variable we can score against measurement
+accuracy.fold0_train_activity_spearman,OXDA_RHOTO,predictor_accuracy,fold-0 activity Spearman vs measurement on its own train split,0.86498754468472827,rho,warn,"n=4087, pearson=+0.7995; in-sample, not evaluation"
+accuracy.fold0_val_activity_spearman,OXDA_RHOTO,predictor_accuracy,fold-0 activity Spearman vs measurement on its own val split,0.52138427128808107,rho,warn,"n=1022, pearson=+0.4877; in-sample, not evaluation"
+accuracy.fold0_test_activity_spearman,OXDA_RHOTO,predictor_accuracy,fold-0 activity Spearman vs measurement on its own test split,0.55134335140002966,rho,pass,"n=1278, pearson=+0.5106"
+accuracy.fold0_train_expression_spearman,OXDA_RHOTO,predictor_accuracy,fold-0 expression Spearman vs measurement on its own train split,0.88100560687886043,rho,warn,"n=4087, pearson=+0.8600; in-sample, not evaluation"
+accuracy.fold0_val_expression_spearman,OXDA_RHOTO,predictor_accuracy,fold-0 expression Spearman vs measurement on its own val split,0.62576561979381184,rho,warn,"n=1022, pearson=+0.6177; in-sample, not evaluation"
+accuracy.fold0_test_expression_spearman,OXDA_RHOTO,predictor_accuracy,fold-0 expression Spearman vs measurement on its own test split,0.61824278580312331,rho,pass,"n=1278, pearson=+0.6083"
+accuracy.generalisation_gap_activity,OXDA_RHOTO,predictor_accuracy,"fold-0 activity Spearman, train minus held-out test",0.31364419328469861,rho,warn,the reward is far more accurate on variants it was fitted on
+contamination.ensemble_apparent_spearman,OXDA_RHOTO,ensemble_independence,5-fold ensemble activity Spearman on the measured set (contaminated),0.79997372312047688,rho,warn,every measured variant is in 4 of the 5 folds' training data
+contamination.cv_heldout_spearman,OXDA_RHOTO,ensemble_independence,cross-validated held-out activity Spearman (each variant scored by the fold that held it out),0.53309831683308984,rho,pass,n=6387
+contamination.inflation,OXDA_RHOTO,ensemble_independence,apparent minus honest Spearman for the ensemble,0.26687540628738704,rho,fail,the ensemble looks substantially better than it is; its scores must not be used as ground truth
+uncertainty.activity_std_vs_error,OXDA_RHOTO,uncertainty_quality,Spearman between across-fold activity spread and |standardised error| on the held-out split,0.40897784895521316,rho,pass,"n=1278, p=1.05e-52; spread is informative about error but is itself computed from 4 in-sample folds"
+uncertainty.expression_std_vs_error,OXDA_RHOTO,uncertainty_quality,Spearman between across-fold expression spread and |standardised error| on the held-out split,0.51013745956799095,rho,pass,"n=1278, p=1.32e-85; spread is informative about error but is itself computed from 4 in-sample folds"
+leakage.labels_in_training_code,OXDA_RHOTO,label_leakage,training/evaluation modules that read experimental labels,0,files,pass,"labels never enter the loss, the reward, or any reported metric"
+leakage.labels_in_configs,OXDA_RHOTO,label_leakage,run configs that reference experimental labels,0,files,pass,
+leakage.selection_on_surrogate,OXDA_RHOTO,label_leakage,eta and learning rate were selected on predictor metrics,1,boolean,warn,"no label leakage, but hyperparameters were tuned on the same surrogate that the experimental evaluation then tests -- a surrogate-selection bias shared by all methods in the table"
+mass.full_base_esm2.measured,OXDA_RHOTO,measurement_coverage,learned probability mass on measured variants,0.95752154516149979,probability,info,method=pretrained seed=42
+mass.full_base_esm2.held_out,OXDA_RHOTO,measurement_coverage,learned probability mass on the held-out (fold-0 test) split,0.18487238426450325,probability,warn,method=pretrained seed=42; the unbiased evaluation sees only this share of what the method proposes
+availability.pretrained,OXDA_RHOTO,artifact_availability,completed runs available for 'Pretrained',1,runs,pass,"step 500, seeds 42"
+mass.meanact_eta100.measured,OXDA_RHOTO,measurement_coverage,learned probability mass on measured variants,0.96525706338849104,probability,info,method=mean_activity seed=42
+mass.meanact_eta100.held_out,OXDA_RHOTO,measurement_coverage,learned probability mass on the held-out (fold-0 test) split,0.21869822003020281,probability,warn,method=mean_activity seed=42; the unbiased evaluation sees only this share of what the method proposes
+mass.meanact_eta100_seed43.measured,OXDA_RHOTO,measurement_coverage,learned probability mass on measured variants,0.96031155254904099,probability,info,method=mean_activity seed=43
+mass.meanact_eta100_seed43.held_out,OXDA_RHOTO,measurement_coverage,learned probability mass on the held-out (fold-0 test) split,0.19381124835656466,probability,warn,method=mean_activity seed=43; the unbiased evaluation sees only this share of what the method proposes
+mass.meanact_eta100_seed44.measured,OXDA_RHOTO,measurement_coverage,learned probability mass on measured variants,0.96755694350056665,probability,info,method=mean_activity seed=44
+mass.meanact_eta100_seed44.held_out,OXDA_RHOTO,measurement_coverage,learned probability mass on the held-out (fold-0 test) split,0.21003006990840895,probability,warn,method=mean_activity seed=44; the unbiased evaluation sees only this share of what the method proposes
+availability.mean_activity,OXDA_RHOTO,artifact_availability,completed runs available for 'Expected reward',3,runs,pass,"step 500, seeds 42,43,44"
+mass.bon_eta100_seed42.measured,OXDA_RHOTO,measurement_coverage,learned probability mass on measured variants,0.96169528151334183,probability,info,method=best_of_n seed=42
+mass.bon_eta100_seed42.held_out,OXDA_RHOTO,measurement_coverage,learned probability mass on the held-out (fold-0 test) split,0.2038544967662817,probability,warn,method=best_of_n seed=42; the unbiased evaluation sees only this share of what the method proposes
+mass.bon_eta100_seed43.measured,OXDA_RHOTO,measurement_coverage,learned probability mass on measured variants,0.97446495863815474,probability,info,method=best_of_n seed=43
+mass.bon_eta100_seed43.held_out,OXDA_RHOTO,measurement_coverage,learned probability mass on the held-out (fold-0 test) split,0.18742977402703664,probability,warn,method=best_of_n seed=43; the unbiased evaluation sees only this share of what the method proposes
+mass.bon_eta100_seed44.measured,OXDA_RHOTO,measurement_coverage,learned probability mass on measured variants,0.96074536092566887,probability,info,method=best_of_n seed=44
+mass.bon_eta100_seed44.held_out,OXDA_RHOTO,measurement_coverage,learned probability mass on the held-out (fold-0 test) split,0.19760799248287628,probability,warn,method=best_of_n seed=44; the unbiased evaluation sees only this share of what the method proposes
+availability.best_of_n,OXDA_RHOTO,artifact_availability,completed runs available for 'Standard Best-of-N',3,runs,pass,"step 500, seeds 42,43,44"
+availability.uncertainty_best_of_n,OXDA_RHOTO,artifact_availability,completed runs available for 'Bayesian Best-of-N',0,runs,fail,no uncertainty-aware objective exists in objectives.py and no run was trained with one; this arm requires new evidence
+normalisation.bounds_fixed,OXDA_RHOTO,consistency,reward normalisation bounds are fixed over the full 19L table,1,boolean,pass,the full 19L prediction table (fixed; never per batch)
+normalisation.measured_scale_shared,OXDA_RHOTO,consistency,measured activity is min-max scaled once over all measured variants and reused for every method and population,1,boolean,pass,keeps experimental Best@10 comparable across the table

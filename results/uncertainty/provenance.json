@@ -1,0 +1,250 @@
+{
+  "experiment": "D -- discovery under reward uncertainty",
+  "target": "OXDA_RHOTO",
+  "generated_utc": "2026-12-23T20:57:28.866179+00:00",
+  "nature_of_work": "retrospective analysis of completed runs; no model was trained, loaded or sampled",
+  "repo": {
+    "commit": "68e65b9b7b77ea78968c91acb610492ecb3164bc",
+    "remote": "git@github.com:pengzhangzhi/enzyme-posttraining.git",
+    "dirty": true
+  },
+  "question": "does accounting for uncertainty in fitness predictions improve discovery performance on experimental ground truth?",
+  "reward_predictor": {
+    "artifact": "data/predictions_fold0.csv",
+    "model": "MultiFit 2-head joint model, fold 0",
+    "note": "every run in this comparison optimised this single fold, not the 5-fold ensemble",
+    "fitted_on_measured_variants": 5109,
+    "held_out_measured_variants": 1278
+  },
+  "experimental_labels": {
+    "source": "ProteinGym, Vanella et al. 2023 (published DMS)",
+    "n_measured": 6387,
+    "candidate_space": 6916,
+    "coverage": 0.9235106998264893,
+    "activity_measured_min": -0.22454578775723,
+    "activity_measured_max": 0.444889371424248,
+    "expression_measured_min": -0.493337241603385,
+    "expression_measured_max": 0.432759323197628,
+    "normalisation": "(x - min) / (max - min + 1e-8), bounds computed once over all measured variants and shared by every method and population",
+    "never_used_for": [
+      "training",
+      "reward computation",
+      "checkpoint selection",
+      "hyperparameter choice"
+    ]
+  },
+  "fold_structure": {
+    "split_counts": {
+      "fold0": {
+        "train": 4087,
+        "test": 1278,
+        "val": 1022
+      },
+      "fold1": {
+        "train": 4087,
+        "test": 1278,
+        "val": 1022
+      },
+      "fold2": {
+        "train": 4088,
+        "test": 1277,
+        "val": 1022
+      },
+      "fold3": {
+        "train": 4088,
+        "test": 1277,
+        "val": 1022
+      },
+      "fold4": {
+        "train": 4088,
+        "test": 1277,
+        "val": 1022
+      }
+    },
+    "test_sets_partition_the_measured_set": true,
+    "folds_holding_out_any_given_variant": 1,
+    "consequence": "no measured variant has a fully out-of-sample across-fold spread; the spread used as an uncertainty signal is computed from 4 in-sample folds and 1 out-of-sample fold"
+  },
+  "evaluation_populations": {
+    "fold0_test": {
+      "definition": "fold 0 test split",
+      "n": 1278,
+      "role": "primary; the only population unbiased for the reward"
+    },
+    "all_measured": {
+      "definition": "all measured variants",
+      "n": 6387,
+      "role": "contrast only; the reward predictor saw 5109 of them"
+    },
+    "full_space": {
+      "definition": "all 19L candidates",
+      "n": 6916,
+      "role": "predicted metrics are exact here; experimental metrics are only bounded, because 529 candidates have never been measured"
+    }
+  },
+  "estimators": {
+    "expected_max": "exact order statistic over the complete enumerated candidate distribution: E[max] = sum_k v_k (F_k^N - F_{k-1}^N) over distinct values; not Monte Carlo",
+    "conditioning": "the learned distribution restricted to the evaluation population and renormalised; the discarded mass is reported as mass_on_population",
+    "uncertainty_signal": "population standard deviation of the five per-fold predictions",
+    "lcb_selection": "rank by pred - kappa * penalty; controls are a shuffled penalty (50 permutations), the least-squares fit of the spread on the score, and that fit's residual"
+  },
+  "arms": {
+    "pretrained": "available",
+    "mean_activity": "available (seeds 42/43/44)",
+    "best_of_n": "available (seeds 42/43/44)",
+    "uncertainty_best_of_n": "UNAVAILABLE -- no uncertainty-aware objective exists in objectives.py and no run was trained with one; this arm requires new evidence",
+    "uniform_reference": "synthesised (uniform over the candidate space); a reference, not a method"
+  },
+  "runs": [
+    {
+      "run_name": "full_base_esm2",
+      "method": "pretrained",
+      "seed": 42,
+      "checkpoint_step": 500,
+      "objective": "none (pretrained)",
+      "eta": null,
+      "num_steps": null,
+      "predictions_csv": null,
+      "distribution_sha256": "391835f3b25c4686861aaf931d34ea6cbf23d3b84f19da4a0cf8fdce768e4c3f"
+    },
+    {
+      "run_name": "meanact_eta100",
+      "method": "mean_activity",
+      "seed": 42,
+      "checkpoint_step": 500,
+      "objective": "mean_activity",
+      "eta": "100.0",
+      "num_steps": "500",
+      "predictions_csv": "data/predictions_fold0.csv",
+      "distribution_sha256": "d25ec151e0ad29e9ee5f8882e0b664145c5c0a5fd6085bc1d8f1c4ceeaa996d4"
+    },
+    {
+      "run_name": "meanact_eta100_seed43",
+      "method": "mean_activity",
+      "seed": 43,
+      "checkpoint_step": 500,
+      "objective": "mean_activity",
+      "eta": "100.0",
+      "num_steps": "500",
+      "predictions_csv": "data/predictions_fold0.csv",
+      "distribution_sha256": "ea253df7d0e9837856c94358b7eedb9a3464e787147526c1ced744279528b9f0"
+    },
+    {
+      "run_name": "meanact_eta100_seed44",
+      "method": "mean_activity",
+      "seed": 44,
+      "checkpoint_step": 500,
+      "objective": "mean_activity",
+      "eta": "100.0",
+      "num_steps": "500",
+      "predictions_csv": "data/predictions_fold0.csv",
+      "distribution_sha256": "54734020e0470659ac46d527543760e173eeb16224dfa0d5835e526ce33f3508"
+    },
+    {
+      "run_name": "bon_eta100_seed42",
+      "method": "best_of_n",
+      "seed": 42,
+      "checkpoint_step": 500,
+      "objective": "best_of_n",
+      "eta": "100.0",
+      "num_steps": "500",
+      "predictions_csv": "data/predictions_fold0.csv",
+      "distribution_sha256": "b353fab479419a5f7bbbb4c00ce1f26833abc35081bfbbcb5ea367dfc5fe70f7"
+    },
+    {
+      "run_name": "bon_eta100_seed43",
+      "method": "best_of_n",
+      "seed": 43,
+      "checkpoint_step": 500,
+      "objective": "best_of_n",
+      "eta": "100.0",
+      "num_steps": "500",
+      "predictions_csv": "data/predictions_fold0.csv",
+      "distribution_sha256": "109c580d4dfa8a89857b564d706a9aea73b6fc187cf6d9e55e666a55309df679"
+    },
+    {
+      "run_name": "bon_eta100_seed44",
+      "method": "best_of_n",
+      "seed": 44,
+      "checkpoint_step": 500,
+      "objective": "best_of_n",
+      "eta": "100.0",
+      "num_steps": "500",
+      "predictions_csv": "data/predictions_fold0.csv",
+      "distribution_sha256": "d2e2636897963c564b3ba9add6a4f9746f3e1276ca964e22a180cdaf9b2632b0"
+    }
+  ],
+  "inputs_sha256": {
+    "data/predictions_fold0.csv": "c84565a056fcfc3ba2f36d0e4ac59d3a7bc314acd3c0464dfd6830c6b41ff963",
+    "data/predictions_fold0.meta.json": "374fb620676542fdd6f85646dac288c2b0f54ac269a6903e48f2d22284b4b727",
+    "data/predictions_ensemble.csv": "bfab6367a635a3af6731901acd661c66f60dec307c66ce7566e1079435644674",
+    "data/predictions_ensemble.meta.json": "fc0bd860d1c3ee22f2246d13b393c57f400caaa17a49f7170defae6e79bc908e",
+    "data/measured_labels_fold0.csv": "274cce2402803985dea82a8712329b2086bd58bc601f8614105d115ebc466104",
+    "data/measured_labels_fold1.csv": "9d35b98387466e01629fe1f86be7647572e1a36cbad265ce3eea917543a15163",
+    "data/measured_labels_fold2.csv": "517831e0c91ed71c28783f290e775e402ed9c9f4ff341218d23e9ed2696a8d75",
+    "data/measured_labels_fold3.csv": "0ee82ffe03c6e027a56f9d3ef096961b4caa23aa0c1fa3ab8c871e10b800ad46",
+    "data/measured_labels_fold4.csv": "f65b1e8fdfb467d188061ac199267c001d6c8c2cd64173a4ee4411ce54412f26",
+    "data/splits_fold0/fold_0_train.csv": "d5bb141f62fb14856dac603ec6c64e988083849be641dc5dc1529543bac934d9",
+    "data/splits_fold0/fold_0_val.csv": "784875af4d1474d036959d83f6f865658299b6ecd8ace27f571b1c671b6b7250",
+    "data/splits_fold0/fold_0_test.csv": "8af53ac84d84707a8251032a21c1f7cf56866f48962d5a69b828b1c26294825f"
+  },
+  "outputs": {
+    "data_audit.csv": {
+      "sha256": "41764f565e2f0844718c952a18a8a7dab50e2c5b4f9faa2998a404717677a7c3",
+      "rows": 50
+    },
+    "main_results.csv": {
+      "sha256": "809455edd4ba40bc6e8e893f6fd0cfe431c9d7f2a0a3f6e4d0cd8756cad83a1c",
+      "rows": 37
+    },
+    "calibration.csv": {
+      "sha256": "b04b0012228e1d0162bbc088d53ad751e464aedc38f14869fc29f22bcade72a3",
+      "rows": 468
+    }
+  },
+  "figures_sha256": {
+    "figure_D1_transfer.pdf": "688ccdd4ef569c3f28ee310c5c3543aa53043db3b565b1a3867e6be36b0a5a2c",
+    "figure_D1_transfer.png": "c2b5e9120fa0fcd9df86a2089bf15a6cd952999247d018438d85972670b6bcad",
+    "figure_D2_budget.pdf": "90967c95837a944baea1c2e6f9b055f82a99027c26fe0d4ea4a5eb101ad69a13",
+    "figure_D2_budget.png": "3d33b32ddfc8b630864ed15494a24847745709d9772aa2180fcef07aa125f878",
+    "figure_D3_calibration.pdf": "b8bc1db4137ab1114dfefb96d9cd21379c722cabdbbfd379aa91cfbbf0dc5e51",
+    "figure_D3_calibration.png": "15e8445ddc27a8276f8c8a0bab1f1e6fb59db211eb199ea8408b3e2ffd99e81d",
+    "figure_D4_lcb_selection.pdf": "dcc02e4c2f2c87fd026a78e6cd9e3e06140be3185df0891d592f2efd0e513731",
+    "figure_D4_lcb_selection.png": "2cdef0afed9e7026dcc7292cb262301164441e2a884fe5100521f40b2aac016a"
+  },
+  "scripts_sha256": {
+    "audit.py": "ac7e6062c4e5bbef98e64feef82d15ffa9ef7fcfc54eb60365fca7bbe6c72fde",
+    "calibration.py": "b6b09ac377aea88848ecd5ff1a1abb3cacb35ad95cad5c6ec46a329e027e313c",
+    "common.py": "9be31892a0d497191d379d0f78dfe60a08d59c6c993e709245f9af866d7dea66",
+    "evaluate_d.py": "421f4cdb7465f1f727ffb4a69f47bdfd812d5b7ce29b7ce0780a6e957a4dff88",
+    "figures_d.py": "f254de99a1045ccfdad9537664d004a1c60cfa3ea86f0b9d815ecb611aadc4e3",
+    "provenance_d.py": "993a28113ef58cdf699acfc27ee0a94de46eeba6ce21af9cbc6b3fbbd91a1d36",
+    "verify_d.py": "c57b8b490c0e6bb74f8d4d3877246b6b3fe30695ba484a754addb9e5e8d5b001"
+  },
+  "withheld": [
+    "reward normalisation bounds and the raw MultiFit score range (collaborator predictor output; not needed, since every number here is in normalised units and the inputs are pinned by sha256)",
+    "per-variant identities, sequences, predictor scores and measured labels",
+    "model checkpoints"
+  ],
+  "caveats": [
+    "predictor scores are not measurements; no biological claim is made anywhere in this directory",
+    "the experimental metrics are conditional on a draw landing in the evaluation population, which carries roughly a fifth of each method's learned mass",
+    "eta and the learning rate were selected on predictor metrics, a surrogate-selection bias shared by every arm in the table"
+  ],
+  "environment": {
+    "python": "3.11.18",
+    "numpy": "2.4.6",
+    "pandas": "3.1.2",
+    "scipy": "1.17.1",
+    "matplotlib": "3.11.2",
+    "platform": "Linux-5.14.0-687.66.1.el9_8.x86_64-x86_64-with-glibc2.34"
+  },
+  "reproduce": [
+    "./env/bin/python results/uncertainty/scripts/audit.py",
+    "./env/bin/python results/uncertainty/scripts/evaluate_d.py",
+    "./env/bin/python results/uncertainty/scripts/calibration.py",
+    "./env/bin/python results/uncertainty/scripts/figures_d.py",
+    "./env/bin/python results/uncertainty/scripts/verify_d.py",
+    "./env/bin/python results/uncertainty/scripts/provenance_d.py"
+  ]
+}
