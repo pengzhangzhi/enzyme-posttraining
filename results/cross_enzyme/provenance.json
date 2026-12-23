@@ -1,5 +1,5 @@
 {
-  "commit": "5cb5abebcac766c2790506c62c0b0b01284abd04",
+  "commit": "b6be2b2148b0451bf9779478dc0d34eddbc46cad",
   "N": 10,
   "metric_definitions": {
     "best_of_n": "exact E[max activity over N iid draws], metrics.exact_expected_max on the normalized activity",
@@ -8,7 +8,74 @@
   "normalization": "per-target fixed min-max over that target's complete 19L reward table; never shared across targets",
   "eta_policy": "transferred from the OXDA development target, not retuned",
   "reward_tables": {
-    "OXDA_RHOTO": "data/predictions_fold0.meta.json",
+    "OXDA_RHOTO": {
+      "created_utc": "2026-12-21T21:09:48.042822+00:00",
+      "target": "OXDA_RHOTO",
+      "wild_type": "HSQKRVVVLGSGVIGLSSALILARKGYSVHILARDLPEDVSSQTFASPWAGANWTPFMTLTDGPRQAKWEESTFKKWVELVPTGHAMWLKGTRRFAQNEDGLLGHWYKDITPNYRPLPSSECPPGAIGVTYDTLSVHAPKYCQYLARELQKLGATFERRTVTSLEQAFDGADLVVNATGLGAKSIAGIDDQAAEPIRGQTVLVKSPCKRCTMDSSDPASPAYIIPRPGGEVICGGTYGVGDWDLSVNPETVQRILKHCLRLDPTISSDGTIEGIEVLRHNVGLRPARRGGPRVEAERIVLPLDRTKSPLSLGRGSARAAKEKEVTLVHAYGFSSAGYQQSWGAAEDVAQLVDEAFQRYHGAARE",
+      "wild_type_sha256": "a0cf235fd832b8038bb819a871c9d7c97d6754b3d18a5563583860d2f23e5d71",
+      "wild_type_length": 364,
+      "wild_type_fasta_header": "OXDA_RHOTO D-amino acid oxidase, Rhodotorula toruloides | 364 aa | recovered from data/OXDA_RHOTO.csv (ProteinGym, Vanella et al. 2023) | sha256=a0cf235fd832b8038bb819a871c9d7c97d6754b3d18a5563583860d2f23e5d71",
+      "predictor": {
+        "repository": "https://github.com/luo-group/MultiFit",
+        "archive": "multifit_OXDA_RHOTO_for_fred.zip",
+        "model": "MultiFit 2-head joint model (shared esm2_t33_650M_UR50D encoder, frozen LM heads; head A = activity, head B = expression)",
+        "backbone": "facebook/esm2_t33_650M_UR50D",
+        "fold": 0,
+        "checkpoint": "/work/zp70/multifit_extracted/multifit_OXDA_RHOTO_for_fred/checkpoints/fold_0/seed_42/best_model.pth",
+        "checkpoint_sha256": "6adabca67dbae31a16d4660d3454344bbf2872b996941e382faeb3b06a8b173e",
+        "entrypoint": "code/predict.py --variants <csv> --fold 0",
+        "scoring": "masked-marginal log-ratio log P(mt | masked) - log P(wt | masked), summed over mutated positions; relative score, no physical unit",
+        "environment": {
+          "python": "3.10.22",
+          "torch": "2.5.1+cu121",
+          "transformers": "4.42.4",
+          "numpy": "1.26.4",
+          "pandas": "2.3.3",
+          "scipy": "1.15.3",
+          "scikit-learn": "1.6.1"
+        },
+        "device": "cuda:0",
+        "batch_size": 64,
+        "split_recipe": "KFold(n_splits=5, shuffle=True, random_state=0) over the 6387 filtered variants, then random_split 0.8/0.2 with torch.Generator().manual_seed(0); see code/reproduce_split.py"
+      },
+      "score_directions": {
+        "activity": "maximize",
+        "expression": "maximize"
+      },
+      "normalization": {
+        "formula": "(score - score_min) / (score_max - score_min + 1e-8)",
+        "eps": 1e-08,
+        "bounds_computed_from": "the full 19L prediction table (fixed; never per batch)",
+        "activity_min": -5.973719596862793,
+        "activity_max": 3.753234386444092,
+        "expression_min": -8.843215942382812,
+        "expression_max": 7.073784828186035
+      },
+      "counts": {
+        "n_scored": 6916,
+        "expected_19L": 6916,
+        "n_missing_or_invalid": 0,
+        "n_measured_variants": 6387,
+        "n_measured_inside_mutation_space": 6387,
+        "fold_split_sizes": {
+          "train": 4087,
+          "val": 1022,
+          "test": 1278,
+          "unknown": 0
+        }
+      },
+      "files": {
+        "predictions_csv": "/work/zp70/enzyme-posttraining/data/predictions_fold0.csv",
+        "predictions_sha256": "c84565a056fcfc3ba2f36d0e4ac59d3a7bc314acd3c0464dfd6830c6b41ff963",
+        "raw_predictor_output": "/work/zp70/enzyme-posttraining/data/raw_predictor_output_fold0.csv",
+        "raw_predictor_output_sha256": "dac98cc15c18ae23756323b27e40963962b433f9d2b54d0417484c025098134a",
+        "measured_labels": "/work/zp70/enzyme-posttraining/data/measured_labels_fold0.csv"
+      },
+      "host": {
+        "node": "dcc-h200-gpu-ferc-l-ac46-25",
+        "platform": "Linux-5.14.0-687.66.1.el9_8.x86_64-x86_64-with-glibc2.34"
+      }
+    },
     "CP2C9_HUMAN": {
       "created_utc": "2026-12-23T08:38:18.985615+00:00",
       "target": "CP2C9_HUMAN",
@@ -326,7 +393,7 @@
       "target": "OXDA_RHOTO",
       "method": "base",
       "run": "full_base_esm2",
-      "last_step": null,
+      "last_step": 0,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -334,7 +401,7 @@
       "target": "OXDA_RHOTO",
       "method": "mean_activity",
       "run": "meanact_eta100",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -342,7 +409,7 @@
       "target": "OXDA_RHOTO",
       "method": "mean_activity",
       "run": "meanact_eta100_seed43",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -350,7 +417,7 @@
       "target": "OXDA_RHOTO",
       "method": "mean_activity",
       "run": "meanact_eta100_seed44",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -358,7 +425,7 @@
       "target": "OXDA_RHOTO",
       "method": "best_of_n",
       "run": "bon_eta100_seed42",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -366,7 +433,7 @@
       "target": "OXDA_RHOTO",
       "method": "best_of_n",
       "run": "bon_eta100_seed43",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -374,7 +441,7 @@
       "target": "OXDA_RHOTO",
       "method": "best_of_n",
       "run": "bon_eta100_seed44",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -382,7 +449,7 @@
       "target": "OXDA_RHOTO",
       "method": "scalarized",
       "run": "scal_eta100",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -390,7 +457,7 @@
       "target": "OXDA_RHOTO",
       "method": "scalarized",
       "run": "scal_eta100_seed43",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -398,7 +465,7 @@
       "target": "OXDA_RHOTO",
       "method": "scalarized",
       "run": "scal_eta100_seed44",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -406,7 +473,7 @@
       "target": "OXDA_RHOTO",
       "method": "hypervolume",
       "run": "hv_eta60_seed42",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -414,7 +481,7 @@
       "target": "OXDA_RHOTO",
       "method": "hypervolume",
       "run": "hv_eta60_seed43",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -422,7 +489,7 @@
       "target": "OXDA_RHOTO",
       "method": "hypervolume",
       "run": "hv_eta60_seed44",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -430,7 +497,7 @@
       "target": "OXDA_RHOTO",
       "method": "hypervolume",
       "run": "hv_eta60_seed45",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -438,7 +505,7 @@
       "target": "OXDA_RHOTO",
       "method": "hypervolume",
       "run": "hv_eta60_seed46",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -446,7 +513,7 @@
       "target": "OXDA_RHOTO",
       "method": "hypervolume",
       "run": "hv_eta60_seed47",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -454,7 +521,7 @@
       "target": "OXDA_RHOTO",
       "method": "hypervolume",
       "run": "hv_eta60_seed48",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -462,7 +529,7 @@
       "target": "OXDA_RHOTO",
       "method": "hypervolume",
       "run": "hv_eta60_seed49",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -470,7 +537,7 @@
       "target": "CP2C9_HUMAN",
       "method": "base",
       "run": "ce_CP2C9_HUMAN_base",
-      "last_step": null,
+      "last_step": 0,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -478,7 +545,23 @@
       "target": "CP2C9_HUMAN",
       "method": "mean_activity",
       "run": "ce_CP2C9_HUMAN_mean_activity",
-      "last_step": null,
+      "last_step": 500,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "CP2C9_HUMAN",
+      "method": "mean_activity",
+      "run": "ce_CP2C9_HUMAN_mean_activity_seed43",
+      "last_step": 500,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "CP2C9_HUMAN",
+      "method": "mean_activity",
+      "run": "ce_CP2C9_HUMAN_mean_activity_seed44",
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -486,7 +569,23 @@
       "target": "CP2C9_HUMAN",
       "method": "best_of_n",
       "run": "ce_CP2C9_HUMAN_best_of_n",
-      "last_step": null,
+      "last_step": 500,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "CP2C9_HUMAN",
+      "method": "best_of_n",
+      "run": "ce_CP2C9_HUMAN_best_of_n_seed43",
+      "last_step": 500,
+      "best_of_n_is_exact": true,
+      "hypervolume_is_exact": true
+    },
+    {
+      "target": "CP2C9_HUMAN",
+      "method": "best_of_n",
+      "run": "ce_CP2C9_HUMAN_best_of_n_seed44",
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -494,7 +593,7 @@
       "target": "CP2C9_HUMAN",
       "method": "scalarized",
       "run": "ce_CP2C9_HUMAN_scalarized",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -502,7 +601,7 @@
       "target": "CP2C9_HUMAN",
       "method": "hypervolume",
       "run": "ce_CP2C9_HUMAN_hypervolume",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -510,7 +609,7 @@
       "target": "HXK4_HUMAN",
       "method": "base",
       "run": "ce_HXK4_HUMAN_base",
-      "last_step": null,
+      "last_step": 0,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -518,7 +617,7 @@
       "target": "HXK4_HUMAN",
       "method": "mean_activity",
       "run": "ce_HXK4_HUMAN_mean_activity",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -526,7 +625,7 @@
       "target": "HXK4_HUMAN",
       "method": "best_of_n",
       "run": "ce_HXK4_HUMAN_best_of_n",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -534,7 +633,7 @@
       "target": "HXK4_HUMAN",
       "method": "scalarized",
       "run": "ce_HXK4_HUMAN_scalarized",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -542,7 +641,7 @@
       "target": "HXK4_HUMAN",
       "method": "hypervolume",
       "run": "ce_HXK4_HUMAN_hypervolume",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -550,7 +649,7 @@
       "target": "PTEN_HUMAN",
       "method": "base",
       "run": "ce_PTEN_HUMAN_base",
-      "last_step": null,
+      "last_step": 0,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -558,7 +657,7 @@
       "target": "PTEN_HUMAN",
       "method": "mean_activity",
       "run": "ce_PTEN_HUMAN_mean_activity",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -566,7 +665,7 @@
       "target": "PTEN_HUMAN",
       "method": "best_of_n",
       "run": "ce_PTEN_HUMAN_best_of_n",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -574,7 +673,7 @@
       "target": "PTEN_HUMAN",
       "method": "scalarized",
       "run": "ce_PTEN_HUMAN_scalarized",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -582,7 +681,7 @@
       "target": "PTEN_HUMAN",
       "method": "hypervolume",
       "run": "ce_PTEN_HUMAN_hypervolume",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -590,7 +689,7 @@
       "target": "VKOR1_HUMAN",
       "method": "base",
       "run": "ce_VKOR1_HUMAN_base",
-      "last_step": null,
+      "last_step": 0,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -598,7 +697,7 @@
       "target": "VKOR1_HUMAN",
       "method": "mean_activity",
       "run": "ce_VKOR1_HUMAN_mean_activity",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -606,7 +705,7 @@
       "target": "VKOR1_HUMAN",
       "method": "best_of_n",
       "run": "ce_VKOR1_HUMAN_best_of_n",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -614,7 +713,7 @@
       "target": "VKOR1_HUMAN",
       "method": "scalarized",
       "run": "ce_VKOR1_HUMAN_scalarized",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -622,7 +721,7 @@
       "target": "VKOR1_HUMAN",
       "method": "hypervolume",
       "run": "ce_VKOR1_HUMAN_hypervolume",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -630,7 +729,7 @@
       "target": "SRC_HUMAN",
       "method": "base",
       "run": "ce_SRC_HUMAN_base",
-      "last_step": null,
+      "last_step": 0,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -638,7 +737,7 @@
       "target": "SRC_HUMAN",
       "method": "mean_activity",
       "run": "ce_SRC_HUMAN_mean_activity",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -646,7 +745,7 @@
       "target": "SRC_HUMAN",
       "method": "best_of_n",
       "run": "ce_SRC_HUMAN_best_of_n",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -654,7 +753,7 @@
       "target": "SRC_HUMAN",
       "method": "scalarized",
       "run": "ce_SRC_HUMAN_scalarized",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     },
@@ -662,7 +761,7 @@
       "target": "SRC_HUMAN",
       "method": "hypervolume",
       "run": "ce_SRC_HUMAN_hypervolume",
-      "last_step": null,
+      "last_step": 500,
       "best_of_n_is_exact": true,
       "hypervolume_is_exact": true
     }

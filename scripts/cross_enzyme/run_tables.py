@@ -54,6 +54,20 @@ OXDA_RUNS = {
 }
 
 
+def _last_step(d: Path) -> int | None:
+    """Final optimisation step of a run, read from its own metrics.csv."""
+    m = d / "metrics.csv"
+    if not m.exists():
+        return 0  # the pretrained baseline is evaluated without training
+    lines = m.read_text().strip().splitlines()
+    if len(lines) < 2:
+        return None
+    try:
+        return int(lines[-1].split(",")[0])
+    except ValueError:
+        return None
+
+
 def run_dirs(target: str, method: str) -> list[Path]:
     """Every completed run directory for one (target, method), seeds included."""
     res = REPO / "results"
@@ -109,7 +123,7 @@ def main() -> int:
                 vals.append(m)
                 prov_runs.append({
                     "target": name, "method": method, "run": d.name,
-                    "last_step": m.get("last_step"),
+                    "last_step": _last_step(d),
                     "best_of_n_is_exact": bool(m["best_of_n_is_exact"]),
                     "hypervolume_is_exact": m.get("hypervolume_is_exact"),
                 })
@@ -228,7 +242,9 @@ def main() -> int:
         "reward_tables": {
             n: json.loads((rewards_dir / f"{n}_predictions_fold0.meta.json").read_text())
             if (rewards_dir / f"{n}_predictions_fold0.meta.json").exists()
-            else ("data/predictions_fold0.meta.json" if n == "OXDA_RHOTO" else None)
+            else (json.loads((REPO / "data" / "predictions_fold0.meta.json").read_text())
+                  if n == "OXDA_RHOTO"
+                  and (REPO / "data" / "predictions_fold0.meta.json").exists() else None)
             for n in TARGETS
         },
         "missing": missing,

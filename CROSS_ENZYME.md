@@ -219,7 +219,21 @@ into either.
 ./env/bin/python scripts/cross_enzyme/run_tables.py
 ./env/bin/python scripts/cross_enzyme/predictor_validation.py
 ./env/bin/python scripts/cross_enzyme/plot_cross_enzyme.py
+
+# 5. check every reported entry against the run artifacts
+./env/bin/python scripts/cross_enzyme/verify_tables.py
 ```
+
+`verify_tables.py` currently runs **190 checks, all passing**. It does not
+simply re-run `run_tables.py` — that would only prove determinism. Each check
+reaches the same number by a different route: the exact order-statistic
+`E[max]` and the exact survival-grid `E[HV@10]` are each compared against a
+large Monte Carlo estimate that shares no code with them; the entropy stored
+in every run's own `final_metrics.json` is reproduced from the exported
+distribution, which ties each distribution file back to the training run that
+wrote it rather than trusting a filename; every arm is confirmed to sit at
+step 500 (step 0 for the pretrained baselines), so no entry compares models
+trained for different budgets; and probabilities are confirmed to sum to one.
 
 Provenance — commit, reward-table checksums, run ids, seeds, metric
 definitions and exact-vs-approximate flags — is in
