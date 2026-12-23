@@ -24,7 +24,7 @@
     "micro_batch_size": 256,
     "learning_rate": 1e-05,
     "weight_decay": 0.0,
-    "num_steps": 30,
+    "num_steps": 500,
     "temperature": 1.0,
     "amp": true,
     "grad_clip": null,
@@ -83,12 +83,12 @@
     "expression_q0.99": 2.03667950630188
   },
   "environment": {
-    "code_version": "44b9cb0-dirty",
+    "code_version": "66c0157-dirty",
     "python": "3.11.18",
     "torch": "2.6.0+cu124",
     "transformers": "4.54.1",
     "platform": "Linux-5.14.0-687.66.1.el9_8.x86_64-x86_64-with-glibc2.34",
-    "node": "dcc-h200-gpu-ferc-l-e36-33",
+    "node": "dcc-h200-gpu-ferc-l-ac46-9",
     "cuda_available": true,
     "gpu": "NVIDIA H200",
     "gpu_count": 1

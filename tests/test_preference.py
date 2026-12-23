@@ -309,3 +309,76 @@ def test_training_reward_rejects_bad_arguments():
         objectives.preference_best_of_n_reward(r, N=0)
     with pytest.raises(ValueError):
         objectives.preference_best_of_n_reward(r, n_alpha=0)
+
+
+# --------------------------------------------------------------------------
+# The policy-gradient identity for the preference-averaged objective.
+#
+# These pin the result verified in scripts/pref_gradient_check.py: the
+# marginal-improvement reward is not a heuristic, it is an exact ascent
+# direction for J_N, with grad J_N = N * grad E_p[g].  The only error is
+# alpha-grid discretisation, which vanishes as O(1/n_alpha).
+# --------------------------------------------------------------------------
+
+def _exact_pref_reward(p, r, N, n_alpha):
+    """g(x) over the support with the reference pool integrated out exactly."""
+    p = p.detach().double()
+    alphas = torch.linspace(0.0, 1.0, n_alpha, dtype=torch.float64)
+    g = torch.zeros(r.shape[0], dtype=torch.float64)
+    for a in alphas:
+        s = a * r[:, 0] + (1.0 - a) * r[:, 1]
+        order = torch.argsort(s)
+        s_sorted, p_sorted = s[order], p[order]
+        cdf = torch.cumsum(p_sorted, 0)
+        cdf_prev = torch.cat([cdf.new_zeros(1), cdf[:-1]])
+        pm = cdf.pow(N - 1) - cdf_prev.pow(N - 1)
+        diff = (s_sorted[:, None] - s_sorted[None, :]).clamp(min=0.0)
+        g = g + (diff * pm[None, :]).sum(1)[torch.argsort(order)]
+    return g / n_alpha
+
+
+def _grad_pair(K, N, n_alpha, seed):
+    torch.manual_seed(seed)
+    logits = torch.randn(K, dtype=torch.float64, requires_grad=True)
+    r = torch.rand(K, 2, dtype=torch.float64)
+    p = torch.softmax(logits, 0)
+    alphas, V = metrics.preference_curve_best_of_n(p, r, N=N, n_alpha=n_alpha)
+    grad_j, = torch.autograd.grad(torch.trapezoid(V, alphas), logits,
+                                  retain_graph=True)
+    g = _exact_pref_reward(p, r, N=N, n_alpha=n_alpha)
+    grad_g, = torch.autograd.grad((torch.softmax(logits, 0) * g).sum(), logits)
+    return grad_g, grad_j
+
+
+@pytest.mark.parametrize("N", [2, 5, 10])
+def test_pref_reward_gradient_is_aligned_with_grad_j_n(N):
+    """Ascending E_p[g] ascends J_N: the directions coincide."""
+    for seed in range(3):
+        grad_g, grad_j = _grad_pair(K=7, N=N, n_alpha=201, seed=seed)
+        cos = torch.nn.functional.cosine_similarity(grad_g, grad_j, dim=0)
+        assert float(cos) > 0.999, (N, seed, float(cos))
+
+
+@pytest.mark.parametrize("N", [2, 5, 10])
+def test_grad_j_n_equals_n_times_grad_expected_reward(N):
+    """The scale factor relating the two gradients is exactly N."""
+    for seed in range(3):
+        grad_g, grad_j = _grad_pair(K=7, N=N, n_alpha=801, seed=seed)
+        ratio = float(grad_j.norm() / grad_g.norm())
+        assert abs(ratio - N) / N < 0.01, (N, seed, ratio)
+
+
+def test_gradient_identity_residual_vanishes_with_alpha_grid():
+    """The residual of grad J_N == N * grad E_p[g] is pure discretisation.
+
+    Halving the grid step should roughly halve the residual; if the identity
+    were only approximate the residual would instead plateau.
+    """
+    resid = []
+    for n_alpha in (101, 201, 401, 801):
+        grad_g, grad_j = _grad_pair(K=7, N=5, n_alpha=n_alpha, seed=0)
+        resid.append(float((grad_j - 5 * grad_g).norm() / grad_j.norm()))
+    assert resid == sorted(resid, reverse=True), resid
+    # four-fold grid refinement must cut the residual by at least 4x
+    assert resid[0] / resid[-1] > 4.0, resid
+    assert resid[-1] < 2e-3, resid

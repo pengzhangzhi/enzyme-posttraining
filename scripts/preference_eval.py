@@ -120,14 +120,31 @@ def evaluate(run: Path, N: int, n_alpha: int) -> dict:
     alphas = torch.tensor(out["alphas"], dtype=torch.float64)
     curve = torch.tensor(out["curve"], dtype=torch.float64)
     # Values at the alphas the results table reports, read off the same grid.
+    out["at"] = curve_readout(alphas, curve)["at"]
+    out["run"] = run.name
+    return out
+
+
+def curve_readout(alphas: torch.Tensor, curve: torch.Tensor) -> dict:
+    """Every table quantity derived from one curve.
+
+    Used both for a single run and for the seed-averaged curve, so that a
+    multi-seed row never mixes a single seed's per-alpha values with a
+    seed-averaged headline.  J is a trapezoid integral and therefore linear in
+    the curve, so J(mean curve) == mean of per-seed J exactly; the caller
+    asserts this.
+    """
     at = {}
     for a in REPORT_ALPHAS:
         i = int(torch.argmin((alphas - a).abs()))
         assert abs(float(alphas[i]) - a) < 1e-9, (a, float(alphas[i]))
         at[f"alpha_{a:g}"] = float(curve[i])
-    out["at"] = at
-    out["run"] = run.name
-    return out
+    w = int(torch.argmin(curve))
+    return {"at": at,
+            "J": float(torch.trapezoid(curve, alphas)),
+            "worst_case_utility": float(curve[w]),
+            "worst_case_alpha": float(alphas[w]),
+            "curve_range": float(curve.max() - curve.min())}
 
 
 def complementarity(probs, rewards_normalized, N: int, n_alpha: int) -> dict:
@@ -221,18 +238,29 @@ def run_family(name, spec, N, n_alpha, n_budgets):
             entry["seed_curves"] = [main_eval["curve"]] + [r["curve"] for r in reps]
         methods.append(entry)
 
+        # Report every column off the SAME curve: the seed average when there
+        # are replicates, the single run otherwise.  Mixing a single seed's
+        # per-alpha values with a seed-averaged J produced rows whose columns
+        # did not come from one object.
+        alphas_t = torch.tensor(main_eval["alphas"], dtype=torch.float64)
+        mean_curve = torch.tensor(entry.get("seed_curves") or [main_eval["curve"]],
+                                  dtype=torch.float64).mean(0)
+        ro = curve_readout(alphas_t, mean_curve)
+        assert abs(ro["J"] - entry["j_mean"]) < 1e-9, (ro["J"], entry["j_mean"])
+        entry["mean_curve"] = mean_curve.tolist()
+        entry["readout"] = ro
         rows.append({"family": name, "method": label, "run": run_name,
-                     "n_seeds": entry["n_seeds"], **main_eval["at"],
-                     "average_J": main_eval["preference_averaged_best_of_n"],
+                     "n_seeds": entry["n_seeds"], **ro["at"],
+                     "average_J": ro["J"],
                      "J_mean_over_seeds": entry["j_mean"],
                      "J_std_over_seeds": entry["j_std"] if entry["j_std"] is not None else "",
-                     "worst_case_utility": main_eval["worst_case_utility"],
-                     "worst_case_alpha": main_eval["worst_case_alpha"],
-                     "curve_range": max(main_eval["curve"]) - min(main_eval["curve"])})
+                     "worst_case_utility": ro["worst_case_utility"],
+                     "worst_case_alpha": ro["worst_case_alpha"],
+                     "curve_range": ro["curve_range"]})
         sd = f" +- {entry['j_std']:.5f}" if entry["j_std"] is not None else ""
         print(f"  {label:38s} J={entry['j_mean']:.5f}{sd:>12s}  "
-              f"worst={main_eval['worst_case_utility']:.5f} "
-              f"@a={main_eval['worst_case_alpha']:.2f}  "
+              f"worst={ro['worst_case_utility']:.5f} "
+              f"@a={ro['worst_case_alpha']:.2f}  "
               f"(n={entry['n_seeds']})")
 
         p_, r_ = load_distribution(run)

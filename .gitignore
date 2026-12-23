@@ -27,3 +27,8 @@ results/*/mutation_distribution.csv
 results/per_position_accuracy_fold*.csv
 slurm_logs/
 .locks/
+
+# transient markers written by background monitors
+.pd_*
+.pf_*
+.pw_*
