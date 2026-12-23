@@ -382,3 +382,36 @@ def test_gradient_identity_residual_vanishes_with_alpha_grid():
     # four-fold grid refinement must cut the residual by at least 4x
     assert resid[0] / resid[-1] > 4.0, resid
     assert resid[-1] < 2e-3, resid
+
+
+def test_seed_discovery_refuses_runs_at_a_different_step(tmp_path, monkeypatch):
+    """A longer-trained run must never be averaged into a seed mean.
+
+    Regression test: `hv_eta60` was resumed to 2,000 steps while its seed
+    replicates stayed at 500.  Exported distributions reflect a run's final
+    step, so discovering seeds by glob alone silently mixed the two.
+    """
+    import scripts.preference_eval as pe
+
+    def make(name, step):
+        d = tmp_path / "results" / name
+        d.mkdir(parents=True)
+        (d / "mutation_distribution.csv").write_text("x\n")
+        (d / "metrics.csv").write_text(f"step,loss\n0,1.0\n{step},0.5\n")
+
+    make("arm", 2000)            # the resumed run -- must be excluded
+    make("arm_seed42", 500)
+    make("arm_seed43", 500)
+    make("arm_seed44", 2000)     # a replicate that overran -- also excluded
+    monkeypatch.setattr(pe, "ROOT", tmp_path)
+
+    first, rest = pe.seed_runs("arm", step=500)
+    assert first == "arm_seed42"
+    assert rest == ["arm_seed43"]
+    assert "arm" not in [first, *rest]
+    assert "arm_seed44" not in rest
+
+    # and the resumed run is findable when that IS the requested budget
+    first2, rest2 = pe.seed_runs("arm", step=2000)
+    assert first2 == "arm"
+    assert rest2 == ["arm_seed44"]

@@ -48,6 +48,50 @@ import metrics  # noqa: E402  (needs the repo root on the path first)
 #
 # Exported distributions reflect each run's FINAL step, so families are kept
 # budget-matched internally and the 2,000-step runs are excluded from both.
+def _arm(found: tuple[str, list[str]], label: str) -> tuple[str, str, list[str]]:
+    """(run, label, replicates) for a family entry, from seed_runs()."""
+    return found[0], label, found[1]
+
+
+def seed_runs(base: str, step: int = 500) -> tuple[str, list[str]]:
+    """All runs of `base` across seeds, as (first, replicates).
+
+    A run launched without SEED writes to `<base>`; one launched with SEED=n
+    writes to `<base>_seedn`.  Both spellings are collected here, so adding a
+    seed is a matter of launching it -- no code change, and no way for a seed
+    to sit on disk while silently missing from the average.
+
+    Runs whose final step is not `step` are refused.  This is not a nicety:
+    `hv_eta60` was later resumed to 2,000 steps while `hv_eta60_seed42..44`
+    stayed at 500, and exported distributions reflect a run's FINAL step, so
+    globbing without this check silently averaged a 2,000-step run into a
+    500-step seed mean and raised that arm by +0.0009.
+    """
+    res = ROOT / "results"
+
+    def usable(name: str) -> bool:
+        d = res / name
+        if not (d / "mutation_distribution.csv").exists():
+            return False
+        m = d / "metrics.csv"
+        if not m.exists():
+            return False
+        lines = m.read_text().strip().splitlines()
+        try:
+            return len(lines) > 1 and int(lines[-1].split(",")[0]) == step
+        except ValueError:
+            return False
+
+    found = []
+    if usable(base):
+        found.append(base)
+    found += sorted((d.name for d in res.glob(f"{base}_seed*") if usable(d.name)),
+                    key=lambda n: int(n.rsplit("seed", 1)[1]))
+    if not found:
+        return base, []
+    return found[0], found[1:]
+
+
 MATCHED = [
     ("base_esm2",       "full_base_esm2",       "Base ESM2 (untrained)",      []),
     ("mean_activity",   "full_mean_activity",   "Mean activity",
@@ -68,11 +112,31 @@ TUNED = [
      ["scal_eta100_seed43", "scal_eta100_seed44"]),
     ("best_of_n",      "bon_eta100_seed42", "Best-of-N activity (eta=100)",
      ["bon_eta100_seed43", "bon_eta100_seed44"]),
-    ("hypervolume",    "hv_eta60_seed42",  "Expected hypervolume (eta=60)",
-     ["hv_eta60_seed43", "hv_eta60_seed44"]),
+    ("hypervolume",      *_arm(seed_runs("hv_eta60"), "Expected hypervolume (eta=60)")),
+    ("preference_best_of_n",
+     *_arm(seed_runs("pref_eta200"),
+           "Preference-averaged best-of-N, ours (eta=200)")),
 ]
 
-FAMILIES = {"matched": MATCHED, "tuned": TUNED}
+# A third family in which EVERY objective's eta is chosen by the same rule --
+# the downstream metric J_N@10 -- rather than by each objective's own Phase 2
+# metric.  See scripts/pref_eta_selection.py for why this is necessary: without
+# it the proposed objective would be the only one tuned on the reported metric.
+# Populated from that script's selection; all arms are 500-step runs.
+ORACLE_ETA = [
+    ("base_esm2",      "full_base_esm2",   "Base ESM2 (untrained)",            []),
+    ("mean_activity",  "meanact_eta100",   "Mean activity (eta=100)",
+     ["meanact_eta100_seed43", "meanact_eta100_seed44"]),
+    ("scalarized",     "scal_eta100",      "Equal-weight scalarization (eta=100)",
+     ["scal_eta100_seed43", "scal_eta100_seed44"]),
+    ("best_of_n",      "bon_wpure",        "Best-of-N activity (pure weighting)", []),
+    ("hypervolume",      *_arm(seed_runs("hv_eta60"), "Expected hypervolume (eta=60)")),
+    ("preference_best_of_n",
+     *_arm(seed_runs("pref_eta200"),
+           "Preference-averaged best-of-N, ours (eta=200)")),
+]
+
+FAMILIES = {"matched": MATCHED, "tuned": TUNED, "oracle_eta": ORACLE_ETA}
 
 REPORT_ALPHAS = [0.0, 0.25, 0.5, 0.75, 1.0]
 
@@ -281,7 +345,7 @@ def main():
     ap.add_argument("--n-budgets", type=int, nargs="*",
                     default=[1, 2, 5, 10, 20, 50, 100],
                     help="extra budgets for the monotonicity check")
-    ap.add_argument("--families", nargs="*", default=["matched", "tuned"],
+    ap.add_argument("--families", nargs="*", default=["matched", "tuned", "oracle_eta"],
                     choices=sorted(FAMILIES))
     ap.add_argument("--out", default="results/preference")
     a = ap.parse_args()

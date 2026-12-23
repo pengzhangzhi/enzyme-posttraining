@@ -2,13 +2,19 @@ objective,label,run,eta,final_step,on_target_step,J_N10,worst_case_utility,worst
 best_of_n,Best-of-N activity,full_best_of_n,1.0,1000,0,0.6791920117268135,0.6320180990168548,0.04,0
 best_of_n,Best-of-N activity,bon_eta5,5.0,500,1,0.6924016234215236,0.6430397361274465,0.04,0
 best_of_n,Best-of-N activity,bon_eta10,10.0,500,1,0.6938963307812043,0.6440020195770916,0.03,0
+best_of_n,Best-of-N activity,bon500_eta20,20.0,500,1,0.6976806347469027,0.6463634074361717,0.02,0
 best_of_n,Best-of-N activity,bon_eta40,40.0,500,1,0.6998174221983446,0.6526022474268987,0.04,0
-best_of_n,Best-of-N activity,bon_eta100_seed42,100.0,500,1,0.7009686243622205,0.6493952569643149,0.02,1
+best_of_n,Best-of-N activity,bon500_eta60,60.0,500,1,0.7006241659321283,0.6509153206405303,0.03,0
+best_of_n,Best-of-N activity,bon_eta100_seed42,100.0,500,1,0.7009686243622205,0.6493952569643149,0.02,0
+best_of_n,Best-of-N activity,bon_wpure,inf,500,1,0.7016303304918787,0.6509440352423346,0.02,1
 hypervolume,Expected hypervolume,full_hypervolume,1.0,1000,0,0.6716062782681813,0.6394803885051489,0.13,0
 hypervolume,Expected hypervolume,hv_eta5,5.0,500,1,0.693047318706164,0.6546589967350829,0.1,0
 hypervolume,Expected hypervolume,hv_eta10,10.0,500,1,0.7000435284002455,0.6634804322640474,0.14,0
+hypervolume,Expected hypervolume,hv500_eta20,20.0,500,1,0.7036275857176597,0.6664844887486954,0.14,0
 hypervolume,Expected hypervolume,hv_eta40,40.0,500,1,0.7036427507169043,0.6642050731900775,0.14,0
 hypervolume,Expected hypervolume,hv_eta60_seed42,60.0,500,1,0.7057727558793399,0.6670289797948907,0.14,1
+hypervolume,Expected hypervolume,hv500_eta100,100.0,500,1,0.7037065414461923,0.664805485822763,0.15,0
+hypervolume,Expected hypervolume,hv_wpure,inf,500,1,0.703377252656457,0.6641652084690385,0.15,0
 scalarized,Equal-weight scalarization,full_scalarized,1.0,1000,0,0.6808117838402263,0.6421878781989622,0.1,0
 scalarized,Equal-weight scalarization,scal_eta20,20.0,500,1,0.6858993636266709,0.649387155489297,0.13,0
 scalarized,Equal-weight scalarization,scal_eta60,60.0,500,1,0.6888064941731038,0.6513928096780596,0.13,0
@@ -19,4 +25,6 @@ mean_activity,Mean activity,meanact_eta20,20.0,500,1,0.6852664712150787,0.648643
 mean_activity,Mean activity,meanact_eta100,100.0,500,1,0.6864596920254328,0.6476661056294053,0.09,1
 preference_best_of_n,Preference-averaged best-of-N (ours),pref_eta5,5.0,500,1,0.6952561950688461,0.6565414392718552,0.11,0
 preference_best_of_n,Preference-averaged best-of-N (ours),pref_eta20,20.0,500,1,0.7015876085083734,0.6632348985233014,0.14,0
-preference_best_of_n,Preference-averaged best-of-N (ours),pref_eta60,60.0,500,1,0.7025626106285527,0.6628171971076471,0.15,1
+preference_best_of_n,Preference-averaged best-of-N (ours),pref_eta60,60.0,500,1,0.7025626106285527,0.6628171971076471,0.15,0
+preference_best_of_n,Preference-averaged best-of-N (ours),pref_eta100,100.0,500,1,0.7037397528120226,0.6638791938372045,0.15,0
+preference_best_of_n,Preference-averaged best-of-N (ours),pref_eta200,200.0,500,1,0.7071129551667961,0.6685671017681319,0.15,1

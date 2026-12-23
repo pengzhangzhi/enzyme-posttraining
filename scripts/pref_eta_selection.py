@@ -16,6 +16,11 @@ selection rule*.  The resulting "oracle-eta" comparison is the one that should
 carry the headline claim; the Phase-2-eta comparison is reported alongside it
 so the effect of the selection rule itself is visible.
 
+The `eta = inf` rows are the pure-weighting arms (`w = minmax_norm(g)`, no
+`+1`).  Adam is scale invariant, so `1 + eta * gn` tends to pure weighting as
+eta grows: pure weighting is the far end of the same axis, not a separate
+method, and belongs in the same selection.
+
 Comparability
 -------------
 `mutation_distribution.csv` is exported at a run's FINAL step, and several
@@ -42,12 +47,12 @@ GRID = {
     "best_of_n": ("Best-of-N activity", [
         ("full_best_of_n", 1.0), ("bon_eta5", 5.0), ("bon_eta10", 10.0),
         ("bon500_eta20", 20.0), ("bon_eta40", 40.0), ("bon500_eta60", 60.0),
-        ("bon_eta100_seed42", 100.0),
+        ("bon_eta100_seed42", 100.0), ("bon_wpure", float("inf")),
     ]),
     "hypervolume": ("Expected hypervolume", [
         ("full_hypervolume", 1.0), ("hv_eta5", 5.0), ("hv_eta10", 10.0),
         ("hv500_eta20", 20.0), ("hv_eta40", 40.0), ("hv_eta60_seed42", 60.0),
-        ("hv500_eta100", 100.0),
+        ("hv500_eta100", 100.0), ("hv_wpure", float("inf")),
     ]),
     "scalarized": ("Equal-weight scalarization", [
         ("full_scalarized", 1.0), ("scal_eta20", 20.0),
@@ -60,6 +65,7 @@ GRID = {
     "preference_best_of_n": ("Preference-averaged best-of-N (ours)", [
         ("pref_eta5", 5.0), ("pref_eta20", 20.0), ("pref_eta60", 60.0),
         ("pref_eta100", 100.0), ("pref_eta200", 200.0),
+        ("pref_eta400", 400.0), ("pref_eta800", 800.0),
     ]),
 }
 

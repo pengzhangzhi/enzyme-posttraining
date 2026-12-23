@@ -44,7 +44,8 @@ QUAL = {"onpolicy": "#dc2626", "fixed": "#2563eb", "periodic25": "#059669",
 PREF = {"base_esm2": "#6b7280", "eta0_null": "#9ca3af",
         "mean_activity": "#d97706", "mean_expression": "#059669",
         "scalarized": "#2563eb", "best_of_n": "#dc2626",
-        "hypervolume": "#7c3aed"}
+        "hypervolume": "#7c3aed",
+        "preference_best_of_n": "#0f172a"}   # ours: near-black, drawn on top
 
 BON = "eval/expected_max_activity_N10"
 HV_EXACT = "eval/exact_expected_hypervolume_N10"
@@ -453,7 +454,8 @@ def figure_preference(payload: dict, out_dir: Path, stem: str,
                              sharey=True)
     N = payload["N"]
     titles = {"matched": "Matched $\\eta = 1$ (original study)",
-              "tuned": "Each objective at its tuned $\\eta$"}
+              "tuned": "Each objective at its tuned $\\eta$",
+              "oracle_eta": "Every objective's $\\eta$ chosen on $J_N$"}
 
     for ax, fam in zip(axes[0], fams):
         methods = payload["families"][fam]["methods"]
@@ -464,8 +466,11 @@ def figure_preference(payload: dict, out_dir: Path, stem: str,
             mean = np.asarray(curves).mean(0) if curves else np.asarray(m["curve"])
             dash = (0, (4, 2)) if m["key"] in ("base_esm2", "eta0_null") else "-"
             lab = m["label"] + (f"  (n={m['n_seeds']})" if m["n_seeds"] > 1 else "")
-            ax.plot(al, mean, color=col, lw=1.9, linestyle=dash, label=lab,
-                    zorder=3 if m["key"] not in ("base_esm2", "eta0_null") else 2)
+            ours = m["key"] == "preference_best_of_n"
+            ax.plot(al, mean, color=col, lw=2.8 if ours else 1.9, linestyle=dash,
+                    label=lab,
+                    zorder=4 if ours else
+                           (3 if m["key"] not in ("base_esm2", "eta0_null") else 2))
             if curves and len(curves) > 1:
                 arr = np.asarray(curves)
                 ax.fill_between(al, arr.min(0), arr.max(0), color=col,
@@ -484,7 +489,8 @@ def figure_preference(payload: dict, out_dir: Path, stem: str,
                         ha={0.0: "left", 0.5: "center", 1.0: "right"}[x],
                         va="top", fontsize=7.5, color="#475569",
                         linespacing=1.1)
-        ax.legend(loc="upper left", ncol=1, borderpad=0.3, labelspacing=0.35)
+        ax.legend(loc="upper left", ncol=1, borderpad=0.3, labelspacing=0.35,
+                  fontsize=7.2)
 
     axes[0][0].set_ylabel(f"Expected best-of-{N} utility")
     fig.suptitle("Discovery Under Unknown Preferences", y=1.07,
