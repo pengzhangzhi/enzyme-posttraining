@@ -191,7 +191,7 @@ class RewardTable:
         if (df["mut_aa"].to_numpy() == df["wt_aa"].to_numpy()).any():
             raise ValueError("table contains wild-type 'mutations' (mut_aa == wt_aa)")
 
-        for col in ("activity", "expression"):
+        for col in self.property_names:
             v = df[col].to_numpy(dtype=np.float64)
             if not np.isfinite(v).all():
                 n = int((~np.isfinite(v)).sum())
@@ -278,7 +278,8 @@ class RewardTable:
             "n_mutations": int(self.valid.sum()),
             "expected_n_mutations": 19 * self.L,
             "norm_bounds": self.bounds.to_dict(),
-            "score_directions": {"activity": "maximize", "expression": "maximize"},
+            "properties": list(self.property_names),
+            "score_directions": {p: "maximize" for p in self.property_names},
         }
 
 

@@ -178,15 +178,24 @@ def main() -> int:
             cwd=pdir)
 
     raw = pd.read_csv(raw_csv)
-    short = []
-    for c in t.assays:
-        s = c[len("DMS_score_"):]
-        short.append(s[:-4] if s.endswith(".csv") else s)
-    score_cols = [c for c in raw.columns if c in short]
+    # The predictor emits one score column per head, IN HEAD ORDER, named by
+    # its own abbreviation of the assay column (it strips both the
+    # "DMS_score_" prefix, the ".csv" suffix AND the protein prefix, e.g.
+    # DMS_score_VKOR1_HUMAN_Chiasson_2020_activity.csv -> Chiasson_2020_activity).
+    # Matching on a reconstructed name is brittle, so the columns are taken by
+    # ORDER and the names are only cross-checked: each must be a substring of
+    # the assay column it is claimed to correspond to.  That catches a
+    # reordering without depending on the exact abbreviation rule.
+    score_cols = [c for c in raw.columns if c != "mutant"]
     if len(score_cols) != t.n_assays:
         raise SystemExit(
-            f"predictor returned columns {list(raw.columns)}; expected the "
-            f"{t.n_assays} assay columns {short}")
+            f"predictor returned columns {list(raw.columns)}; expected "
+            f"{t.n_assays} score columns for {a.target}")
+    for col, assay in zip(score_cols, t.assays):
+        if col not in assay:
+            raise SystemExit(
+                f"{a.target}: predictor column {col!r} is not part of the "
+                f"registry assay {assay!r}; head order may have changed")
 
     table = mutants.merge(raw[["mutant"] + score_cols], on="mutant", how="left")
     # a missing prediction is an error, never a zero reward

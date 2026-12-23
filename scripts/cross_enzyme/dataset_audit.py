@@ -114,6 +114,11 @@ def main() -> int:
                     help="directories to search for <TARGET>.csv")
     ap.add_argument("--logs", default=None,
                     help="training_logs root for the five additional targets")
+    ap.add_argument("--oxda-logs",
+                    default="/work/zp70/multifit_extracted/"
+                            "multifit_OXDA_RHOTO_for_fred/training_logs",
+                    help="training_logs for the development target, which "
+                         "shipped in a separate archive with a flat layout")
     ap.add_argument("--out", default="results/cross_enzyme/dataset_summary.csv")
     a = ap.parse_args()
 
@@ -190,7 +195,15 @@ def main() -> int:
 
         # predictor accuracy per head, per fold
         acc = {}
-        logdir = Path(a.logs) / t.name if a.logs else None
+        # The development target was delivered as its own archive, with the
+        # logs directly under training_logs/ rather than under a per-protein
+        # folder.  Without this its accuracy column would read n/a and the
+        # one target we can check hardest would be the one left unchecked.
+        logdir = None
+        if t.development and a.oxda_logs:
+            logdir = Path(a.oxda_logs)
+        elif a.logs:
+            logdir = Path(a.logs) / t.name
         if logdir and logdir.exists():
             for f in range(K_FOLDS):
                 lp = logdir / f"joint_fold_{f}_results.txt"
