@@ -1,0 +1,55 @@
+check_id,target,category,statement,value,unit,verdict,detail
+fold0_train_n,OXDA_RHOTO,predictor_splits,fold-0 predictor: measured observations in its train split,4087,variants,info,from data/measured_labels_fold0.csv
+fold0_val_n,OXDA_RHOTO,predictor_splits,fold-0 predictor: measured observations in its val split,1022,variants,info,from data/measured_labels_fold0.csv
+fold0_test_n,OXDA_RHOTO,predictor_splits,fold-0 predictor: measured observations in its test split,1278,variants,info,from data/measured_labels_fold0.csv
+fold0_label_overlap_with_fold0_test,OXDA_RHOTO,predictor_splits,fold-0 training observations that are in fold-0's test split,0,variants,pass,fold 0 is the training reward; a nonzero count means fold k saw variants that are held out for the reward
+fold1_train_n,OXDA_RHOTO,predictor_splits,fold-1 predictor: measured observations in its train split,4087,variants,info,from data/measured_labels_fold1.csv
+fold1_val_n,OXDA_RHOTO,predictor_splits,fold-1 predictor: measured observations in its val split,1022,variants,info,from data/measured_labels_fold1.csv
+fold1_test_n,OXDA_RHOTO,predictor_splits,fold-1 predictor: measured observations in its test split,1278,variants,info,from data/measured_labels_fold1.csv
+fold1_label_overlap_with_fold0_test,OXDA_RHOTO,predictor_splits,fold-1 training observations that are in fold-0's test split,1278,variants,warn,fold 0 is the training reward; a nonzero count means fold k saw variants that are held out for the reward
+fold2_train_n,OXDA_RHOTO,predictor_splits,fold-2 predictor: measured observations in its train split,4088,variants,info,from data/measured_labels_fold2.csv
+fold2_val_n,OXDA_RHOTO,predictor_splits,fold-2 predictor: measured observations in its val split,1022,variants,info,from data/measured_labels_fold2.csv
+fold2_test_n,OXDA_RHOTO,predictor_splits,fold-2 predictor: measured observations in its test split,1277,variants,info,from data/measured_labels_fold2.csv
+fold2_label_overlap_with_fold0_test,OXDA_RHOTO,predictor_splits,fold-2 training observations that are in fold-0's test split,1278,variants,warn,fold 0 is the training reward; a nonzero count means fold k saw variants that are held out for the reward
+fold3_train_n,OXDA_RHOTO,predictor_splits,fold-3 predictor: measured observations in its train split,4088,variants,info,from data/measured_labels_fold3.csv
+fold3_val_n,OXDA_RHOTO,predictor_splits,fold-3 predictor: measured observations in its val split,1022,variants,info,from data/measured_labels_fold3.csv
+fold3_test_n,OXDA_RHOTO,predictor_splits,fold-3 predictor: measured observations in its test split,1277,variants,info,from data/measured_labels_fold3.csv
+fold3_label_overlap_with_fold0_test,OXDA_RHOTO,predictor_splits,fold-3 training observations that are in fold-0's test split,1278,variants,warn,fold 0 is the training reward; a nonzero count means fold k saw variants that are held out for the reward
+fold4_train_n,OXDA_RHOTO,predictor_splits,fold-4 predictor: measured observations in its train split,4088,variants,info,from data/measured_labels_fold4.csv
+fold4_val_n,OXDA_RHOTO,predictor_splits,fold-4 predictor: measured observations in its val split,1022,variants,info,from data/measured_labels_fold4.csv
+fold4_test_n,OXDA_RHOTO,predictor_splits,fold-4 predictor: measured observations in its test split,1277,variants,info,from data/measured_labels_fold4.csv
+fold4_label_overlap_with_fold0_test,OXDA_RHOTO,predictor_splits,fold-4 training observations that are in fold-0's test split,1278,variants,warn,fold 0 is the training reward; a nonzero count means fold k saw variants that are held out for the reward
+class_A_n,OXDA_RHOTO,observation_classes,A: measured observations used by the reward (fold-0) predictor,5109,variants,info,fold-0 train + val
+class_B_n,OXDA_RHOTO,observation_classes,B: measured observations independent of the reward predictor,1278,variants,pass,fold-0 test; the primary population
+class_C_n,OXDA_RHOTO,observation_classes,C: measured observations independent of ALL five ensemble members,0,variants,fail,"the five folds' test sets partition the measured set, so every measured variant is in the training data of four folds; no variant has a fully out-of-sample ensemble prediction or spread"
+class_D_n,OXDA_RHOTO,observation_classes,D: measured observations already inspected during research,1278,variants,warn,"Experiment D reported held-out results on this exact split, so further analyses on it are exploratory, not confirmatory"
+class_B_equals_D,OXDA_RHOTO,observation_classes,B and D are the same set of observations,True,boolean,warn,the only reward-independent population is also the only one already inspected; this study therefore has no untouched confirmatory split
+class_B_C_not_interchangeable,OXDA_RHOTO,observation_classes,B and C are interchangeable,False,boolean,fail,B has 1278 members and C has 0; any claim requiring ensemble out-of-sample status cannot be made on B
+fold_tests_partition,OXDA_RHOTO,evaluation_validity,the five folds' test sets exactly partition the measured set,True,boolean,pass,"zero pairwise overlap, union equals 6387"
+measured_coverage,OXDA_RHOTO,evaluation_validity,measured fraction of the enumerated candidate space,0.923511,fraction,pass,6387 of 6916 single mutants
+measured_reachable,OXDA_RHOTO,evaluation_validity,every measured variant lies inside the generator's candidate space,True,boolean,pass,
+ensemble_inflation_activity,OXDA_RHOTO,uncertainty_validity,activity: ensemble Spearman on all measured variants minus its cross-validated held-out value,0.266875,spearman_delta,fail,ensemble 0.8000 vs honest 0.5331; the ensemble must not be used as ground truth
+ensemble_out_of_sample_activity,OXDA_RHOTO,uncertainty_validity,activity: ensemble predictions are out of sample,False,boolean,fail,4 of 5 members saw each measured variant
+spread_out_of_sample_activity,OXDA_RHOTO,uncertainty_validity,activity: across-fold spread is an out-of-sample disagreement,False,boolean,fail,"spread mixes 4 in-sample with 1 out-of-sample fold; this is cross-validation variability, not epistemic uncertainty"
+reward_spearman_activity_train,OXDA_RHOTO,reward_accuracy,activity: fold-0 reward predictor Spearman on its own train split,0.864988,spearman,info,n=4087
+reward_spearman_activity_val,OXDA_RHOTO,reward_accuracy,activity: fold-0 reward predictor Spearman on its own val split,0.521384,spearman,info,n=1022
+reward_spearman_activity_test,OXDA_RHOTO,reward_accuracy,activity: fold-0 reward predictor Spearman on its own test split,0.551343,spearman,pass,n=1278
+ensemble_inflation_expression,OXDA_RHOTO,uncertainty_validity,expression: ensemble Spearman on all measured variants minus its cross-validated held-out value,0.222192,spearman_delta,fail,ensemble 0.8404 vs honest 0.6182; the ensemble must not be used as ground truth
+ensemble_out_of_sample_expression,OXDA_RHOTO,uncertainty_validity,expression: ensemble predictions are out of sample,False,boolean,fail,4 of 5 members saw each measured variant
+spread_out_of_sample_expression,OXDA_RHOTO,uncertainty_validity,expression: across-fold spread is an out-of-sample disagreement,False,boolean,fail,"spread mixes 4 in-sample with 1 out-of-sample fold; this is cross-validation variability, not epistemic uncertainty"
+reward_spearman_expression_train,OXDA_RHOTO,reward_accuracy,expression: fold-0 reward predictor Spearman on its own train split,0.881006,spearman,info,n=4087
+reward_spearman_expression_val,OXDA_RHOTO,reward_accuracy,expression: fold-0 reward predictor Spearman on its own val split,0.625766,spearman,info,n=1022
+reward_spearman_expression_test,OXDA_RHOTO,reward_accuracy,expression: fold-0 reward predictor Spearman on its own test split,0.618243,spearman,pass,n=1278
+labels_in_training_code,OXDA_RHOTO,label_hygiene,"experimental labels are read by training, reward or evaluation code",False,boolean,pass,checked train.py objectives.py rewards.py generator.py metrics.py evaluate.py algorithms.py for label files and measured columns
+labels_in_run_configs,OXDA_RHOTO,label_hygiene,any run config references an experimental label file,False,boolean,pass,no config mentions 'measured'
+hyperparameters_selected_on_predictor,OXDA_RHOTO,label_hygiene,eta and learning rate were selected using predictor metrics,True,boolean,warn,"not label leakage, but a surrogate-selection bias shared by every arm in every comparison in this study"
+checkpoints_selected_on_labels,OXDA_RHOTO,label_hygiene,any checkpoint was selected using experimental outcomes,False,boolean,pass,E3 reports every snapshot step; no step is chosen as best
+n_frozen_runs_evaluated,OXDA_RHOTO,run_inventory,"OXDA fold-0 runs with an enumerated distribution, evaluated in E2",322,runs,pass,
+all_runs_share_reward_table,OXDA_RHOTO,run_inventory,every evaluated run optimised the same reward table,True,boolean,pass,data/predictions_fold0.csv
+all_runs_same_checkpoint_step,OXDA_RHOTO,run_inventory,every evaluated run ran for the same number of steps,0,boolean,warn,"step counts present: 500, 1000, 2000"
+n_trajectory_runs,OXDA_RHOTO,run_inventory,"runs that kept numbered snapshots, usable for the E3 trajectory",8,runs,warn,"all 8 are hypervolume / eta=60; no mean_activity or best_of_n run kept intermediate checkpoints, so trajectory results do not generalise across objectives"
+trajectory_intermediate_dynamics,OXDA_RHOTO,run_inventory,training dynamics between snapshots are determinable,False,boolean,warn,snapshots are 100 steps apart; steps 1-99 are unobserved and nothing is interpolated
+snapshot_enumeration_fidelity,OXDA_RHOTO,run_inventory,max total-variation distance between the recomputed step-500 law and the run's published distribution,3.806604587082256e-08,total_variation,pass,validates the deterministic re-enumeration of the snapshots
+population_fold0_test_n,OXDA_RHOTO,evaluation_populations,evaluation population 'fold0_test' size,1278,variants,pass,"primary, unbiased w.r.t. the reward"
+population_all_measured_n,OXDA_RHOTO,evaluation_populations,evaluation population 'all_measured' size,6387,variants,warn,contains observations the reward predictor was fitted on
+population_fold0_train_val_n,OXDA_RHOTO,evaluation_populations,evaluation population 'fold0_train_val' size,5109,variants,warn,contains observations the reward predictor was fitted on

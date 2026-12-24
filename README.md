@@ -558,6 +558,28 @@ table** (REINFORCE ranks first). Under the discovery objectives the three
 leading arms are separated by margins inside the measured hardware noise floor.
 See `BASELINE_BENCHMARK.md`; artifacts in `results/benchmark/`.
 
+## Experiment E: predicted vs. experimental discovery
+
+```bash
+./env/bin/python results/experimental_transfer/scripts/reproduce_d.py   # gate
+./env/bin/python results/experimental_transfer/scripts/verify_e.py      # 34 checks
+```
+
+Retrospective, OXDA only, nothing trained. Across the 322 frozen OXDA runs
+that share one reward table, a run's improvement in **predicted** Best@N
+predicts its improvement in **measured** Best@N at N = 1 (Spearman **+0.74**)
+and not at N = 10 (**+0.10**, CI spanning zero). Mean measured change runs
+from +0.009 at N = 1 to **-0.054** at N = 500: post-training raises average
+measured activity and lowers large-budget discovery, for every objective and
+every optimizer.
+
+The mechanism: the reward predictor's rank agreement with measurement falls
+from 0.55 overall to **+0.03** among its own top decile -- below a
+correlation-matched tail-neutral null -- while the expected maximum weights
+exactly that region with weight `N*F(r)^(N-1)`. The apparent tail optimism is
+*not* evidence of surrogate bias; it matches the attenuation null exactly.
+See `EXPERIMENT_E.md`; artifacts in `results/experimental_transfer/`.
+
 ### Machine-readable results for papers and figures
 
 The tables in `REPORT.md` and `ABLATIONS.md` are hand-written prose. Do not
