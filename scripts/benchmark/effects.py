@@ -49,16 +49,47 @@ DEV = "OXDA_RHOTO"
 
 # A factorial block: one downstream metric, the objectives that are
 # legitimately interchangeable for it, and the algorithms run on all of them.
+#
+# `grpo_n1` is deliberately NOT in the factorial, though it is a row of the
+# main tables.  Two reasons, both disqualifying:
+#
+#   1. It is not an independent algorithm.  At n_inner = 1 the importance ratio
+#      is exactly 1, so the clipped objective reduces to std-normalised-
+#      advantage REINFORCE; the measured clip fraction is exactly 0.0 in all 72
+#      runs and tests/test_algorithms.py pins the gradient identity to 1e-12.
+#      It exists as a matched-gradient-step control on GRPO, not as a method.
+#   2. Under two of the four objectives the independent tunings collided and
+#      it is the *same loss at the same learning rate* as the REINFORCE row
+#      (mean activity: std/1e-5 both ways; scalarization: std/3e-5 both ways).
+#      Including it would count one estimator twice inside a range or a mean of
+#      ranges, which is exactly the kind of definitional error the Phase 5
+#      audit found.
+#
+# Its comparison against GRPO at n_inner = 2 is reported separately, as a
+# budget effect rather than an algorithm effect.
 ENZYME_BLOCKS = [
     {"name": "best_of_10", "metric": "expected_max_activity_N10",
      "objectives": ("mean_activity", "best_of_n"),
-     "algorithms": ("reinforce", "grpo", "grpo_n1", "affine_rwr"),
+     "algorithms": ("rejection", "dpo", "reinforce", "grpo", "affine_rwr"),
      "discovery": "best_of_n", "individual": "mean_activity"},
     {"name": "hypervolume_10", "metric": "expected_hypervolume_N10",
      "objectives": ("scalarized", "hypervolume"),
-     "algorithms": ("reinforce", "grpo", "grpo_n1", "affine_rwr"),
+     "algorithms": ("rejection", "dpo", "reinforce", "grpo", "affine_rwr"),
      "discovery": "hypervolume", "individual": "scalarized"},
 ]
+
+# The same two blocks restricted to the arms that consume the reward's
+# MAGNITUDE.  This is not an alternative to the full factorial and is never
+# reported in its place; both are reported together, because which of them you
+# look at is itself the finding.  Rejection FT uses only the rank of the reward
+# and DPO only the sign of a pairwise gap, so including them widens the
+# algorithm axis by adding two arms that discard most of the signal.  The
+# question "does the objective matter more than the algorithm?" has a different
+# answer in the two cases, and a paper that reports only one of them is
+# choosing its answer by choosing its comparison set.
+MAGNITUDE_BLOCKS = [dict(b, name=b["name"] + "_magnitude_only",
+                         algorithms=("reinforce", "grpo", "affine_rwr"))
+                    for b in ENZYME_BLOCKS]
 
 
 def paired(a: np.ndarray, b: np.ndarray) -> dict:
@@ -222,6 +253,78 @@ def c_missing(piv, o, a) -> bool:
     return (o, a) not in piv.columns
 
 
+BUDGET_METRIC = {"mean_activity": "expected_max_activity_N10",
+                 "best_of_n": "expected_max_activity_N10",
+                 "scalarized": "expected_hypervolume_N10",
+                 "hypervolume": "expected_hypervolume_N10"}
+
+# Cells where the independent tunings of REINFORCE and GRPO(n_inner=1) landed
+# on the same loss at the same learning rate.  These pairs are the same
+# estimator differing only in RNG stream, so their measured difference is a
+# direct estimate of run-to-run noise at this protocol -- a useful yardstick
+# for every margin reported elsewhere.
+DUPLICATE_CELLS = [("mean_activity", "expected_max_activity_N10"),
+                   ("scalarized", "expected_hypervolume_N10")]
+
+
+def per_target_mean(df, obj, alg, metric):
+    sub = df[(df.objective == obj) & (df.algorithm == alg)
+             & (df.variant == "primary")]
+    return sub.groupby("target")[metric].mean()
+
+
+def budget_and_consistency(df) -> tuple[list, list]:
+    """GRPO's inner-step budget effect, and the duplicate-cell noise estimate.
+
+    These are reported apart from the objective/algorithm factorial because
+    neither is an algorithm effect: the first varies a compute budget at a
+    fixed loss, and the second varies nothing at all.
+    """
+    budget, consist = [], []
+    for obj, metric in BUDGET_METRIC.items():
+        a = per_target_mean(df, obj, "grpo", metric)
+        b = per_target_mean(df, obj, "grpo_n1", metric)
+        common = a.index.intersection(b.index)
+        if len(common) < 2:
+            continue
+        d = paired(a.loc[common].to_numpy(), b.loc[common].to_numpy())
+        budget.append({"benchmark": "enzyme", "objective": obj,
+                       "metric": metric, "comparison": "grpo(n_inner=2) - grpo(n_inner=1)",
+                       "interpretation": "effect of doubling gradient "
+                                         "evaluations at a fixed reward budget",
+                       "n_targets": len(common), **d})
+    for obj, metric in DUPLICATE_CELLS:
+        a = per_target_mean(df, obj, "reinforce", metric)
+        b = per_target_mean(df, obj, "grpo_n1", metric)
+        common = a.index.intersection(b.index)
+        if len(common) < 2:
+            continue
+        d = paired(a.loc[common].to_numpy(), b.loc[common].to_numpy())
+        # Per-seed, not per-target: the per-target mean would average the
+        # device nondeterminism away, and the floor is what one run can differ
+        # from an identically configured run by.
+        pa = df[(df.objective == obj) & (df.algorithm == "reinforce")
+                & (df.variant == "primary")].set_index(["target", "seed"])[metric]
+        pb = df[(df.objective == obj) & (df.algorithm == "grpo_n1")
+                & (df.variant == "primary")].set_index(["target", "seed"])[metric]
+        j = pd.concat([pa.rename("a"), pb.rename("b")], axis=1).dropna()
+        diff = (j.a - j.b).to_numpy()
+        consist.append({"benchmark": "enzyme", "objective": obj,
+                        "metric": metric,
+                        "comparison": "reinforce - grpo(n_inner=1)",
+                        "interpretation": "SAME loss at the SAME learning rate "
+                                          "and the SAME seed, so any nonzero "
+                                          "difference is GPU nondeterminism; "
+                                          "max_abs_diff is a hardware noise "
+                                          "floor for this metric",
+                        "n_targets": len(common),
+                        "n_run_pairs": int(len(diff)),
+                        "n_bit_identical": int((diff == 0).sum()),
+                        "max_abs_diff": float(abs(diff).max()) if len(diff) else None,
+                        **d})
+    return budget, consist
+
+
 def main() -> None:
     obj_all, alg_all, int_all, verdict_all = [], [], [], {}
 
@@ -230,8 +333,8 @@ def main() -> None:
         df = pd.read_csv(ef)
         for scope, sub in (("all6", df),
                            ("no_dev", df[df.target != DEV])):
-            o, a, i, v = analyse(sub, ENZYME_BLOCKS, ["target"],
-                                 f"enzyme-{scope}",
+            o, a, i, v = analyse(sub, ENZYME_BLOCKS + MAGNITUDE_BLOCKS,
+                                 ["target"], f"enzyme-{scope}",
                                  lambda b: b["algorithms"])
             obj_all += o; alg_all += a; int_all += i
             verdict_all[f"enzyme-{scope}"] = v
@@ -240,6 +343,22 @@ def main() -> None:
 
     if not verdict_all:
         sys.exit("no benchmark data found")
+    if ef.exists():
+        budget, consist = budget_and_consistency(pd.read_csv(ef))
+        if budget:
+            pd.DataFrame(budget).to_csv(OUT / "budget_effects.csv", index=False)
+            print("\n=== GRPO inner-step budget effect "
+                  "(2 inner steps vs 1, same reward budget)")
+            print(pd.DataFrame(budget)[["objective", "n_targets", "mean_diff",
+                                        "p_ttest"]].to_string(index=False))
+        if consist:
+            pd.DataFrame(consist).to_csv(OUT / "consistency_check.csv",
+                                         index=False)
+            print("\n=== duplicate-configuration consistency check "
+                  "(identical loss and lr; difference is RNG only)")
+            print(pd.DataFrame(consist)[["objective", "n_targets", "mean_diff",
+                                         "p_ttest"]].to_string(index=False))
+
     pd.DataFrame(obj_all).to_csv(OUT / "objective_effects.csv", index=False)
     pd.DataFrame(alg_all).to_csv(OUT / "algorithm_effects.csv", index=False)
     pd.DataFrame(int_all).to_csv(OUT / "interaction_effects.csv", index=False)

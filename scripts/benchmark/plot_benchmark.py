@@ -88,48 +88,82 @@ def _enzyme() -> pd.DataFrame:
 
 
 def fig1(df: pd.DataFrame) -> None:
-    """Objective (hatched vs plain) crossed with algorithm (colour)."""
+    """Paired per-target effects: objective switch, and algorithm contrast.
+
+    An earlier version of this figure plotted levels averaged over the six
+    targets.  That is exactly what the protocol forbids: the six assay scores
+    are log-ratios with no shared scale, so their mean is not a quantity.  It
+    also made every bar look alike, because a 0.01 effect is invisible on an
+    axis that has to span 0.4 to 0.8 of pooled, incommensurable levels.
+
+    This version plots only *differences taken within a target*, which is the
+    quantity the paired tests in effects.py actually test.  Each dot is one
+    enzyme; the bar is the mean across enzymes.  Left: the gain from switching
+    the individual-reward objective to the discovery objective, algorithm held
+    fixed.  Right: each algorithm minus affine RWR under the discovery
+    objective, i.e. the algorithm contrast in the setting the method is
+    designed for.
+    """
     rows = []
-    fig, axes = plt.subplots(1, 2, figsize=(7.4, 2.9))
-    for ax, (name, metric, objs, ylab) in zip(axes, BLOCKS):
+    fig, axes = plt.subplots(2, 2, figsize=(7.8, 5.4))
+    for r, (name, metric, objs, ylab) in enumerate(BLOCKS):
+        indiv, disc = objs
         algs = [a for a in ALGS
                 if not df[df.objective.isin(objs) & (df.algorithm == a)].empty]
-        width = 0.38
-        for j, obj in enumerate(objs):
-            xs, ys, es = [], [], []
-            for i, a in enumerate(algs):
-                sub = df[(df.objective == obj) & (df.algorithm == a)]
-                # Mean of the per-target seed means: targets are the unit.
-                per_t = sub.groupby("target")[metric].mean()
-                if per_t.empty:
-                    continue
-                xs.append(i + (j - 0.5) * width)
-                ys.append(per_t.mean())
-                es.append(per_t.std(ddof=1) / np.sqrt(len(per_t))
-                          if len(per_t) > 1 else 0.0)
-                rows.append({"panel": name, "metric": metric, "objective": obj,
-                             "algorithm": a, "mean_over_targets": ys[-1],
-                             "sem_over_targets": es[-1],
-                             "n_targets": len(per_t)})
-            ax.bar(xs, ys, width, yerr=es, capsize=2,
-                   color=[ALG_COLOR[a] for a in algs][:len(xs)],
-                   hatch=OBJ_HATCH[obj], edgecolor="white", linewidth=0.6,
-                   label=OBJ_LABEL[obj])
-        for ref, style in (("uniform", ":"), ("pretrained", "--")):
-            v = df[df.algorithm == ref].groupby("target")[metric].mean().mean()
-            if pd.notna(v):
-                ax.axhline(v, ls=style, lw=0.9, color=ALG_COLOR[ref], zorder=0)
-                ax.text(len(algs) - 0.45, v, ALG_LABEL[ref], fontsize=6.3,
-                        va="bottom", ha="right", color="#555")
-        ax.set_xticks(range(len(algs)))
-        ax.set_xticklabels([ALG_LABEL[a].split(" (")[0] for a in algs],
+
+        def per_target(obj, alg):
+            return (df[(df.objective == obj) & (df.algorithm == alg)]
+                    .groupby("target")[metric].mean())
+
+        # --- left: objective effect, algorithm held fixed
+        ax = axes[r, 0]
+        for i, a in enumerate(algs):
+            x, y = per_target(indiv, a), per_target(disc, a)
+            common = x.index.intersection(y.index)
+            d = (y.loc[common] - x.loc[common])
+            ax.bar(i, d.mean(), 0.6, color=ALG_COLOR[a], alpha=0.85,
+                   edgecolor="white", linewidth=0.6)
+            ax.scatter(np.full(len(d), i) + np.linspace(-.17, .17, len(d)),
+                       d.to_numpy(), s=11, color="#2b2b2b", zorder=3,
+                       linewidth=0)
+            for t, v in d.items():
+                rows.append({"panel": name, "contrast": "objective",
+                             "metric": metric, "algorithm": a, "target": t,
+                             "value": float(v)})
+        ax.axhline(0, color="#444", lw=0.8)
+        ax.set_ylabel(f"$\\Delta$ {ylab}")
+        ax.set_title(f"Objective: {OBJ_LABEL[disc]} $-$ {OBJ_LABEL[indiv]}",
+                     fontsize=8.5)
+
+        # --- right: algorithm contrast under the discovery objective
+        ax = axes[r, 1]
+        base = per_target(disc, "affine_rwr")
+        others = [a for a in algs if a != "affine_rwr"]
+        for i, a in enumerate(others):
+            y = per_target(disc, a)
+            common = y.index.intersection(base.index)
+            d = (y.loc[common] - base.loc[common])
+            ax.bar(i, d.mean(), 0.6, color=ALG_COLOR[a], alpha=0.85,
+                   edgecolor="white", linewidth=0.6)
+            ax.scatter(np.full(len(d), i) + np.linspace(-.17, .17, len(d)),
+                       d.to_numpy(), s=11, color="#2b2b2b", zorder=3,
+                       linewidth=0)
+            for t, v in d.items():
+                rows.append({"panel": name, "contrast": "algorithm",
+                             "metric": metric, "algorithm": a, "target": t,
+                             "value": float(v)})
+        ax.axhline(0, color="#444", lw=0.8)
+        ax.set_title(f"Algorithm $-$ Affine RWR, under {OBJ_LABEL[disc]}",
+                     fontsize=8.5)
+        ax.set_xticks(range(len(others)))
+        ax.set_xticklabels([ALG_LABEL[a].split(" (")[0] for a in others],
                            rotation=20, ha="right")
-        ax.set_ylabel(ylab)
-        ax.set_title(f"{OBJ_LABEL[objs[0]]} (plain) vs "
-                     f"{OBJ_LABEL[objs[1]]} (hatched)")
-        ax.legend(frameon=False, loc="lower right")
-    fig.suptitle("Enzyme benchmark: the objective moves the metric; "
-                 "the algorithm barely does", y=1.04, fontsize=9)
+        axes[r, 0].set_xticks(range(len(algs)))
+        axes[r, 0].set_xticklabels([ALG_LABEL[a].split(" (")[0] for a in algs],
+                                   rotation=20, ha="right")
+    fig.suptitle("Both effects, measured within each enzyme "
+                 "(one dot = one enzyme, bar = mean of six)",
+                 y=1.01, fontsize=9)
     fig.tight_layout()
     _save(fig, "fig1_objective_vs_algorithm", pd.DataFrame(rows))
 

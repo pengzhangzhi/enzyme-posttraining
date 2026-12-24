@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 """Phase 6 main enzyme tables A and B, plus their LaTeX versions.
 
-Rows are (objective, algorithm) cells exactly as the Phase 6 brief lists
-them; columns are the six targets.  Each cell reports mean, standard
+Rows are (objective, algorithm) cells; columns are the six targets.  The
+brief's row lists put Rejection FT and DPO under the individual-reward
+objectives only; the discovery-objective versions of those two arms were run as
+well and are included here, so each table is a complete 4-objective x
+5-algorithm design rather than a ragged one.  Without them Rejection FT and DPO
+would appear under one objective each and could not enter the
+objective-by-algorithm factorial at all.  Each cell reports mean, standard
 deviation and seed count over the evaluation seeds 42/43/44.  Nothing is
 imputed: a cell with no completed run prints `--` and the reason is carried
 in missing_experiments.csv.
@@ -47,7 +52,8 @@ TABLE_A = {
                ("rejection", "dpo", "reinforce", "grpo", "grpo_n1",
                 "affine_rwr")]
             + [("best_of_n", a) for a in
-               ("reinforce", "grpo", "grpo_n1", "affine_rwr")],
+               ("rejection", "dpo", "reinforce", "grpo", "grpo_n1",
+                "affine_rwr")],
 }
 TABLE_B = {
     "metric": "expected_hypervolume_N10",
@@ -57,7 +63,8 @@ TABLE_B = {
                ("rejection", "dpo", "reinforce", "grpo", "grpo_n1",
                 "affine_rwr")]
             + [("hypervolume", a) for a in
-               ("reinforce", "grpo", "grpo_n1", "affine_rwr")],
+               ("rejection", "dpo", "reinforce", "grpo", "grpo_n1",
+                "affine_rwr")],
 }
 
 
@@ -86,8 +93,12 @@ def build(df: pd.DataFrame, spec: dict, thin: list) -> pd.DataFrame:
             rec[f"{t}_n"] = int(len(v))
         recs.append(rec)
         # A single surviving seed is reported, but flagged: one draw cannot
-        # support a ranking claim on its own.
-        for t in TARGETS:
+        # support a ranking claim on its own.  The uniform and pretrained rows
+        # are exempt -- they are references with no training seed at all (the
+        # uniform law is analytic and the pretrained generator is a single
+        # fixed checkpoint), so n = 1 is their complete evidence, not thin
+        # evidence.
+        for t in (() if alg in ("uniform", "pretrained") else TARGETS):
             if 0 < rec[f"{t}_n"] < 2:
                 thin.append({"target": t, "objective": obj, "algorithm": alg,
                              "method": rec["method"], "metric": metric,

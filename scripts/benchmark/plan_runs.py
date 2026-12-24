@@ -173,16 +173,48 @@ def plan_main(include_existing: bool) -> list[str]:
     return out
 
 
+# The brief's row lists put Rejection FT and DPO only under the individual-
+# reward objectives, so the first pass of the matrix left four cells unrun.
+# They are filled anyway, for two reasons.  First, without them Rejection FT
+# and DPO appear under one objective each and therefore contribute nothing at
+# all to the objective-by-algorithm factorial, which is the phase's central
+# question.  Second, there is a real hypothesis to test rather than assert: the
+# set-level objectives produce a marginal reward that is zero for most
+# candidates, and Rejection FT consumes only the rank of that reward while DPO
+# consumes only the sign of a pairwise gap, so both should degrade on a
+# landscape of near-ties.  Running them measures that instead of arguing it.
+FILL = [(o, a) for o in ("best_of_n", "hypervolume")
+        for a in ("rejection", "dpo")]
+
+
+def plan_fill() -> list[str]:
+    if not HP_PATH.exists():
+        sys.exit(f"missing {HP_PATH}; run select_hparams.py first")
+    tuned = json.loads(HP_PATH.read_text())["selected"]
+    out = []
+    for target in TARGETS:
+        for obj, alg in FILL:
+            hp = dict(tuned[obj][alg])
+            micro = MICRO[target] // (2 if alg == "dpo" else 1)
+            cfg = f"configs/cross_enzyme/ce_{target}_{obj}.yaml"
+            for seed in RUN_SEEDS:
+                run = f"ce_{target}_{obj}_{alg}_seed{seed}"
+                out.append(emit(run, cfg, seed, micro, hp, alg))
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=("tune", "main"))
+    ap.add_argument("mode", choices=("tune", "main", "fill"))
     ap.add_argument("--include-existing", action="store_true",
                     help="also emit the affine_rwr cells, which by default reuse the "
                          "Phase 4 runs because Phase 6 tuning reselected their exact "
                          "configuration")
     args = ap.parse_args()
-    lines = plan_tune() if args.mode == "tune" else plan_main(args.include_existing)
+    lines = ({"tune": plan_tune, "fill": plan_fill}[args.mode]()
+             if args.mode in ("tune", "fill")
+             else plan_main(args.include_existing))
     print("\n".join(lines))
     print(f"# {len(lines)} runs", file=sys.stderr)
 

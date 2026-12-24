@@ -1,0 +1,153 @@
+{
+  "config": {
+    "run_name": "ce_SRC_HUMAN_best_of_n_rejection_seed43",
+    "seed": 43,
+    "device": "cuda",
+    "model_name": "facebook/esm2_t12_35M_UR50D",
+    "wild_type_fasta": "data/cross_enzyme/SRC_HUMAN_wild_type.fasta",
+    "predictions_csv": "results/cross_enzyme/rewards/SRC_HUMAN_predictions_fold0.csv",
+    "properties": [
+      "activity",
+      "dasatinib_binding"
+    ],
+    "predictor_fold": 0,
+    "objective": "best_of_n",
+    "eta": 100.0,
+    "N": 10,
+    "M": 32,
+    "alpha": 0.5,
+    "n_alpha": 16,
+    "reference_point": [
+      0.0,
+      0.0
+    ],
+    "reference_mode": "onpolicy",
+    "reference_update_interval": 100,
+    "weighting": "affine",
+    "algorithm": "rejection",
+    "top_q": 0.125,
+    "adv_norm": "center",
+    "clip": 0.2,
+    "n_inner": 2,
+    "kl_coef": 0.0,
+    "dpo_beta": 0.1,
+    "batch_size": 256,
+    "micro_batch_size": 32,
+    "learning_rate": 1e-05,
+    "weight_decay": 0.0,
+    "num_steps": 500,
+    "temperature": 1.0,
+    "amp": true,
+    "grad_clip": null,
+    "max_forward_batch": 128,
+    "log_interval": 10,
+    "eval_interval": 25,
+    "checkpoint_interval": 100,
+    "snapshot_interval": 0,
+    "deterministic": false,
+    "results_dir": "results",
+    "eval": {
+      "n_values": [
+        1,
+        2,
+        5,
+        10,
+        20,
+        50,
+        100
+      ],
+      "hv_groups": 2000,
+      "hv_groups_final": 10000,
+      "hv_seed": 12345,
+      "exact_hv": true,
+      "threshold_quantiles": [
+        0.9,
+        0.99
+      ],
+      "primary_N": 10
+    }
+  },
+  "eval": {
+    "n_values": [
+      1,
+      2,
+      5,
+      10,
+      20,
+      50,
+      100
+    ],
+    "hv_groups": 2000,
+    "hv_groups_final": 10000,
+    "hv_seed": 12345,
+    "exact_hv": true,
+    "threshold_quantiles": [
+      0.9,
+      0.99
+    ],
+    "primary_N": 10
+  },
+  "thresholds": {
+    "activity_q0.9": 2.2239131927490234,
+    "expression_q0.9": 1.9508463144302368,
+    "activity_q0.99": 6.938816547393799,
+    "expression_q0.99": 6.343638896942139
+  },
+  "environment": {
+    "code_version": "52d1781-dirty",
+    "python": "3.11.18",
+    "torch": "2.6.0+cu124",
+    "transformers": "4.54.1",
+    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+    "node": "dcc-cellbiology-dgx-01",
+    "cuda_available": true,
+    "gpu": "NVIDIA A100-SXM4-80GB",
+    "gpu_count": 1
+  },
+  "reward_table": {
+    "predictions_csv": "/work/zp70/enzyme-posttraining/results/cross_enzyme/rewards/SRC_HUMAN_predictions_fold0.csv",
+    "table_sha256": "b0bb92bd8bd7447602570e08d47dcb264579a2fecbe2083f30b6859b5f5dca51",
+    "wild_type_sha256": "bfb0c691493b552212f52a3e68ec9d6c2e67dc37339f19b6e71c22fd202292f8",
+    "wild_type_length": 536,
+    "n_mutations": 10184,
+    "expected_n_mutations": 10184,
+    "norm_bounds": {
+      "activity_min": -21.552989959716797,
+      "activity_max": 15.043096542358398,
+      "expression_min": -18.28762435913086,
+      "expression_max": 12.576803207397461
+    },
+    "properties": [
+      "activity",
+      "dasatinib_binding"
+    ],
+    "score_directions": {
+      "activity": "maximize",
+      "dasatinib_binding": "maximize"
+    }
+  },
+  "predictor_fold": 0,
+  "predictor": {
+    "repository": "https://github.com/luo-group/MultiFit",
+    "model": "MultiFit 3-head joint model (shared esm2_t33_650M_UR50D encoder, frozen LM heads)",
+    "backbone": "facebook/esm2_t33_650M_UR50D",
+    "fold": 0,
+    "checkpoint": "/work/zp70/multifit_additional/checkpoints/SRC_HUMAN/fold_0/seed_42/best_model.pth",
+    "checkpoint_sha256": "efd0de79df9299378a653753f9ce784f8a4c7b703bc651847f44759a07260f88",
+    "entrypoint": "code/predict.py --protein SRC_HUMAN --variants <csv> --fold 0",
+    "scoring": "masked-marginal log-ratio log P(mt | masked) - log P(wt | masked), summed over mutated positions; relative score, no physical unit",
+    "device": "cuda:0",
+    "batch_size": 32
+  },
+  "reward_normalization": {
+    "formula": "(score - score_min) / (score_max - score_min + 1e-8)",
+    "eps": 1e-08,
+    "bounds_computed_from": "the full 19L prediction table (fixed; never per batch)",
+    "activity_min": -21.552989959716797,
+    "activity_max": 15.043096542358398,
+    "dasatinib_binding_min": -18.28762435913086,
+    "dasatinib_binding_max": 12.576803207397461,
+    "growth_min": -18.942241668701172,
+    "growth_max": 12.24448013305664
+  }
+}

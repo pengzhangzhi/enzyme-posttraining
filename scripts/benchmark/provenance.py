@@ -82,6 +82,29 @@ def main() -> None:
         "caveats": [
             "Every enzyme number is in predictor units.  A higher predictor "
             "reward does not establish higher true biological fitness.",
+            "The GRPO (matched gradient steps) row is not a sixth algorithm.  "
+            "At n_inner = 1 the importance ratio is exactly 1 and the clipped "
+            "objective reduces to std-normalised-advantage REINFORCE; the "
+            "measured clip fraction is exactly 0.0 in all 72 such runs.  It is "
+            "a compute-budget control on GRPO and is excluded from the "
+            "objective-by-algorithm factorial for that reason.",
+            "Under mean activity and under scalarization the independent "
+            "tunings of REINFORCE and GRPO (n_inner = 1) selected the same "
+            "loss at the same learning rate, so those two table rows are "
+            "duplicate configurations differing only in RNG stream.  Their "
+            "measured difference is reported in consistency_check.csv as a "
+            "bound on run-to-run noise and must not be read as evidence from "
+            "two methods.",
+            "DPO's implicit reward ranks a pair correctly 55.4% of the time.  "
+            "The objective consumes only the sign of each reward gap, so on a "
+            "landscape of near-ties it discards most of the signal the other "
+            "arms use.  Its row is a statement about that objective under this "
+            "benchmark, not about the published ProteinDPO model, whose "
+            "checkpoint we do not run.",
+            "The synthetic controlled benchmark of brief section 5 was dropped "
+            "at the user's direction, so the objective-versus-algorithm "
+            "question is answered only on six enzymes with predictor-derived "
+            "rewards and not under a landscape with known ground truth.",
             "Hyperparameters for every arm were selected on OXDA_RHOTO, the "
             "development target.  Aggregates are reported with and without it.",
             "affine_rwr's eta was additionally selected in Phase 2 over a "

@@ -1,0 +1,53 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lcccccccc}
+\toprule
+Method & OXDA$^\star$ & CP2C9 & HXK4 & PTEN & VKOR1 & SRC & Avg.\ rank & Wins \\
+\midrule
+Uniform & 0.673 & 0.783 & 0.656 & 0.812 & 0.731 & 0.668 & 14.00 & 0 \\
+Pretrained & 0.717 & 0.830 & 0.673 & 0.836 & 0.772 & 0.687 & 13.00 & 0 \\
+Individual reward / Rejection FT & 0.763\,\tiny{$\pm$0.003} & 0.857\,\tiny{$\pm$0.002} & 0.704\,\tiny{$\pm$0.003} & 0.878\,\tiny{$\pm$0.002} & 0.804\,\tiny{$\pm$0.003} & 0.717\,\tiny{$\pm$0.002} & 10.50 & 0 \\
+Individual reward / DPO & 0.760\,\tiny{$\pm$0.002} & 0.856\,\tiny{$\pm$0.001} & 0.708\,\tiny{$\pm$0.001} & 0.878\,\tiny{$\pm$0.001} & 0.815\,\tiny{$\pm$0.004} & 0.721\,\tiny{$\pm$0.002} & 10.50 & 0 \\
+Individual reward / REINFORCE & 0.769\,\tiny{$\pm$0.001} & 0.864\,\tiny{$\pm$0.003} & 0.719\,\tiny{$\pm$0.002} & 0.883\,\tiny{$\pm$0.001} & 0.827\,\tiny{$\pm$0.001} & 0.729\,\tiny{$\pm$0.002} & 5.33 & 0 \\
+Individual reward / GRPO & 0.767\,\tiny{$\pm$0.004} & 0.861\,\tiny{$\pm$0.001} & 0.713\,\tiny{$\pm$0.004} & 0.881\,\tiny{$\pm$0.002} & 0.824\,\tiny{$\pm$0.002} & 0.726\,\tiny{$\pm$0.002} & 8.00 & 0 \\
+Individual reward / GRPO (matched grad. steps) & 0.769\,\tiny{$\pm$0.001} & 0.864\,\tiny{$\pm$0.003} & 0.718\,\tiny{$\pm$0.002} & 0.883\,\tiny{$\pm$0.001} & 0.826\,\tiny{$\pm$0.002} & 0.728\,\tiny{$\pm$0.001} & 6.17 & 0 \\
+Individual reward / Affine RWR & 0.755\,\tiny{$\pm$0.001} & 0.847\,\tiny{$\pm$0.003} & 0.699\,\tiny{$\pm$0.004} & 0.863\,\tiny{$\pm$0.002} & 0.809\,\tiny{$\pm$0.007} & 0.708\,\tiny{$\pm$0.004} & 11.83 & 0 \\
+Best-of-N / Rejection FT & 0.771\,\tiny{$\pm$0.001} & 0.861\,\tiny{$\pm$0.001} & 0.714\,\tiny{$\pm$0.000} & 0.890\,\tiny{$\pm$0.003} & 0.818\,\tiny{$\pm$0.007} & 0.729\,\tiny{$\pm$0.004} & 6.17 & 0 \\
+Best-of-N / DPO & 0.764\,\tiny{$\pm$0.001} & 0.857\,\tiny{$\pm$0.002} & 0.712\,\tiny{$\pm$0.002} & 0.885\,\tiny{$\pm$0.003} & 0.816\,\tiny{$\pm$0.003} & 0.725\,\tiny{$\pm$0.002} & 8.67 & 0 \\
+Best-of-N / REINFORCE & \textbf{0.774\,\tiny{$\pm$0.003}} & 0.867\,\tiny{$\pm$0.004} & 0.722\,\tiny{$\pm$0.002} & 0.894\,\tiny{$\pm$0.004} & 0.829\,\tiny{$\pm$0.003} & 0.740\,\tiny{$\pm$0.003} & 2.17 & 1 \\
+Best-of-N / GRPO & 0.774\,\tiny{$\pm$0.002} & 0.868\,\tiny{$\pm$0.003} & 0.718\,\tiny{$\pm$0.002} & 0.894\,\tiny{$\pm$0.002} & 0.826\,\tiny{$\pm$0.001} & 0.739\,\tiny{$\pm$0.002} & 3.83 & 0 \\
+Best-of-N / GRPO (matched grad. steps) & 0.773\,\tiny{$\pm$0.004} & 0.867\,\tiny{$\pm$0.004} & 0.721\,\tiny{$\pm$0.002} & 0.893\,\tiny{$\pm$0.005} & \textbf{0.830\,\tiny{$\pm$0.001}} & 0.738\,\tiny{$\pm$0.003} & 3.17 & 1 \\
+Best-of-N / Affine RWR & 0.774\,\tiny{$\pm$0.002} & \textbf{0.869\,\tiny{$\pm$0.002}} & \textbf{0.722\,\tiny{$\pm$0.002}} & \textbf{0.895\,\tiny{$\pm$0.003}} & 0.828\,\tiny{$\pm$0.001} & \textbf{0.741\,\tiny{$\pm$0.003}} & 1.50 & 4 \\
+\bottomrule
+\end{tabular}
+\caption{Expected Best-of-10 predicted activity.  Mean $\pm$ s.d.\ over evaluation seeds 42/43/44; exact values computed in closed form from the enumerated $19L$ single-mutant law.  $\star$ marks the development target, on which every arm's hyperparameters were selected.  `--' is a cell with no completed run; nothing is imputed.  A superscript on the rank column gives the number of targets it averages when fewer than six.}
+\label{tab:enzyme_bon}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lcccccccc}
+\toprule
+Method & OXDA$^\star$ & CP2C9 & HXK4 & PTEN & VKOR1 & SRC & Avg.\ rank & Wins \\
+\midrule
+Uniform & 0.402 & 0.617 & 0.495 & 0.625 & 0.523 & 0.451 & 14.00 & 0 \\
+Pretrained & 0.451 & 0.687 & 0.523 & 0.649 & 0.577 & 0.480 & 13.00 & 0 \\
+Scalarization / Rejection FT & 0.494\,\tiny{$\pm$0.002} & 0.725\,\tiny{$\pm$0.002} & 0.578\,\tiny{$\pm$0.001} & 0.725\,\tiny{$\pm$0.004} & 0.647\,\tiny{$\pm$0.016} & 0.523\,\tiny{$\pm$0.002} & 10.83 & 0 \\
+Scalarization / DPO & 0.497\,\tiny{$\pm$0.002} & 0.728\,\tiny{$\pm$0.002} & 0.585\,\tiny{$\pm$0.001} & 0.719\,\tiny{$\pm$0.003} & 0.647\,\tiny{$\pm$0.009} & 0.522\,\tiny{$\pm$0.007} & 10.17 & 0 \\
+Scalarization / REINFORCE & 0.502\,\tiny{$\pm$0.001} & 0.732\,\tiny{$\pm$0.002} & 0.596\,\tiny{$\pm$0.004} & 0.732\,\tiny{$\pm$0.004} & 0.661\,\tiny{$\pm$0.003} & 0.538\,\tiny{$\pm$0.000} & 6.00 & 0 \\
+Scalarization / GRPO & 0.497\,\tiny{$\pm$0.002} & 0.733\,\tiny{$\pm$0.004} & 0.592\,\tiny{$\pm$0.006} & 0.729\,\tiny{$\pm$0.005} & 0.656\,\tiny{$\pm$0.002} & 0.534\,\tiny{$\pm$0.003} & 7.83 & 0 \\
+Scalarization / GRPO (matched grad. steps) & 0.502\,\tiny{$\pm$0.001} & 0.732\,\tiny{$\pm$0.002} & 0.594\,\tiny{$\pm$0.004} & 0.734\,\tiny{$\pm$0.002} & 0.662\,\tiny{$\pm$0.004} & 0.538\,\tiny{$\pm$0.000} & 5.83 & 0 \\
+Scalarization / Affine RWR & 0.489\,\tiny{$\pm$0.000} & 0.713\,\tiny{$\pm$0.004} & 0.568\,\tiny{$\pm$0.002} & 0.703\,\tiny{$\pm$0.005} & 0.651\,\tiny{$\pm$0.005} & 0.511\,\tiny{$\pm$0.003} & 11.50 & 0 \\
+Hypervolume / Rejection FT & 0.506\,\tiny{$\pm$0.002} & 0.731\,\tiny{$\pm$0.001} & 0.590\,\tiny{$\pm$0.002} & 0.742\,\tiny{$\pm$0.001} & 0.659\,\tiny{$\pm$0.005} & 0.536\,\tiny{$\pm$0.010} & 6.67 & 0 \\
+Hypervolume / DPO & 0.498\,\tiny{$\pm$0.001} & 0.731\,\tiny{$\pm$0.001} & 0.584\,\tiny{$\pm$0.003} & 0.732\,\tiny{$\pm$0.002} & 0.647\,\tiny{$\pm$0.013} & 0.524\,\tiny{$\pm$0.005} & 8.83 & 0 \\
+Hypervolume / REINFORCE & 0.510\,\tiny{$\pm$0.002} & \textbf{0.745\,\tiny{$\pm$0.002}} & \textbf{0.604\,\tiny{$\pm$0.001}} & 0.753\,\tiny{$\pm$0.002} & 0.670\,\tiny{$\pm$0.001} & \textbf{0.555\,\tiny{$\pm$0.006}} & 1.50 & 3 \\
+Hypervolume / GRPO & \textbf{0.512\,\tiny{$\pm$0.003}} & 0.741\,\tiny{$\pm$0.001} & 0.599\,\tiny{$\pm$0.003} & \textbf{0.757\,\tiny{$\pm$0.003}} & 0.665\,\tiny{$\pm$0.003} & 0.544\,\tiny{$\pm$0.006} & 2.83 & 2 \\
+Hypervolume / GRPO (matched grad. steps) & 0.508\,\tiny{$\pm$0.001} & 0.741\,\tiny{$\pm$0.002} & 0.602\,\tiny{$\pm$0.004} & 0.752\,\tiny{$\pm$0.002} & 0.665\,\tiny{$\pm$0.002} & 0.554\,\tiny{$\pm$0.004} & 3.00 & 0 \\
+Hypervolume / Affine RWR & 0.510\,\tiny{$\pm$0.003} & 0.744\,\tiny{$\pm$0.003} & 0.600\,\tiny{$\pm$0.002} & 0.751\,\tiny{$\pm$0.001} & \textbf{0.671\,\tiny{$\pm$0.001}} & 0.552\,\tiny{$\pm$0.004} & 2.67 & 1 \\
+\bottomrule
+\end{tabular}
+\caption{Expected Hypervolume@10.  Mean $\pm$ s.d.\ over evaluation seeds 42/43/44; exact values computed in closed form from the enumerated $19L$ single-mutant law.  $\star$ marks the development target, on which every arm's hyperparameters were selected.  `--' is a cell with no completed run; nothing is imputed.  A superscript on the rank column gives the number of targets it averages when fewer than six.}
+\label{tab:enzyme_hv}
+\end{table}

@@ -521,12 +521,42 @@ see `CROSS_ENZYME.md` §5 for how far that reaches on each target.
 Eleven methods audited across 175 runs, three published methods reviewed and two
 of their objectives verified identical to ours after normalization, a 1,296-run
 controlled categorical benchmark comparing six optimizers, and a 2 x 3
-objective-versus-optimizer matrix. The objective accounts for 1.8x to 9.8x more
-of the improvement than the optimizer does. (Phase 5 reported 2.4x to 361x; a
-Phase 6 audit found that definition let opposite-signed per-objective gaps
-cancel, and found three further corrections -- see the correction notice at the
-top of `BASELINES.md` and `results/benchmark/phase5_audit.md`.) See `BASELINES.md`; artifacts in
-`results/baselines/`.
+objective-versus-optimizer matrix. Phase 5 reported that the objective accounts for
+2.4x to 361x more of the improvement than the optimizer does. **That claim is
+withdrawn.** A Phase 6 audit found the definition let opposite-signed
+per-objective gaps cancel (1.8x to 9.8x once corrected), that GRPO's clip never
+bound once in 204,800 sample-updates, and that two competitor runs certified
+directly comparable were omitted in a way that flips a headline cell. On the
+fully tuned Phase 6 benchmark the ratio is **0.6x to 1.7x and the hypothesis is
+contradicted** -- see `BASELINE_BENCHMARK.md`. Retained here for the method
+audit and the controlled categorical benchmark: see `BASELINES.md`, the
+correction notice at its top, and `results/benchmark/phase5_audit.md`;
+artifacts in `results/baselines/`.
+
+## Phase 6: comprehensive post-training benchmark
+
+```bash
+./env/bin/python scripts/benchmark/plan_runs.py tune > .tasks/tune.tsv
+N=8 bash scripts/benchmark/submit_sweep.sh .tasks/tune.tsv tune
+./env/bin/python scripts/benchmark/select_hparams.py
+./env/bin/python scripts/benchmark/plan_runs.py main > .tasks/main.tsv
+N=8 bash scripts/benchmark/submit_sweep.sh .tasks/main.tsv main
+bash scripts/benchmark/run_all.sh          # CPU; rebuilds every artifact
+```
+
+Seven methods -- uniform, pretrained, rejection fine-tuning, a DPO-style
+objective, REINFORCE, GRPO at two gradient budgets, and affine RWR -- each
+tuned on a common grid with held-out tuning seeds and trained on all six enzyme
+targets at three evaluation seeds, at a matched reward budget of 128,000
+evaluations per run. 360 training runs, 444 exact evaluations.
+
+The objective helps every method on nearly every enzyme (59 of 60 cells), and
+helps affine RWR 2.5x to 10x more than any competitor. But affine RWR is the
+**worst of the five learned arms** under the individual-reward objectives
+(REINFORCE beats it by 0.0183, p = 9e-06) and **does not win the hypervolume
+table** (REINFORCE ranks first). Under the discovery objectives the three
+leading arms are separated by margins inside the measured hardware noise floor.
+See `BASELINE_BENCHMARK.md`; artifacts in `results/benchmark/`.
 
 ### Machine-readable results for papers and figures
 

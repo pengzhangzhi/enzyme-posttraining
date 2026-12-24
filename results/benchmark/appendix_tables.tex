@@ -129,11 +129,68 @@ Objective & Algorithm & KL from pretrained (nats) & Joint entropy (nats) & $n$ \
 \midrule
 - & pretrained & 0.000\,\tiny{$\pm$0.000} & 8.155\,\tiny{$\pm$0.380} & 6 \\
 best of n & affine\_rwr & 1.496\,\tiny{$\pm$0.245} & 6.645\,\tiny{$\pm$0.539} & 18 \\
+best of n & dpo & 1.807\,\tiny{$\pm$0.177} & 6.395\,\tiny{$\pm$0.456} & 18 \\
+best of n & grpo & 2.328\,\tiny{$\pm$0.241} & 6.450\,\tiny{$\pm$0.480} & 18 \\
+best of n & grpo\_n1 & 2.175\,\tiny{$\pm$0.186} & 6.297\,\tiny{$\pm$0.518} & 18 \\
+best of n & reinforce & 2.186\,\tiny{$\pm$0.152} & 6.291\,\tiny{$\pm$0.484} & 18 \\
+best of n & rejection & 1.203\,\tiny{$\pm$0.208} & 6.958\,\tiny{$\pm$0.498} & 18 \\
 hypervolume & affine\_rwr & 1.696\,\tiny{$\pm$0.356} & 6.487\,\tiny{$\pm$0.567} & 18 \\
+hypervolume & dpo & 1.707\,\tiny{$\pm$0.222} & 6.389\,\tiny{$\pm$0.444} & 18 \\
+hypervolume & grpo & 2.400\,\tiny{$\pm$0.274} & 6.332\,\tiny{$\pm$0.459} & 18 \\
+hypervolume & grpo\_n1 & 2.273\,\tiny{$\pm$0.282} & 6.220\,\tiny{$\pm$0.465} & 18 \\
+hypervolume & reinforce & 1.774\,\tiny{$\pm$0.339} & 6.469\,\tiny{$\pm$0.546} & 18 \\
+hypervolume & rejection & 1.228\,\tiny{$\pm$0.276} & 6.972\,\tiny{$\pm$0.512} & 18 \\
 mean activity & affine\_rwr & 1.450\,\tiny{$\pm$0.277} & 6.555\,\tiny{$\pm$0.538} & 18 \\
+mean activity & dpo & 1.375\,\tiny{$\pm$0.208} & 6.561\,\tiny{$\pm$0.494} & 18 \\
+mean activity & grpo & 1.935\,\tiny{$\pm$0.226} & 6.117\,\tiny{$\pm$0.430} & 18 \\
+mean activity & grpo\_n1 & 1.817\,\tiny{$\pm$0.237} & 6.165\,\tiny{$\pm$0.461} & 18 \\
+mean activity & reinforce & 1.813\,\tiny{$\pm$0.237} & 6.166\,\tiny{$\pm$0.458} & 18 \\
+mean activity & rejection & 1.409\,\tiny{$\pm$0.172} & 6.754\,\tiny{$\pm$0.450} & 18 \\
 scalarized & affine\_rwr & 1.488\,\tiny{$\pm$0.286} & 6.496\,\tiny{$\pm$0.562} & 18 \\
+scalarized & dpo & 1.438\,\tiny{$\pm$0.250} & 6.500\,\tiny{$\pm$0.494} & 18 \\
+scalarized & grpo & 2.061\,\tiny{$\pm$0.261} & 6.065\,\tiny{$\pm$0.422} & 18 \\
+scalarized & grpo\_n1 & 2.042\,\tiny{$\pm$0.251} & 6.041\,\tiny{$\pm$0.437} & 18 \\
+scalarized & reinforce & 2.041\,\tiny{$\pm$0.235} & 6.043\,\tiny{$\pm$0.432} & 18 \\
+scalarized & rejection & 1.414\,\tiny{$\pm$0.212} & 6.738\,\tiny{$\pm$0.455} & 18 \\
 \bottomrule
 \end{tabular}
 \caption{Distributional drift, pooled over the six targets and the three evaluation seeds.  Both quantities are exact: the KL is computed over the enumerated $19L$ support against the pretrained generator, with no clamping, and the entropy is the joint entropy of the same law.  Pooling across targets is legitimate here because nats are comparable across targets while the assay log-ratios are not.}
 \label{tab:drift}
+\end{table}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\begin{tabular}{llrrrr}
+\toprule
+objective & algorithm & reward\_evals & sampled\_backwards & reference\_forwards & wall\_clock\_s \\
+\midrule
+best of n & affine\_rwr & -- & 128000 & -- & 620 \\
+best of n & dpo & 128000 & 75111 & 75111 & 560 \\
+best of n & grpo & 128000 & 256000 & 0 & 1031 \\
+best of n & grpo\_n1 & 128000 & 128000 & 0 & 824 \\
+best of n & reinforce & 128000 & 128000 & 0 & 645 \\
+best of n & rejection & 128000 & 16000 & 0 & 228 \\
+hypervolume & affine\_rwr & -- & 128000 & -- & 620 \\
+hypervolume & dpo & 128000 & 125731 & 125731 & 824 \\
+hypervolume & grpo & 128000 & 256000 & 0 & 930 \\
+hypervolume & grpo\_n1 & 128000 & 128000 & 0 & 829 \\
+hypervolume & reinforce & 128000 & 128000 & 0 & 652 \\
+hypervolume & rejection & 128000 & 16000 & 0 & 233 \\
+mean activity & affine\_rwr & -- & 128000 & -- & 620 \\
+mean activity & dpo & 128000 & 127779 & 127779 & 788 \\
+mean activity & grpo & 128000 & 256000 & 0 & 1143 \\
+mean activity & grpo\_n1 & 128000 & 128000 & 0 & 753 \\
+mean activity & reinforce & 128000 & 128000 & 0 & 590 \\
+mean activity & rejection & 128000 & 32000 & 0 & 275 \\
+scalarized & affine\_rwr & -- & 128000 & -- & 621 \\
+scalarized & dpo & 128000 & 127767 & 127767 & 789 \\
+scalarized & grpo & 128000 & 256000 & 0 & 1106 \\
+scalarized & grpo\_n1 & 128000 & 128000 & 0 & 716 \\
+scalarized & reinforce & 128000 & 128000 & 0 & 590 \\
+scalarized & rejection & 128000 & 32000 & 0 & 288 \\
+\bottomrule
+\end{tabular}
+\caption{Measured budget per run, averaged over targets and seeds.  The reward budget is matched by construction (one rollout of 256 candidates per step for 500 steps); the gradient budget is not, and GRPO at $n_{\mathrm{inner}}=2$ spends twice the backward passes of the other arms at the same reward budget, which is why a matched-gradient-step GRPO row is reported separately.  Wall clock mixes A100-80GB and H200 nodes and a per-target micro-batch, so it is indicative only; the per-run GPU model is carried in \texttt{computational\_cost.csv}.}
+\label{tab:cost}
 \end{table}

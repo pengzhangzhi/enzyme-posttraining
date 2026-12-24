@@ -1,0 +1,246 @@
+{
+  "enzyme-all6": {
+    "best_of_10": {
+      "benchmark": "enzyme-all6",
+      "status": "contradicted",
+      "n_replicates": 6,
+      "replicate_unit": "target",
+      "objective_main_effect": 0.0104644178332709,
+      "algorithm_main_effect_cancelling": 0.009979044345663213,
+      "algorithm_main_effect_noncancelling": 0.014977471120471764,
+      "algorithm_main_effect_worst_objective": 0.01827881909513618,
+      "ratio_vs_cancelling": 1.0486392755453207,
+      "ratio_vs_noncancelling": 0.6986772165407648,
+      "ratio_vs_worst": 0.5724887247259526,
+      "objective_effect_per_algorithm": {
+        "rejection": 0.010259729802810239,
+        "dpo": 0.0035741328134424135,
+        "reinforce": 0.005947171452770443,
+        "grpo": 0.007804505068944663,
+        "affine_rwr": 0.02473655002838669
+      },
+      "algorithm_range_per_objective": {
+        "mean_activity": 0.01827881909513618,
+        "best_of_n": 0.011676123145807349
+      },
+      "largest_algorithm_gap": {
+        "objective": "mean_activity",
+        "pair": "reinforce - affine_rwr",
+        "mean_diff": 0.01827881909513603,
+        "p_ttest": 8.618261139676475e-06
+      },
+      "note": "A non-significant difference is reported as inconclusive, never as equivalence."
+    },
+    "hypervolume_10": {
+      "benchmark": "enzyme-all6",
+      "status": "contradicted",
+      "n_replicates": 6,
+      "replicate_unit": "target",
+      "objective_main_effect": 0.014712015204969231,
+      "algorithm_main_effect_cancelling": 0.015305190427297277,
+      "algorithm_main_effect_noncancelling": 0.020569032234274753,
+      "algorithm_main_effect_worst_objective": 0.02102301848896737,
+      "ratio_vs_cancelling": 0.9612435255120969,
+      "ratio_vs_noncancelling": 0.7152507243609735,
+      "ratio_vs_worst": 0.6998050833038044,
+      "objective_effect_per_algorithm": {
+        "rejection": 0.012313929900429427,
+        "dpo": 0.003170557775782142,
+        "reinforce": 0.01279026888035171,
+        "grpo": 0.012999673664259479,
+        "affine_rwr": 0.03228564580402309
+      },
+      "algorithm_range_per_objective": {
+        "scalarized": 0.02102301848896737,
+        "hypervolume": 0.020115045979582136
+      },
+      "largest_algorithm_gap": {
+        "objective": "scalarized",
+        "pair": "reinforce - affine_rwr",
+        "mean_diff": 0.021023018488967454,
+        "p_ttest": 0.0014325306482795754
+      },
+      "note": "A non-significant difference is reported as inconclusive, never as equivalence."
+    },
+    "best_of_10_magnitude_only": {
+      "benchmark": "enzyme-all6",
+      "status": "contradicted",
+      "n_replicates": 6,
+      "replicate_unit": "target",
+      "objective_main_effect": 0.012829408850033808,
+      "algorithm_main_effect_cancelling": 0.008884129807328,
+      "algorithm_main_effect_noncancelling": 0.010025661815504017,
+      "algorithm_main_effect_worst_objective": 0.01827881909513618,
+      "ratio_vs_cancelling": 1.4440816521446564,
+      "ratio_vs_noncancelling": 1.279657052683942,
+      "ratio_vs_worst": 0.7018729592573949,
+      "objective_effect_per_algorithm": {
+        "reinforce": 0.005947171452770443,
+        "grpo": 0.007804505068944663,
+        "affine_rwr": 0.02473655002838669
+      },
+      "algorithm_range_per_objective": {
+        "mean_activity": 0.01827881909513618,
+        "best_of_n": 0.001772504535871855
+      },
+      "largest_algorithm_gap": {
+        "objective": "mean_activity",
+        "pair": "reinforce - affine_rwr",
+        "mean_diff": 0.01827881909513603,
+        "p_ttest": 8.618261139676475e-06
+      },
+      "note": "A non-significant difference is reported as inconclusive, never as equivalence."
+    },
+    "hypervolume_10_magnitude_only": {
+      "benchmark": "enzyme-all6",
+      "status": "contradicted",
+      "n_replicates": 6,
+      "replicate_unit": "target",
+      "objective_main_effect": 0.019358529449544748,
+      "algorithm_main_effect_cancelling": 0.011275330027131658,
+      "algorithm_main_effect_noncancelling": 0.01221999506881849,
+      "algorithm_main_effect_worst_objective": 0.02102301848896737,
+      "ratio_vs_cancelling": 1.7168924903273437,
+      "ratio_vs_noncancelling": 1.58416835199398,
+      "ratio_vs_worst": 0.9208254019138057,
+      "objective_effect_per_algorithm": {
+        "reinforce": 0.01279026888035171,
+        "grpo": 0.012999673664259479,
+        "affine_rwr": 0.03228564580402309
+      },
+      "algorithm_range_per_objective": {
+        "scalarized": 0.02102301848896737,
+        "hypervolume": 0.003416971648669609
+      },
+      "largest_algorithm_gap": {
+        "objective": "scalarized",
+        "pair": "reinforce - affine_rwr",
+        "mean_diff": 0.021023018488967454,
+        "p_ttest": 0.0014325306482795754
+      },
+      "note": "A non-significant difference is reported as inconclusive, never as equivalence."
+    }
+  },
+  "enzyme-no_dev": {
+    "best_of_10": {
+      "benchmark": "enzyme-no_dev",
+      "status": "contradicted",
+      "n_replicates": 5,
+      "replicate_unit": "target",
+      "objective_main_effect": 0.010746815877278104,
+      "algorithm_main_effect_cancelling": 0.010010593731736517,
+      "algorithm_main_effect_noncancelling": 0.015488382278778967,
+      "algorithm_main_effect_worst_objective": 0.018964817700699466,
+      "ratio_vs_cancelling": 1.073544303691753,
+      "ratio_vs_noncancelling": 0.6938630312607014,
+      "ratio_vs_worst": 0.5666711933055775,
+      "objective_effect_per_algorithm": {
+        "rejection": 0.010545800397711025,
+        "dpo": 0.0033268709913717664,
+        "reinforce": 0.0061428369456702605,
+        "grpo": 0.007993207677532043,
+        "affine_rwr": 0.025725363374105158
+      },
+      "algorithm_range_per_objective": {
+        "mean_activity": 0.018964817700699466,
+        "best_of_n": 0.012011946856858469
+      },
+      "largest_algorithm_gap": {
+        "objective": "mean_activity",
+        "pair": "reinforce - affine_rwr",
+        "mean_diff": 0.01896481770069942,
+        "p_ttest": 2.692549370121965e-05
+      },
+      "note": "A non-significant difference is reported as inconclusive, never as equivalence."
+    },
+    "hypervolume_10": {
+      "benchmark": "enzyme-no_dev",
+      "status": "contradicted",
+      "n_replicates": 5,
+      "replicate_unit": "target",
+      "objective_main_effect": 0.015392087177190206,
+      "algorithm_main_effect_cancelling": 0.016697477313216025,
+      "algorithm_main_effect_noncancelling": 0.02222968154581284,
+      "algorithm_main_effect_worst_objective": 0.022676382343491785,
+      "ratio_vs_cancelling": 0.9218211163555464,
+      "ratio_vs_noncancelling": 0.6924115015084165,
+      "ratio_vs_worst": 0.6787717257557971,
+      "objective_effect_per_algorithm": {
+        "rejection": 0.012373736990694773,
+        "dpo": 0.003600148187401353,
+        "reinforce": 0.013771155057237139,
+        "grpo": 0.012543303791828265,
+        "affine_rwr": 0.03467209185878961
+      },
+      "algorithm_range_per_objective": {
+        "scalarized": 0.022676382343491785,
+        "hypervolume": 0.021782980748133896
+      },
+      "largest_algorithm_gap": {
+        "objective": "scalarized",
+        "pair": "reinforce - affine_rwr",
+        "mean_diff": 0.022676382343491695,
+        "p_ttest": 0.0029701880157423917
+      },
+      "note": "A non-significant difference is reported as inconclusive, never as equivalence."
+    },
+    "best_of_10_magnitude_only": {
+      "benchmark": "enzyme-no_dev",
+      "status": "contradicted",
+      "n_replicates": 5,
+      "replicate_unit": "target",
+      "objective_main_effect": 0.013287135999102695,
+      "algorithm_main_effect_cancelling": 0.009173554486481938,
+      "algorithm_main_effect_noncancelling": 0.010513956046535433,
+      "algorithm_main_effect_worst_objective": 0.018964817700699466,
+      "ratio_vs_cancelling": 1.448417406653276,
+      "ratio_vs_noncancelling": 1.263761798155993,
+      "ratio_vs_worst": 0.7006202858787636,
+      "objective_effect_per_algorithm": {
+        "reinforce": 0.0061428369456702605,
+        "grpo": 0.007993207677532043,
+        "affine_rwr": 0.025725363374105158
+      },
+      "algorithm_range_per_objective": {
+        "mean_activity": 0.018964817700699466,
+        "best_of_n": 0.0020630943923714007
+      },
+      "largest_algorithm_gap": {
+        "objective": "mean_activity",
+        "pair": "reinforce - affine_rwr",
+        "mean_diff": 0.01896481770069942,
+        "p_ttest": 2.692549370121965e-05
+      },
+      "note": "A non-significant difference is reported as inconclusive, never as equivalence."
+    },
+    "hypervolume_10_magnitude_only": {
+      "benchmark": "enzyme-no_dev",
+      "status": "contradicted",
+      "n_replicates": 5,
+      "replicate_unit": "target",
+      "objective_main_effect": 0.020328850235951657,
+      "algorithm_main_effect_cancelling": 0.01222591394271555,
+      "algorithm_main_effect_noncancelling": 0.013613914998013898,
+      "algorithm_main_effect_worst_objective": 0.022676382343491785,
+      "ratio_vs_cancelling": 1.662767326124032,
+      "ratio_vs_noncancelling": 1.4932405732603284,
+      "ratio_vs_worst": 0.8964767804678563,
+      "objective_effect_per_algorithm": {
+        "reinforce": 0.013771155057237139,
+        "grpo": 0.012543303791828265,
+        "affine_rwr": 0.03467209185878961
+      },
+      "algorithm_range_per_objective": {
+        "scalarized": 0.022676382343491785,
+        "hypervolume": 0.0045514476525360115
+      },
+      "largest_algorithm_gap": {
+        "objective": "scalarized",
+        "pair": "reinforce - affine_rwr",
+        "mean_diff": 0.022676382343491695,
+        "p_ttest": 0.0029701880157423917
+      },
+      "note": "A non-significant difference is reported as inconclusive, never as equivalence."
+    }
+  }
+}

@@ -1,0 +1,211 @@
+{
+  "phase": 6,
+  "generated_utc": "2026-12-24T07:08:12.190693+00:00",
+  "code_version": "52d178160c565d816ae5709a5d2d0c646d133dfe",
+  "dirty": true,
+  "python": "3.11.18",
+  "protocol": {
+    "enzyme": {
+      "targets": [
+        "OXDA_RHOTO",
+        "CP2C9_HUMAN",
+        "HXK4_HUMAN",
+        "PTEN_HUMAN",
+        "VKOR1_HUMAN",
+        "SRC_HUMAN"
+      ],
+      "development_target": "OXDA_RHOTO",
+      "evaluation_seeds": [
+        42,
+        43,
+        44
+      ],
+      "tuning_seeds": [
+        900,
+        901
+      ],
+      "steps": 500,
+      "batch_size": 256,
+      "reward_evaluations_per_run": 128000,
+      "screening_budget_N": 10,
+      "metrics": "closed form from the enumerated 19L single-mutant law",
+      "replicate_unit": "the enzyme; seeds within a target are not independent replicates",
+      "predictor_fold": 0
+    },
+    "algorithms": {
+      "affine_rwr": "w = 1 + eta * minmax_norm(g), weights detached",
+      "rejection": "plain CE on the top top_q fraction by g",
+      "reinforce": "(g - mean g) * nll, optionally std-normalised",
+      "grpo": "std-normalised advantage, clipped ratio, n_inner gradient steps per rollout (n_inner > 1 is what makes the clip active at all)",
+      "dpo": "DPO-style: random disjoint pairing of the on-policy batch, winner = higher g, frozen pretrained reference. NOT a reproduction of ProteinDPO -- see proteindpo_comparison.md"
+    }
+  },
+  "caveats": [
+    "Every enzyme number is in predictor units.  A higher predictor reward does not establish higher true biological fitness.",
+    "The GRPO (matched gradient steps) row is not a sixth algorithm.  At n_inner = 1 the importance ratio is exactly 1 and the clipped objective reduces to std-normalised-advantage REINFORCE; the measured clip fraction is exactly 0.0 in all 72 such runs.  It is a compute-budget control on GRPO and is excluded from the objective-by-algorithm factorial for that reason.",
+    "Under mean activity and under scalarization the independent tunings of REINFORCE and GRPO (n_inner = 1) selected the same loss at the same learning rate, so those two table rows are duplicate configurations differing only in RNG stream.  Their measured difference is reported in consistency_check.csv as a bound on run-to-run noise and must not be read as evidence from two methods.",
+    "DPO's implicit reward ranks a pair correctly 55.4% of the time.  The objective consumes only the sign of each reward gap, so on a landscape of near-ties it discards most of the signal the other arms use.  Its row is a statement about that objective under this benchmark, not about the published ProteinDPO model, whose checkpoint we do not run.",
+    "The synthetic controlled benchmark of brief section 5 was dropped at the user's direction, so the objective-versus-algorithm question is answered only on six enzymes with predictor-derived rewards and not under a landscape with known ground truth.",
+    "Hyperparameters for every arm were selected on OXDA_RHOTO, the development target.  Aggregates are reported with and without it.",
+    "affine_rwr's eta was additionally selected in Phase 2 over a six-point grid, so its total historical tuning budget is the largest of any arm.",
+    "The reward budget is matched exactly across arms; the gradient budget is not and cannot be.  See computational_cost.csv.",
+    "Wall clock mixes A100-80GB and H200 nodes and a per-target micro-batch, so it is comparable only within a target.",
+    "DPO sees only the sign of a within-pair reward difference, never its magnitude.  That is a difference in supervision, not only in optimiser.",
+    "A non-significant difference is reported as inconclusive, never as equivalence.",
+    "Cells with no completed run print `--`.  Nothing is imputed; the reason is in missing_experiments.csv."
+  ],
+  "files": {
+    "affine_path_regression.md": {
+      "sha256": "9672dba5f29c23704576e1acc0b8eb38d769a5af692e7f757d330de6efe0091d",
+      "bytes": 2220
+    },
+    "algorithm_diagnostics.md": {
+      "sha256": "803f38f4d37b362a4884448a9debd77ae1e2907ac2f3135740591ea44a90a9ae",
+      "bytes": 6046
+    },
+    "algorithm_effects.csv": {
+      "sha256": "c124599871c5d47bfe316bc9e4154091ab3b717fd8038ad6cf5132a82c135869",
+      "bytes": 23185
+    },
+    "appendix_tables.tex": {
+      "sha256": "46ea4ab38325a888301537ceb2e9da6afc244c1d7664c965c42a7966882752a6",
+      "bytes": 14997
+    },
+    "baseline_inventory.csv": {
+      "sha256": "f7bab8604e38841f01635826ce07e15600d1e00f15769186ce2b744b52f47d6a",
+      "bytes": 414234
+    },
+    "budget_effects.csv": {
+      "sha256": "ab560eaf444f757a5ead5fef52c98911fdb27c123987559502131c9f0c69f3b1",
+      "bytes": 1299
+    },
+    "computational_cost.csv": {
+      "sha256": "142d5cb34a7cd554b40bb7b675cc1e52c2b0e0a71cce9a94f5a61eccb23d4fdc",
+      "bytes": 27667
+    },
+    "consistency_check.csv": {
+      "sha256": "9653045e4f97d562d757eae709ae88d32bb8d083a0d8cf491d5daf1bab6a258d",
+      "bytes": 1005
+    },
+    "effect_verdicts.json": {
+      "sha256": "09f2c8eda2072a3f38b4043f39c07630f85c1993e5a62ff130a29bda73f0c280",
+      "bytes": 9738
+    },
+    "enzyme_best_of_n.csv": {
+      "sha256": "55fa4b5d0dce9724b7564a6dde7a8429062905cc503f477e930992d3a34706cf",
+      "bytes": 5025
+    },
+    "enzyme_excluded.json": {
+      "sha256": "3651228027459a82923dc4f87fb12b550728cda51eba423b123cbdeb15bba973",
+      "bytes": 489
+    },
+    "enzyme_hypervolume.csv": {
+      "sha256": "89cd645f29037845567034df494c0b3e205453ab17ab3ada14f2e70e52dec05d",
+      "bytes": 5007
+    },
+    "enzyme_per_run.csv": {
+      "sha256": "3a222f22437d9cf712147e59bdd6c1adf8613ac406509ea3473ee156266de508",
+      "bytes": 205826
+    },
+    "figures/fig1_objective_vs_algorithm.csv": {
+      "sha256": "0e547ce3bd07e867a558795ea6f2e223c78b1201cd2ba83de856d5fc5733e704",
+      "bytes": 9634
+    },
+    "figures/fig1_objective_vs_algorithm.pdf": {
+      "sha256": "fc896819c978908abc476eda620400e17dd98dc201c5153fdaf0e61f18a38988",
+      "bytes": 34559
+    },
+    "figures/fig1_objective_vs_algorithm.png": {
+      "sha256": "f7d537d7d46a59899b436dafd1b3e16535240c1d0429dc8359d3a6430240d916",
+      "bytes": 117434
+    },
+    "figures/fig2_performance_vs_drift.csv": {
+      "sha256": "a651b19c29f9ac4407ec9afd5545e7e808c4ab211d4abc9d2209342978aed255",
+      "bytes": 30501
+    },
+    "figures/fig2_performance_vs_drift.pdf": {
+      "sha256": "0ede29dcbb98fff2cc32e1909c4a66f5ce6718afcd604fcec4fac66049d6138a",
+      "bytes": 63051
+    },
+    "figures/fig2_performance_vs_drift.png": {
+      "sha256": "9db14cbb6fab90d19163e1b623f76273ab385aa66faddf1638b8cb531511f4d3",
+      "bytes": 219445
+    },
+    "figures/fig3_effect_decomposition.csv": {
+      "sha256": "3a2ac2e85af2ffd4dc9d48a5077d9b895494e8ff6290539a804485c9179737ec",
+      "bytes": 1137
+    },
+    "figures/fig3_effect_decomposition.pdf": {
+      "sha256": "d6432b5bdaf12adafddc45bc01eacf24509906d9a4b58a71ad114ac4465309dd",
+      "bytes": 17886
+    },
+    "figures/fig3_effect_decomposition.png": {
+      "sha256": "3631ccedd341caf8313168694655139af04c2a2e25c9be6faabdf76a5c635ce9",
+      "bytes": 83348
+    },
+    "figures/fig4_cross_target.csv": {
+      "sha256": "61e132a9efe2e08c854d1d80f0b825687afe1887229e5fa22ac0015afbb9a959",
+      "bytes": 10023
+    },
+    "figures/fig4_cross_target.pdf": {
+      "sha256": "41bbe05dd65898fb4fa2d58c9ae616dba27e1d3a62eae0f9ab7f5fccd1a21701",
+      "bytes": 44135
+    },
+    "figures/fig4_cross_target.png": {
+      "sha256": "835ce6476fe8dfc07852bb98159f340cf1ccdb3b564d485f61fd7d3edd0a23d4",
+      "bytes": 174784
+    },
+    "figures/fig5_computational_cost.csv": {
+      "sha256": "a320e5b768d4e7b36f632fd7e6bfa522fe94be541cd7e386b857d78478949dfa",
+      "bytes": 273
+    },
+    "figures/fig5_computational_cost.pdf": {
+      "sha256": "6a32e912390b54e30d3f13c11b1e3f3678bdf120e37f28c368907994d4b25b7a",
+      "bytes": 19364
+    },
+    "figures/fig5_computational_cost.png": {
+      "sha256": "d16ffe4afd9f18b60053f4717bd4facc47466e938a9f146ef16687332a9f23cf",
+      "bytes": 59303
+    },
+    "interaction_effects.csv": {
+      "sha256": "0d015a2ff2a0b5ac8c28454c1a01a1325d4bc371057c41589286ed793563473a",
+      "bytes": 12736
+    },
+    "main_tables.tex": {
+      "sha256": "e80db5b2cd173affe8e9b060c3f9ccf97885db82a1bc38ead7d92e4acf213f74",
+      "bytes": 6563
+    },
+    "missing_experiments.csv": {
+      "sha256": "75c48950d3c668dad5d4c7ba03c0bb05c5218cc5de351e596157b466f7ca0654",
+      "bytes": 297
+    },
+    "objective_effects.csv": {
+      "sha256": "b67a92ae36364577e805547e4e9bd77d304b3af4ff8a30377b8fbbfbb2d92979",
+      "bytes": 7360
+    },
+    "phase5_audit.md": {
+      "sha256": "a0a802bb8ceeb76933824462788a94ffd25fe8b300f55eb933473ebd48a43190",
+      "bytes": 40614
+    },
+    "proteindpo_comparison.md": {
+      "sha256": "4da97c49dfb044b74c2c1aeca5d0df87fdbeb8e9364e2e2ef008d9f6433b5ed4",
+      "bytes": 19815
+    },
+    "tuned_hyperparameters.json": {
+      "sha256": "61f8ad5f079de10574d4f5d9765b014e0a8d7cfdfb4e18261cd6933e31e5ee71",
+      "bytes": 3107
+    },
+    "tuning_selection.csv": {
+      "sha256": "d4cecaf92b79271fb2228138a1f327b06f9866ce933e1ea1b59966ef885ed649",
+      "bytes": 9624
+    },
+    "tuning_sweep.csv": {
+      "sha256": "17cc074c0dbb4a85dc6780b137451be2bf8dcc4f339a3fa627184e7e10a31aca",
+      "bytes": 450085
+    },
+    "weighting_ablation.csv": {
+      "sha256": "20e9c6d3e3956260af1368dbe7aa1b2e20a1b1e317f8aa756d8584d3c47940c1",
+      "bytes": 1036
+    }
+  }
+}
