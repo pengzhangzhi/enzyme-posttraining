@@ -580,6 +580,36 @@ exactly that region with weight `N*F(r)^(N-1)`. The apparent tail optimism is
 *not* evidence of surrogate bias; it matches the attenuation null exactly.
 See `EXPERIMENT_E.md`; artifacts in `results/experimental_transfer/`.
 
+## Experiment F: where the measured mean gain comes from
+
+```bash
+./env/bin/python results/experimental_mean_analysis/verify.py   # 49 checks
+```
+
+Retrospective, OXDA only, nothing trained. N = 1 is the mean, so Experiment E's
+one strong transfer point is the mean -- and because the mean is *linear* in the
+proposal distribution, its change decomposes **exactly** over any partition of
+the 6916 enumerated candidates (verified to 1e-16).
+
+Decomposed that way, post-training raises measured mean activity mostly by
+**avoiding failures, not by finding winners**. Mean-reward training takes the
+bottom measured-activity quintile from 0.158 to **0.069** of its proposal mass;
+the bottom two quintiles supply **89%** of its measured gain and the top
+quintile **11%**. Across all 322 frozen runs: **61%** from the bottom two, 13%
+from the top.
+
+The predictor's reliability has the matching shape. Bottom-vs-top quintile
+concordance is **0.90**; adjacent quintiles **0.62**; mean within-quintile
+Spearman **+0.12**. Mean measured activity rises monotonically across predicted
+deciles 1-9 and then stops (decile 10 - decile 9 = +0.007, CI [-0.022, +0.036]),
+**3.5 SD below** a correlation-matched tail-neutral null. A reward model that
+separates failures from successes but cannot order successes among themselves is
+exactly a model that raises the mean and not the maximum.
+
+Negative result: **20.5%** of runs improve the predicted mean and worsen the
+measured one. See `EXPERIMENT_F.md`; artifacts in
+`results/experimental_mean_analysis/`.
+
 ### Machine-readable results for papers and figures
 
 The tables in `REPORT.md` and `ABLATIONS.md` are hand-written prose. Do not

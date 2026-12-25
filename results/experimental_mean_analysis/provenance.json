@@ -1,0 +1,937 @@
+{
+  "experiment": "F -- mechanisms of experimental mean reward transfer",
+  "generated_utc": "2026-12-25T01:47:25+00:00",
+  "git": {
+    "commit": "1e29f196a4fcd9e5ac4db76a42b5f5a6ddbe0026",
+    "remote": "git@github.com:pengzhangzhi/enzyme-posttraining.git",
+    "dirty": true
+  },
+  "reference_commit": "1e29f19 (Experiment E)",
+  "target": "OXDA_RHOTO",
+  "design": {
+    "retrospective": true,
+    "new_training_runs": 0,
+    "new_checkpoints": 0,
+    "new_candidates_generated": 0,
+    "gpu_jobs_launched": 0,
+    "candidate_space": "all 19L = 6916 single mutants; every distribution is a complete categorical, so all distributional quantities are exact rather than sampled",
+    "measured_variants": 6387,
+    "evaluation_populations": {
+      "fold0_test": {
+        "n": 1278,
+        "independence": "class B (independent of the fold-0 reward predictor) AND class D (already inspected in Experiment D) -- these coincide, so every analysis here is exploratory"
+      },
+      "all_measured": {
+        "n": 6387,
+        "independence": "contaminated for the reward predictor; reported as contrast only"
+      }
+    },
+    "measured_scale": {
+      "activity_measured_min": -0.22454578775723,
+      "activity_measured_max": 0.444889371424248,
+      "expression_measured_min": -0.493337241603385,
+      "expression_measured_max": 0.432759323197628,
+      "n": 6387,
+      "source": "ProteinGym, Vanella et al. 2023 (published DMS)"
+    },
+    "region_definition": "quintiles of the evaluation population, interior edges fixed once and shared by every method; values on an edge go to the region above it",
+    "decomposition_convention": "F1.2, centred on the reference mean: Delta mean = sum_r [ d_r (vbar_r - vbar) + W_r ]",
+    "uncertainty": {
+      "across_runs": "cluster bootstrap over configuration families (every config field but the seed); 322 runs are not 322 independent replicates",
+      "across_observations": "paired bootstrap over measured variants; the 6916 enumerated candidates are never resampled",
+      "null_reference": "Gaussian copula matched to the observed Spearman via rho_p = 2 sin(pi rho_s / 6), rank-mapped onto the empirical measured margin"
+    }
+  },
+  "methods": {
+    "uniform": {
+      "runs": [
+        "uniform_reference"
+      ],
+      "label": "Uniform draw",
+      "matched_setting": "n/a"
+    },
+    "pretrained": {
+      "runs": [
+        "full_base_esm2"
+      ],
+      "label": "Pretrained",
+      "matched_setting": "n/a"
+    },
+    "mean_activity": {
+      "runs": [
+        "meanact_eta100",
+        "meanact_eta100_seed43",
+        "meanact_eta100_seed44"
+      ],
+      "label": "Mean reward",
+      "matched_setting": "eta=100, 500 steps, lr=1e-5, affine RWR"
+    },
+    "best_of_n": {
+      "runs": [
+        "bon_eta100_seed42",
+        "bon_eta100_seed43",
+        "bon_eta100_seed44"
+      ],
+      "label": "Best-of-N",
+      "matched_setting": "eta=100, 500 steps, lr=1e-5, affine RWR"
+    },
+    "scalarized": {
+      "runs": [
+        "scal_eta100",
+        "scal_eta100_seed43",
+        "scal_eta100_seed44"
+      ],
+      "label": "Scalarization",
+      "matched_setting": "eta=100, 500 steps, lr=1e-5, affine RWR"
+    },
+    "hypervolume": {
+      "runs": [
+        "hv500_eta100_seed42",
+        "hv500_eta100_seed43",
+        "hv500_eta100_seed44"
+      ],
+      "label": "Hypervolume",
+      "matched_setting": "eta=100, 500 steps, lr=1e-5, affine RWR"
+    }
+  },
+  "frozen_runs": {
+    "n": 322,
+    "discovery_filter": "results/*/config.yaml with mutation_distribution.csv, predictions_csv = data/predictions_fold0.csv and wild_type_fasta = data/wild_type.fasta",
+    "per_file_hashes": "results/experimental_transfer/provenance.json (identical run set, identical filter)",
+    "by_objective": {
+      "hypervolume": 95,
+      "best_of_n": 87,
+      "mean_activity": 64,
+      "scalarized": 61,
+      "preference_best_of_n": 14,
+      "mean_expression": 1
+    },
+    "by_algorithm": {
+      "affine_rwr": 135,
+      "grpo": 56,
+      "dpo": 44,
+      "rejection": 44,
+      "reinforce": 43
+    },
+    "names": [
+      "bon500_eta20",
+      "bon500_eta60",
+      "bon_M128_eta60",
+      "bon_M1_eta60",
+      "bon_M8_eta60",
+      "bon_N10_eta20",
+      "bon_N1_eta20",
+      "bon_N20_eta20",
+      "bon_N50_eta20",
+      "bon_N5_eta20",
+      "bon_eta10",
+      "bon_eta100",
+      "bon_eta100_seed42",
+      "bon_eta100_seed43",
+      "bon_eta100_seed44",
+      "bon_eta20",
+      "bon_eta20_learning_rate3e5",
+      "bon_eta20_learning_rate3e6",
+      "bon_eta40",
+      "bon_eta5",
+      "bon_eta60",
+      "bon_wexp",
+      "bon_wpure",
+      "bon_wpure_seed43",
+      "bon_wpure_seed44",
+      "bon_wpure_seed45",
+      "bon_wpure_seed46",
+      "bon_wpure_seed47",
+      "ce_OXDA_RHOTO_best_of_n_dpo_seed42",
+      "ce_OXDA_RHOTO_best_of_n_dpo_seed43",
+      "ce_OXDA_RHOTO_best_of_n_dpo_seed44",
+      "ce_OXDA_RHOTO_best_of_n_grpo_n1_seed42",
+      "ce_OXDA_RHOTO_best_of_n_grpo_n1_seed43",
+      "ce_OXDA_RHOTO_best_of_n_grpo_n1_seed44",
+      "ce_OXDA_RHOTO_best_of_n_grpo_seed42",
+      "ce_OXDA_RHOTO_best_of_n_grpo_seed43",
+      "ce_OXDA_RHOTO_best_of_n_grpo_seed44",
+      "ce_OXDA_RHOTO_best_of_n_reinforce_seed42",
+      "ce_OXDA_RHOTO_best_of_n_reinforce_seed43",
+      "ce_OXDA_RHOTO_best_of_n_reinforce_seed44",
+      "ce_OXDA_RHOTO_best_of_n_rejection_seed42",
+      "ce_OXDA_RHOTO_best_of_n_rejection_seed43",
+      "ce_OXDA_RHOTO_best_of_n_rejection_seed44",
+      "ce_OXDA_RHOTO_hypervolume_dpo_seed42",
+      "ce_OXDA_RHOTO_hypervolume_dpo_seed43",
+      "ce_OXDA_RHOTO_hypervolume_dpo_seed44",
+      "ce_OXDA_RHOTO_hypervolume_grpo_n1_seed42",
+      "ce_OXDA_RHOTO_hypervolume_grpo_n1_seed43",
+      "ce_OXDA_RHOTO_hypervolume_grpo_n1_seed44",
+      "ce_OXDA_RHOTO_hypervolume_grpo_seed42",
+      "ce_OXDA_RHOTO_hypervolume_grpo_seed43",
+      "ce_OXDA_RHOTO_hypervolume_grpo_seed44",
+      "ce_OXDA_RHOTO_hypervolume_reinforce_seed42",
+      "ce_OXDA_RHOTO_hypervolume_reinforce_seed43",
+      "ce_OXDA_RHOTO_hypervolume_reinforce_seed44",
+      "ce_OXDA_RHOTO_hypervolume_rejection_seed42",
+      "ce_OXDA_RHOTO_hypervolume_rejection_seed43",
+      "ce_OXDA_RHOTO_hypervolume_rejection_seed44",
+      "ce_OXDA_RHOTO_mean_activity_dpo_seed42",
+      "ce_OXDA_RHOTO_mean_activity_dpo_seed43",
+      "ce_OXDA_RHOTO_mean_activity_dpo_seed44",
+      "ce_OXDA_RHOTO_mean_activity_grpo_n1_seed42",
+      "ce_OXDA_RHOTO_mean_activity_grpo_n1_seed43",
+      "ce_OXDA_RHOTO_mean_activity_grpo_n1_seed44",
+      "ce_OXDA_RHOTO_mean_activity_grpo_seed42",
+      "ce_OXDA_RHOTO_mean_activity_grpo_seed43",
+      "ce_OXDA_RHOTO_mean_activity_grpo_seed44",
+      "ce_OXDA_RHOTO_mean_activity_reinforce_seed42",
+      "ce_OXDA_RHOTO_mean_activity_reinforce_seed43",
+      "ce_OXDA_RHOTO_mean_activity_reinforce_seed44",
+      "ce_OXDA_RHOTO_mean_activity_rejection_seed42",
+      "ce_OXDA_RHOTO_mean_activity_rejection_seed43",
+      "ce_OXDA_RHOTO_mean_activity_rejection_seed44",
+      "ce_OXDA_RHOTO_scalarized_dpo_seed42",
+      "ce_OXDA_RHOTO_scalarized_dpo_seed43",
+      "ce_OXDA_RHOTO_scalarized_dpo_seed44",
+      "ce_OXDA_RHOTO_scalarized_grpo_n1_seed42",
+      "ce_OXDA_RHOTO_scalarized_grpo_n1_seed43",
+      "ce_OXDA_RHOTO_scalarized_grpo_n1_seed44",
+      "ce_OXDA_RHOTO_scalarized_grpo_seed42",
+      "ce_OXDA_RHOTO_scalarized_grpo_seed43",
+      "ce_OXDA_RHOTO_scalarized_grpo_seed44",
+      "ce_OXDA_RHOTO_scalarized_reinforce_seed42",
+      "ce_OXDA_RHOTO_scalarized_reinforce_seed43",
+      "ce_OXDA_RHOTO_scalarized_reinforce_seed44",
+      "ce_OXDA_RHOTO_scalarized_rejection_seed42",
+      "ce_OXDA_RHOTO_scalarized_rejection_seed43",
+      "ce_OXDA_RHOTO_scalarized_rejection_seed44",
+      "eta3_best_of_n",
+      "eta3_hypervolume",
+      "full_best_of_n",
+      "full_best_of_n_seed43",
+      "full_best_of_n_seed44",
+      "full_eta0_null",
+      "full_hypervolume",
+      "full_mean_activity",
+      "full_mean_activity_seed43",
+      "full_mean_activity_seed44",
+      "full_mean_expression",
+      "full_scalarized",
+      "hv500_eta100",
+      "hv500_eta100_seed42",
+      "hv500_eta100_seed43",
+      "hv500_eta100_seed44",
+      "hv500_eta100_seed45",
+      "hv500_eta100_seed46",
+      "hv500_eta100_seed47",
+      "hv500_eta100_seed48",
+      "hv500_eta100_seed49",
+      "hv500_eta20",
+      "hv_M128_eta60",
+      "hv_M1_eta60",
+      "hv_M8_eta60",
+      "hv_eta10",
+      "hv_eta100",
+      "hv_eta20",
+      "hv_eta20_learning_rate3e5",
+      "hv_eta20_learning_rate3e6",
+      "hv_eta40",
+      "hv_eta5",
+      "hv_eta60",
+      "hv_eta60_seed42",
+      "hv_eta60_seed43",
+      "hv_eta60_seed44",
+      "hv_eta60_seed45",
+      "hv_eta60_seed46",
+      "hv_eta60_seed47",
+      "hv_eta60_seed48",
+      "hv_eta60_seed49",
+      "hv_ref_fixed",
+      "hv_ref_fixed_seed43",
+      "hv_ref_fixed_seed44",
+      "hv_ref_onpolicy",
+      "hv_ref_onpolicy_seed43",
+      "hv_ref_onpolicy_seed44",
+      "hv_ref_periodic100",
+      "hv_ref_periodic25",
+      "hv_wexp",
+      "hv_wpure",
+      "meanact_eta1",
+      "meanact_eta100",
+      "meanact_eta100_seed43",
+      "meanact_eta100_seed44",
+      "meanact_eta20",
+      "pref_eta100",
+      "pref_eta20",
+      "pref_eta200",
+      "pref_eta200_seed43",
+      "pref_eta200_seed44",
+      "pref_eta200_seed45",
+      "pref_eta200_seed46",
+      "pref_eta200_seed47",
+      "pref_eta200_seed48",
+      "pref_eta200_seed49",
+      "pref_eta400",
+      "pref_eta5",
+      "pref_eta60",
+      "pref_eta800",
+      "scal_eta100",
+      "scal_eta100_seed43",
+      "scal_eta100_seed44",
+      "scal_eta20",
+      "scal_eta60",
+      "tune_OXDA_RHOTO_best_of_n_affine_rwr_eta100_learning_rate1e-05_seed900",
+      "tune_OXDA_RHOTO_best_of_n_affine_rwr_eta100_learning_rate1e-05_seed901",
+      "tune_OXDA_RHOTO_best_of_n_affine_rwr_eta100_learning_rate3e-05_seed900",
+      "tune_OXDA_RHOTO_best_of_n_affine_rwr_eta100_learning_rate3e-05_seed901",
+      "tune_OXDA_RHOTO_best_of_n_affine_rwr_eta60_learning_rate1e-05_seed900",
+      "tune_OXDA_RHOTO_best_of_n_affine_rwr_eta60_learning_rate1e-05_seed901",
+      "tune_OXDA_RHOTO_best_of_n_affine_rwr_eta60_learning_rate3e-05_seed900",
+      "tune_OXDA_RHOTO_best_of_n_affine_rwr_eta60_learning_rate3e-05_seed901",
+      "tune_OXDA_RHOTO_best_of_n_dpo_dpo_beta0.1_learning_rate1e-05_seed900",
+      "tune_OXDA_RHOTO_best_of_n_dpo_dpo_beta0.1_learning_rate1e-05_seed901",
+      "tune_OXDA_RHOTO_best_of_n_dpo_dpo_beta0.1_learning_rate3e-05_seed900",
+      "tune_OXDA_RHOTO_best_of_n_dpo_dpo_beta0.1_learning_rate3e-05_seed901",
+      "tune_OXDA_RHOTO_best_of_n_dpo_dpo_beta1_learning_rate1e-05_seed900",
+      "tune_OXDA_RHOTO_best_of_n_dpo_dpo_beta1_learning_rate1e-05_seed901",
+      "tune_OXDA_RHOTO_best_of_n_dpo_dpo_beta1_learning_rate3e-05_seed900",
+      "tune_OXDA_RHOTO_best_of_n_dpo_dpo_beta1_learning_rate3e-05_seed901",
+      "tune_OXDA_RHOTO_best_of_n_grpo_clip0.1_learning_rate1e-05_n_inner2_seed900",
+      "tune_OXDA_RHOTO_best_of_n_grpo_clip0.1_learning_rate1e-05_n_inner2_seed901",
+      "tune_OXDA_RHOTO_best_of_n_grpo_clip0.1_learning_rate3e-05_n_inner2_seed900",
+      "tune_OXDA_RHOTO_best_of_n_grpo_clip0.1_learning_rate3e-05_n_inner2_seed901",
+      "tune_OXDA_RHOTO_best_of_n_grpo_clip0.2_learning_rate1e-05_n_inner2_seed900",
+      "tune_OXDA_RHOTO_best_of_n_grpo_clip0.2_learning_rate1e-05_n_inner2_seed901",
+      "tune_OXDA_RHOTO_best_of_n_grpo_clip0.2_learning_rate3e-05_n_inner2_seed900",
+      "tune_OXDA_RHOTO_best_of_n_grpo_clip0.2_learning_rate3e-05_n_inner2_seed901",
+      "tune_OXDA_RHOTO_best_of_n_reinforce_adv_normcenter_learning_rate1e-05_seed900",
+      "tune_OXDA_RHOTO_best_of_n_reinforce_adv_normcenter_learning_rate1e-05_seed901",
+      "tune_OXDA_RHOTO_best_of_n_reinforce_adv_normcenter_learning_rate3e-05_seed900",
+      "tune_OXDA_RHOTO_best_of_n_reinforce_adv_normcenter_learning_rate3e-05_seed901",
+      "tune_OXDA_RHOTO_best_of_n_reinforce_adv_normstd_learning_rate1e-05_seed900",
+      "tune_OXDA_RHOTO_best_of_n_reinforce_adv_normstd_learning_rate1e-05_seed901",
+      "tune_OXDA_RHOTO_best_of_n_reinforce_adv_normstd_learning_rate3e-05_seed900",
+      "tune_OXDA_RHOTO_best_of_n_reinforce_adv_normstd_learning_rate3e-05_seed901",
+      "tune_OXDA_RHOTO_best_of_n_rejection_learning_rate1e-05_top_q0.125_seed900",
+      "tune_OXDA_RHOTO_best_of_n_rejection_learning_rate1e-05_top_q0.125_seed901",
+      "tune_OXDA_RHOTO_best_of_n_rejection_learning_rate1e-05_top_q0.25_seed900",
+      "tune_OXDA_RHOTO_best_of_n_rejection_learning_rate1e-05_top_q0.25_seed901",
+      "tune_OXDA_RHOTO_best_of_n_rejection_learning_rate3e-05_top_q0.125_seed900",
+      "tune_OXDA_RHOTO_best_of_n_rejection_learning_rate3e-05_top_q0.125_seed901",
+      "tune_OXDA_RHOTO_best_of_n_rejection_learning_rate3e-05_top_q0.25_seed900",
+      "tune_OXDA_RHOTO_best_of_n_rejection_learning_rate3e-05_top_q0.25_seed901",
+      "tune_OXDA_RHOTO_hypervolume_affine_rwr_eta100_learning_rate1e-05_seed900",
+      "tune_OXDA_RHOTO_hypervolume_affine_rwr_eta100_learning_rate1e-05_seed901",
+      "tune_OXDA_RHOTO_hypervolume_affine_rwr_eta100_learning_rate3e-05_seed900",
+      "tune_OXDA_RHOTO_hypervolume_affine_rwr_eta100_learning_rate3e-05_seed901",
+      "tune_OXDA_RHOTO_hypervolume_affine_rwr_eta60_learning_rate1e-05_seed900",
+      "tune_OXDA_RHOTO_hypervolume_affine_rwr_eta60_learning_rate1e-05_seed901",
+      "tune_OXDA_RHOTO_hypervolume_affine_rwr_eta60_learning_rate3e-05_seed900",
+      "tune_OXDA_RHOTO_hypervolume_affine_rwr_eta60_learning_rate3e-05_seed901",
+      "tune_OXDA_RHOTO_hypervolume_dpo_dpo_beta0.1_learning_rate1e-05_seed900",
+      "tune_OXDA_RHOTO_hypervolume_dpo_dpo_beta0.1_learning_rate1e-05_seed901",
+      "tune_OXDA_RHOTO_hypervolume_dpo_dpo_beta0.1_learning_rate3e-05_seed900",
+      "tune_OXDA_RHOTO_hypervolume_dpo_dpo_beta0.1_learning_rate3e-05_seed901",
+      "tune_OXDA_RHOTO_hypervolume_dpo_dpo_beta1_learning_rate1e-05_seed900",
+      "tune_OXDA_RHOTO_hypervolume_dpo_dpo_beta1_learning_rate1e-05_seed901",
+      "tune_OXDA_RHOTO_hypervolume_dpo_dpo_beta1_learning_rate3e-05_seed900",
+      "tune_OXDA_RHOTO_hypervolume_dpo_dpo_beta1_learning_rate3e-05_seed901",
+      "tune_OXDA_RHOTO_hypervolume_grpo_clip0.1_learning_rate1e-05_n_inner2_seed900",
+      "tune_OXDA_RHOTO_hypervolume_grpo_clip0.1_learning_rate1e-05_n_inner2_seed901",
+      "tune_OXDA_RHOTO_hypervolume_grpo_clip0.1_learning_rate3e-05_n_inner2_seed900",
+      "tune_OXDA_RHOTO_hypervolume_grpo_clip0.1_learning_rate3e-05_n_inner2_seed901",
+      "tune_OXDA_RHOTO_hypervolume_grpo_clip0.2_learning_rate1e-05_n_inner2_seed900",
+      "tune_OXDA_RHOTO_hypervolume_grpo_clip0.2_learning_rate1e-05_n_inner2_seed901",
+      "tune_OXDA_RHOTO_hypervolume_grpo_clip0.2_learning_rate3e-05_n_inner2_seed900",
+      "tune_OXDA_RHOTO_hypervolume_grpo_clip0.2_learning_rate3e-05_n_inner2_seed901",
+      "tune_OXDA_RHOTO_hypervolume_reinforce_adv_normcenter_learning_rate1e-05_seed900",
+      "tune_OXDA_RHOTO_hypervolume_reinforce_adv_normcenter_learning_rate1e-05_seed901",
+      "tune_OXDA_RHOTO_hypervolume_reinforce_adv_normcenter_learning_rate3e-05_seed900",
+      "tune_OXDA_RHOTO_hypervolume_reinforce_adv_normcenter_learning_rate3e-05_seed901",
+      "tune_OXDA_RHOTO_hypervolume_reinforce_adv_normstd_learning_rate1e-05_seed900",
+      "tune_OXDA_RHOTO_hypervolume_reinforce_adv_normstd_learning_rate1e-05_seed901",
+      "tune_OXDA_RHOTO_hypervolume_reinforce_adv_normstd_learning_rate3e-05_seed901",
+      "tune_OXDA_RHOTO_hypervolume_rejection_learning_rate1e-05_top_q0.125_seed900",
+      "tune_OXDA_RHOTO_hypervolume_rejection_learning_rate1e-05_top_q0.125_seed901",
+      "tune_OXDA_RHOTO_hypervolume_rejection_learning_rate1e-05_top_q0.25_seed900",
+      "tune_OXDA_RHOTO_hypervolume_rejection_learning_rate1e-05_top_q0.25_seed901",
+      "tune_OXDA_RHOTO_hypervolume_rejection_learning_rate3e-05_top_q0.125_seed900",
+      "tune_OXDA_RHOTO_hypervolume_rejection_learning_rate3e-05_top_q0.125_seed901",
+      "tune_OXDA_RHOTO_hypervolume_rejection_learning_rate3e-05_top_q0.25_seed900",
+      "tune_OXDA_RHOTO_hypervolume_rejection_learning_rate3e-05_top_q0.25_seed901",
+      "tune_OXDA_RHOTO_mean_activity_affine_rwr_eta100_learning_rate1e-05_seed900",
+      "tune_OXDA_RHOTO_mean_activity_affine_rwr_eta100_learning_rate1e-05_seed901",
+      "tune_OXDA_RHOTO_mean_activity_affine_rwr_eta100_learning_rate3e-05_seed900",
+      "tune_OXDA_RHOTO_mean_activity_affine_rwr_eta100_learning_rate3e-05_seed901",
+      "tune_OXDA_RHOTO_mean_activity_affine_rwr_eta60_learning_rate1e-05_seed900",
+      "tune_OXDA_RHOTO_mean_activity_affine_rwr_eta60_learning_rate1e-05_seed901",
+      "tune_OXDA_RHOTO_mean_activity_affine_rwr_eta60_learning_rate3e-05_seed900",
+      "tune_OXDA_RHOTO_mean_activity_affine_rwr_eta60_learning_rate3e-05_seed901",
+      "tune_OXDA_RHOTO_mean_activity_dpo_dpo_beta0.1_learning_rate1e-05_seed900",
+      "tune_OXDA_RHOTO_mean_activity_dpo_dpo_beta0.1_learning_rate1e-05_seed901",
+      "tune_OXDA_RHOTO_mean_activity_dpo_dpo_beta0.1_learning_rate3e-05_seed900",
+      "tune_OXDA_RHOTO_mean_activity_dpo_dpo_beta0.1_learning_rate3e-05_seed901",
+      "tune_OXDA_RHOTO_mean_activity_dpo_dpo_beta1_learning_rate1e-05_seed900",
+      "tune_OXDA_RHOTO_mean_activity_dpo_dpo_beta1_learning_rate1e-05_seed901",
+      "tune_OXDA_RHOTO_mean_activity_dpo_dpo_beta1_learning_rate3e-05_seed900",
+      "tune_OXDA_RHOTO_mean_activity_dpo_dpo_beta1_learning_rate3e-05_seed901",
+      "tune_OXDA_RHOTO_mean_activity_grpo_clip0.1_learning_rate1e-05_n_inner2_seed900",
+      "tune_OXDA_RHOTO_mean_activity_grpo_clip0.1_learning_rate1e-05_n_inner2_seed901",
+      "tune_OXDA_RHOTO_mean_activity_grpo_clip0.1_learning_rate3e-05_n_inner2_seed900",
+      "tune_OXDA_RHOTO_mean_activity_grpo_clip0.1_learning_rate3e-05_n_inner2_seed901",
+      "tune_OXDA_RHOTO_mean_activity_grpo_clip0.2_learning_rate1e-05_n_inner2_seed900",
+      "tune_OXDA_RHOTO_mean_activity_grpo_clip0.2_learning_rate1e-05_n_inner2_seed901",
+      "tune_OXDA_RHOTO_mean_activity_grpo_clip0.2_learning_rate3e-05_n_inner2_seed900",
+      "tune_OXDA_RHOTO_mean_activity_grpo_clip0.2_learning_rate3e-05_n_inner2_seed901",
+      "tune_OXDA_RHOTO_mean_activity_reinforce_adv_normcenter_learning_rate1e-05_seed900",
+      "tune_OXDA_RHOTO_mean_activity_reinforce_adv_normcenter_learning_rate1e-05_seed901",
+      "tune_OXDA_RHOTO_mean_activity_reinforce_adv_normcenter_learning_rate3e-05_seed900",
+      "tune_OXDA_RHOTO_mean_activity_reinforce_adv_normcenter_learning_rate3e-05_seed901",
+      "tune_OXDA_RHOTO_mean_activity_reinforce_adv_normstd_learning_rate1e-05_seed900",
+      "tune_OXDA_RHOTO_mean_activity_reinforce_adv_normstd_learning_rate1e-05_seed901",
+      "tune_OXDA_RHOTO_mean_activity_reinforce_adv_normstd_learning_rate3e-05_seed900",
+      "tune_OXDA_RHOTO_mean_activity_reinforce_adv_normstd_learning_rate3e-05_seed901",
+      "tune_OXDA_RHOTO_mean_activity_rejection_learning_rate1e-05_top_q0.125_seed900",
+      "tune_OXDA_RHOTO_mean_activity_rejection_learning_rate1e-05_top_q0.125_seed901",
+      "tune_OXDA_RHOTO_mean_activity_rejection_learning_rate1e-05_top_q0.25_seed900",
+      "tune_OXDA_RHOTO_mean_activity_rejection_learning_rate1e-05_top_q0.25_seed901",
+      "tune_OXDA_RHOTO_mean_activity_rejection_learning_rate3e-05_top_q0.125_seed900",
+      "tune_OXDA_RHOTO_mean_activity_rejection_learning_rate3e-05_top_q0.125_seed901",
+      "tune_OXDA_RHOTO_mean_activity_rejection_learning_rate3e-05_top_q0.25_seed900",
+      "tune_OXDA_RHOTO_mean_activity_rejection_learning_rate3e-05_top_q0.25_seed901",
+      "tune_OXDA_RHOTO_scalarized_affine_rwr_eta100_learning_rate1e-05_seed900",
+      "tune_OXDA_RHOTO_scalarized_affine_rwr_eta100_learning_rate1e-05_seed901",
+      "tune_OXDA_RHOTO_scalarized_affine_rwr_eta100_learning_rate3e-05_seed900",
+      "tune_OXDA_RHOTO_scalarized_affine_rwr_eta100_learning_rate3e-05_seed901",
+      "tune_OXDA_RHOTO_scalarized_affine_rwr_eta60_learning_rate1e-05_seed900",
+      "tune_OXDA_RHOTO_scalarized_affine_rwr_eta60_learning_rate1e-05_seed901",
+      "tune_OXDA_RHOTO_scalarized_affine_rwr_eta60_learning_rate3e-05_seed900",
+      "tune_OXDA_RHOTO_scalarized_affine_rwr_eta60_learning_rate3e-05_seed901",
+      "tune_OXDA_RHOTO_scalarized_dpo_dpo_beta0.1_learning_rate1e-05_seed900",
+      "tune_OXDA_RHOTO_scalarized_dpo_dpo_beta0.1_learning_rate1e-05_seed901",
+      "tune_OXDA_RHOTO_scalarized_dpo_dpo_beta0.1_learning_rate3e-05_seed900",
+      "tune_OXDA_RHOTO_scalarized_dpo_dpo_beta0.1_learning_rate3e-05_seed901",
+      "tune_OXDA_RHOTO_scalarized_dpo_dpo_beta1_learning_rate1e-05_seed900",
+      "tune_OXDA_RHOTO_scalarized_dpo_dpo_beta1_learning_rate1e-05_seed901",
+      "tune_OXDA_RHOTO_scalarized_dpo_dpo_beta1_learning_rate3e-05_seed900",
+      "tune_OXDA_RHOTO_scalarized_dpo_dpo_beta1_learning_rate3e-05_seed901",
+      "tune_OXDA_RHOTO_scalarized_grpo_clip0.1_learning_rate1e-05_n_inner2_seed900",
+      "tune_OXDA_RHOTO_scalarized_grpo_clip0.1_learning_rate1e-05_n_inner2_seed901",
+      "tune_OXDA_RHOTO_scalarized_grpo_clip0.1_learning_rate3e-05_n_inner2_seed900",
+      "tune_OXDA_RHOTO_scalarized_grpo_clip0.1_learning_rate3e-05_n_inner2_seed901",
+      "tune_OXDA_RHOTO_scalarized_grpo_clip0.2_learning_rate1e-05_n_inner2_seed900",
+      "tune_OXDA_RHOTO_scalarized_grpo_clip0.2_learning_rate1e-05_n_inner2_seed901",
+      "tune_OXDA_RHOTO_scalarized_grpo_clip0.2_learning_rate3e-05_n_inner2_seed900",
+      "tune_OXDA_RHOTO_scalarized_grpo_clip0.2_learning_rate3e-05_n_inner2_seed901",
+      "tune_OXDA_RHOTO_scalarized_reinforce_adv_normcenter_learning_rate1e-05_seed900",
+      "tune_OXDA_RHOTO_scalarized_reinforce_adv_normcenter_learning_rate1e-05_seed901",
+      "tune_OXDA_RHOTO_scalarized_reinforce_adv_normcenter_learning_rate3e-05_seed900",
+      "tune_OXDA_RHOTO_scalarized_reinforce_adv_normcenter_learning_rate3e-05_seed901",
+      "tune_OXDA_RHOTO_scalarized_reinforce_adv_normstd_learning_rate1e-05_seed900",
+      "tune_OXDA_RHOTO_scalarized_reinforce_adv_normstd_learning_rate1e-05_seed901",
+      "tune_OXDA_RHOTO_scalarized_reinforce_adv_normstd_learning_rate3e-05_seed900",
+      "tune_OXDA_RHOTO_scalarized_reinforce_adv_normstd_learning_rate3e-05_seed901",
+      "tune_OXDA_RHOTO_scalarized_rejection_learning_rate1e-05_top_q0.125_seed900",
+      "tune_OXDA_RHOTO_scalarized_rejection_learning_rate1e-05_top_q0.125_seed901",
+      "tune_OXDA_RHOTO_scalarized_rejection_learning_rate1e-05_top_q0.25_seed900",
+      "tune_OXDA_RHOTO_scalarized_rejection_learning_rate1e-05_top_q0.25_seed901",
+      "tune_OXDA_RHOTO_scalarized_rejection_learning_rate3e-05_top_q0.125_seed900",
+      "tune_OXDA_RHOTO_scalarized_rejection_learning_rate3e-05_top_q0.125_seed901",
+      "tune_OXDA_RHOTO_scalarized_rejection_learning_rate3e-05_top_q0.25_seed900",
+      "tune_OXDA_RHOTO_scalarized_rejection_learning_rate3e-05_top_q0.25_seed901"
+    ],
+    "n_configuration_families": 86
+  },
+  "inputs": [
+    {
+      "path": "data/predictions_fold0.csv",
+      "present": true,
+      "sha256": "c84565a056fcfc3ba2f36d0e4ac59d3a7bc314acd3c0464dfd6830c6b41ff963",
+      "bytes": 3154456,
+      "committed": false
+    },
+    {
+      "path": "data/predictions_ensemble.csv",
+      "present": true,
+      "sha256": "bfab6367a635a3af6731901acd661c66f60dec307c66ce7566e1079435644674",
+      "bytes": 4779566,
+      "committed": false
+    },
+    {
+      "path": "data/wild_type.fasta",
+      "present": true,
+      "sha256": "db0b81feb5920a33f6a8885e5c20ee33d841cfd8c5b56cb37f418f1af924b679",
+      "bytes": 582,
+      "committed": true
+    },
+    {
+      "path": "data/measured_labels_fold0.csv",
+      "present": true,
+      "sha256": "274cce2402803985dea82a8712329b2086bd58bc601f8614105d115ebc466104",
+      "bytes": 316033,
+      "committed": false
+    },
+    {
+      "path": "data/measured_labels_fold1.csv",
+      "present": true,
+      "sha256": "9d35b98387466e01629fe1f86be7647572e1a36cbad265ce3eea917543a15163",
+      "bytes": 316033,
+      "committed": false
+    },
+    {
+      "path": "data/measured_labels_fold2.csv",
+      "present": true,
+      "sha256": "517831e0c91ed71c28783f290e775e402ed9c9f4ff341218d23e9ed2696a8d75",
+      "bytes": 316034,
+      "committed": false
+    },
+    {
+      "path": "data/measured_labels_fold3.csv",
+      "present": true,
+      "sha256": "0ee82ffe03c6e027a56f9d3ef096961b4caa23aa0c1fa3ab8c871e10b800ad46",
+      "bytes": 316034,
+      "committed": false
+    },
+    {
+      "path": "data/measured_labels_fold4.csv",
+      "present": true,
+      "sha256": "f65b1e8fdfb467d188061ac199267c001d6c8c2cd64173a4ee4411ce54412f26",
+      "bytes": 316034,
+      "committed": false
+    },
+    {
+      "path": "results/full_base_esm2/mutation_distribution.csv",
+      "present": true,
+      "sha256": "391835f3b25c4686861aaf931d34ea6cbf23d3b84f19da4a0cf8fdce768e4c3f",
+      "bytes": 927188,
+      "committed": true
+    }
+  ],
+  "tables": [
+    {
+      "path": "tables/concordance_summary.csv",
+      "rows": 16,
+      "columns": [
+        "population",
+        "independence",
+        "conditioning",
+        "scope",
+        "n_cells",
+        "concordance",
+        "ci_lo",
+        "ci_hi",
+        "null_concordance",
+        "z_vs_null"
+      ],
+      "sha256": "ad60ef98e01fbeadd092b2fc1a490cd4b44156a4179987677982cdcc9ed6a155"
+    },
+    {
+      "path": "tables/decile_reliability.csv",
+      "rows": 20,
+      "columns": [
+        "population",
+        "independence",
+        "property",
+        "decile",
+        "n",
+        "predicted_score_mean_rank_pct",
+        "measured_mean",
+        "measured_mean_ci_lo",
+        "measured_mean_ci_hi",
+        "measured_sd",
+        "within_decile_spearman",
+        "within_decile_spearman_ci_lo",
+        "within_decile_spearman_ci_hi",
+        "within_decile_spearman_p",
+        "null_measured_mean",
+        "null_measured_mean_ci_lo",
+        "null_measured_mean_ci_hi",
+        "null_within_decile_spearman",
+        "z_measured_mean_vs_null",
+        "global_spearman",
+        "n_null_replicates"
+      ],
+      "sha256": "7abf368f61f9c17f9dad7aae8c3b348d6b30343cf9a521966c5df53c2a46daca"
+    },
+    {
+      "path": "tables/experimental_distribution.csv",
+      "rows": 30,
+      "columns": [
+        "method",
+        "method_label",
+        "population",
+        "n_eval_candidates",
+        "n_runs",
+        "seeds",
+        "region",
+        "region_label",
+        "n_in_region",
+        "mass",
+        "mass_seed_sd",
+        "experimental_mean",
+        "experimental_mean_seed_sd",
+        "predicted_mean",
+        "probability_mass_on_population",
+        "independence"
+      ],
+      "sha256": "4636dc3cadbc3606a0bca2695c59e911fc08c0e874db09e8710510c56bddd144"
+    },
+    {
+      "path": "tables/mean_decomposition.csv",
+      "rows": 20,
+      "columns": [
+        "method",
+        "method_label",
+        "population",
+        "n_runs",
+        "region",
+        "region_label",
+        "reference_mass",
+        "reference_region_mean_value",
+        "delta_mass",
+        "delta_mass_seed_sd",
+        "contribution_raw",
+        "contribution_centred_between",
+        "contribution_within_region",
+        "contribution_centred_total",
+        "contribution_centred_total_seed_sd",
+        "total_mean_change",
+        "share_of_total",
+        "decomposition_convention",
+        "independence"
+      ],
+      "sha256": "83632deababbf5a91838d628d023181b0f90e0a5cf10707d93a5bb39d023d7d1"
+    },
+    {
+      "path": "tables/mean_transfer.csv",
+      "rows": 2,
+      "columns": [
+        "population",
+        "independence",
+        "n_runs",
+        "n_config_families",
+        "spearman",
+        "pearson",
+        "frac_both_improve",
+        "frac_predicted_up_measured_down",
+        "frac_both_worsen",
+        "frac_predicted_down_measured_up",
+        "frac_measured_improve",
+        "mean_delta_predicted",
+        "mean_delta_experimental",
+        "sd_delta_experimental",
+        "spearman_ci_lo_cluster",
+        "spearman_ci_hi_cluster",
+        "spearman_ci_lo_naive",
+        "spearman_ci_hi_naive",
+        "pearson_ci_lo_cluster",
+        "pearson_ci_hi_cluster",
+        "uncertainty_unit",
+        "measurement_uncertainty_covered"
+      ],
+      "sha256": "94a6885256449f4c83f282b2ae4b921c3749ed87130c6b9eceedc6fb36ac162d"
+    },
+    {
+      "path": "tables/mean_transfer_by_group.csv",
+      "rows": 20,
+      "columns": [
+        "population",
+        "independence",
+        "grouping",
+        "group",
+        "n_runs",
+        "n_config_families",
+        "spearman",
+        "pearson",
+        "frac_both_improve",
+        "frac_predicted_up_measured_down",
+        "frac_both_worsen",
+        "frac_predicted_down_measured_up",
+        "frac_measured_improve",
+        "mean_delta_predicted",
+        "mean_delta_experimental",
+        "sd_delta_experimental",
+        "spearman_ci_lo_cluster",
+        "spearman_ci_hi_cluster"
+      ],
+      "sha256": "d074e65e989a667760f700fa88e842b6143b52d79463032ebd7a21ef0a8feae4"
+    },
+    {
+      "path": "tables/pairwise_concordance.csv",
+      "rows": 80,
+      "columns": [
+        "population",
+        "independence",
+        "conditioning",
+        "group_i",
+        "group_j",
+        "group_i_label",
+        "group_j_label",
+        "separation",
+        "n_i",
+        "n_j",
+        "n_pairs",
+        "concordance",
+        "ci_lo",
+        "ci_hi",
+        "null_concordance",
+        "null_ci_lo",
+        "null_ci_hi",
+        "z_vs_null",
+        "global_spearman",
+        "n_bootstrap",
+        "n_null_replicates",
+        "uncertainty_unit"
+      ],
+      "sha256": "85762ce23007ba5fa0fe2e02f3eb422ae9d8dcde47bd6fa6aff4783af6da004a"
+    },
+    {
+      "path": "tables/region_contributions_all_runs.csv",
+      "rows": 5,
+      "columns": [
+        "region",
+        "region_label",
+        "n_runs",
+        "delta_mass_mean",
+        "delta_mass_sd",
+        "contribution_centred_mean",
+        "contribution_centred_sd",
+        "contribution_between_mean",
+        "contribution_within_mean",
+        "frac_runs_positive",
+        "share_of_mean_total",
+        "population",
+        "total_mean_change_mean",
+        "decomposition_convention"
+      ],
+      "sha256": "fe134b99dd7a03a07726efc3b7700514558d04b636f974f828825f29d011e31c"
+    },
+    {
+      "path": "tables/run_mean_changes.csv",
+      "rows": 644,
+      "columns": [
+        "run",
+        "population",
+        "independence",
+        "objective",
+        "algorithm",
+        "eta",
+        "seed",
+        "checkpoint_step",
+        "learning_rate",
+        "n_eval_candidates",
+        "probability_mass_on_population",
+        "predicted_mean",
+        "experimental_mean",
+        "delta_predicted_mean",
+        "delta_experimental_mean"
+      ],
+      "sha256": "7999b37a18f700f02fc03a932b062a065d0f72542e427db9f2051cb169ce95de"
+    },
+    {
+      "path": "tables/run_region_profile.csv",
+      "rows": 6480,
+      "columns": [
+        "run",
+        "population",
+        "conditioning",
+        "region",
+        "region_label",
+        "n_in_region",
+        "mass",
+        "reference_mass",
+        "delta_mass",
+        "region_mean_value",
+        "reference_region_mean_value",
+        "contribution_to_mean_change",
+        "contribution_between_region",
+        "contribution_within_region",
+        "objective",
+        "algorithm",
+        "eta",
+        "seed",
+        "checkpoint_step",
+        "learning_rate",
+        "reward_table"
+      ],
+      "sha256": "23a124d78d6ced3043cafcef142c1373fc9d80727d78de7d920073cac214d1a1"
+    },
+    {
+      "path": "tables/run_summary.csv",
+      "rows": 648,
+      "columns": [
+        "run",
+        "population",
+        "n_eval_candidates",
+        "probability_mass_on_population",
+        "experimental_mean",
+        "experimental_sd",
+        "predicted_mean",
+        "predicted_sd",
+        "independence",
+        "objective",
+        "algorithm",
+        "eta",
+        "seed",
+        "checkpoint_step",
+        "learning_rate",
+        "reward_table"
+      ],
+      "sha256": "c0e38f198f36cb280745bbed5002551b7fecc4f48aa07bea2a122193fe1375e6"
+    },
+    {
+      "path": "tables/saturation_test.csv",
+      "rows": 12,
+      "columns": [
+        "population",
+        "independence",
+        "test",
+        "detail",
+        "statistic",
+        "ci_lo",
+        "ci_hi",
+        "p_value",
+        "null_mean",
+        "null_ci_lo",
+        "null_ci_hi",
+        "z_vs_null",
+        "flat_within_sampling_variability",
+        "below_tail_neutral_null",
+        "n"
+      ],
+      "sha256": "fbab57d22cad8b01d0c0be07b224aa312409e5f701d88e7c42a8073188d560e0"
+    }
+  ],
+  "figures": [
+    {
+      "name": "F_A_experimental_distribution",
+      "source_tables": [
+        "experimental_distribution.csv",
+        "mean_decomposition.csv"
+      ],
+      "pdf": {
+        "path": "figures/F_A_experimental_distribution.pdf",
+        "sha256": "57ea169bf6e9e42111a983381d989a895d538ac4c131906b48d4871a565e98e7"
+      },
+      "png": {
+        "path": "figures/F_A_experimental_distribution.png",
+        "sha256": "5a9d2b051070abc9d52df2691b21489459a34a423cff64665c13528f203d6687"
+      },
+      "aggregate_source_csv": {
+        "path": "figures/F_A_experimental_distribution_source.csv",
+        "rows": 50,
+        "sha256": "4028e74eef233637efa99c04c62d328ec37d715efd45acf36c63d6bbbdaad609"
+      }
+    },
+    {
+      "name": "F_B_predictor_calibration",
+      "source_tables": [
+        "decile_reliability.csv",
+        "saturation_test.csv"
+      ],
+      "pdf": {
+        "path": "figures/F_B_predictor_calibration.pdf",
+        "sha256": "1f7e2f20c61b87466f7b891ab7bde7485efb026c7fd8172a9d1856fc33e6edbc"
+      },
+      "png": {
+        "path": "figures/F_B_predictor_calibration.png",
+        "sha256": "8f96b3d22bd1094d797adcb6cdb2a6d285e927290ba9bcc75f178c43303c7825"
+      },
+      "aggregate_source_csv": {
+        "path": "figures/F_B_predictor_calibration_source.csv",
+        "rows": 10,
+        "sha256": "72e05b208f5eabdc187d8628738c961f7f48e9ff195789f10abe034f031585dd"
+      }
+    },
+    {
+      "name": "F_C_concordance_heatmap",
+      "source_tables": [
+        "pairwise_concordance.csv"
+      ],
+      "pdf": {
+        "path": "figures/F_C_concordance_heatmap.pdf",
+        "sha256": "ce2c31a3e2bd6f4ae463f242c3865e407692b89ba8f7eb25b93dd3a8b3e279de"
+      },
+      "png": {
+        "path": "figures/F_C_concordance_heatmap.png",
+        "sha256": "a3e2fb3ff5fd6052d7f19ae8b40200c9fc238071e421295a75faf8889154412e"
+      },
+      "aggregate_source_csv": {
+        "path": "figures/F_C_concordance_heatmap_source.csv",
+        "rows": 40,
+        "sha256": "b525f4a90e4d04b70b7c31064f9207d8432d0e3983cb0d6696a7f0812d9f4c58"
+      }
+    },
+    {
+      "name": "F_D_mean_transfer",
+      "source_tables": [
+        "run_mean_changes.csv",
+        "mean_transfer.csv"
+      ],
+      "pdf": {
+        "path": "figures/F_D_mean_transfer.pdf",
+        "sha256": "9e11169a31f75467257e42119e34789fb12a21244b57fd0cbe46eba80c2c47f1"
+      },
+      "png": {
+        "path": "figures/F_D_mean_transfer.png",
+        "sha256": "25f78508e4f759dff0e1d0de3d560a241b1d31f313464f8cebdb69720ee36476"
+      },
+      "aggregate_source_csv": {
+        "path": "figures/F_D_mean_transfer_source.csv",
+        "rows": 322,
+        "sha256": "393499ba9ff023153d1b5478f38c7ac32c5e7f438baf1d563185f03110f95e8c"
+      }
+    }
+  ],
+  "scripts": [
+    {
+      "path": "scripts/common_f.py",
+      "sha256": "db98dcfa9f542721e6667a00e29e6fcb7f204f25c71108bf3a1380a8ef2f6ff2"
+    },
+    {
+      "path": "scripts/f0_run_profiles.py",
+      "sha256": "2072c896b7432f239f56a9a65aaff73e69c64bd05b5acc5d5cb2f5c450e5e971"
+    },
+    {
+      "path": "scripts/f1_distribution.py",
+      "sha256": "c082e8c7216659253199e2d1e3e5ee6aeb9e42b0997103b26704e469b62be6ef"
+    },
+    {
+      "path": "scripts/f2_reliability.py",
+      "sha256": "9a5288b1aaba7ed54798c59b25298b1776e96c9cb95368b682413e4d6bf42937"
+    },
+    {
+      "path": "scripts/f3_concordance.py",
+      "sha256": "ba34fc42f6fe0698da6216261792a95dc46f12f0911882627314d66c9796765b"
+    },
+    {
+      "path": "scripts/f4_transfer.py",
+      "sha256": "57bed47cc761419ac664bfd3c23fc437e96ed231f897fd6457f83266070c9e36"
+    },
+    {
+      "path": "scripts/figures_f.py",
+      "sha256": "25b9bf08c594eb737086f37c94f07fd792fb4825660e56062f7aa99fb7c37fdf"
+    },
+    {
+      "path": "scripts/provenance_f.py",
+      "sha256": "1dfadf9450af12214744583292c79688b03225e8073dc4f5d650b72a22afe9a1"
+    },
+    {
+      "path": "verify.py",
+      "sha256": "60c6982a472aa9bbc4c9ee2ba3d794db66de403268b69f6f8b18b72e0697b115"
+    }
+  ],
+  "limitations": [
+    "Class B and class D coincide: the only population independent of the reward predictor is the one Experiment D already reported on. Nothing here is a confirmatory test on untouched data.",
+    "One target (OXDA_RHOTO), one reward predictor, one fold. No cross-target generalisation is supported.",
+    "Measured labels are the same 1278 numbers for every run, so the across-run intervals do not cover measurement uncertainty, and the two sources cannot be combined from anything reported here.",
+    "Measurement coverage is 15-24% of the proposal mass on the held-out split: every experimental number is conditional on a draw landing in the measured set.",
+    "Quintile and decile boundaries are a choice. Finer partitions were not scanned, so 'the bottom two quintiles' is a description of this partition, not an estimated changepoint.",
+    "The Gaussian-copula null is a reference distribution, not a model of the data; it matches global Spearman and the measured margin only.",
+    "Every reward is a frozen predictor score. No biological improvement is claimed anywhere in this study."
+  ],
+  "claims_not_made": [
+    "That post-training improves enzyme activity in the laboratory.",
+    "That the decomposition is causal: it is an exact identity about where probability mass moved, not evidence about why it moved.",
+    "That a reward model is generally better at identifying failures than exceptional outcomes -- this is one predictor on one target.",
+    "That the saturation observed at the top of the predicted range is an intrinsic property of the predictor rather than of this particular fold and sample size.",
+    "That any objective or algorithm is superior; the by-group differences reported are descriptive and their intervals overlap."
+  ]
+}
