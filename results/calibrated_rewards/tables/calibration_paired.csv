@@ -1,0 +1,8 @@
+method,label,delta_mse_vs_original,delta_lo,delta_hi,improves,worsens,frac_variants_improved,population,independence
+original,Original reward,0.0,0.0,0.0,False,False,0.0,dev,"variants, out_of_sample, paired"
+linear,Linear calibration,1.1725173491699086e-19,-8.797850212236613e-19,1.1063134472017961e-18,False,False,0.46486592288119005,dev,"variants, out_of_sample, paired"
+binary,Binary reward,0.0007238469754543711,0.0005000818343754128,0.0009439775994957463,False,True,0.450773145429634,dev,"variants, out_of_sample, paired"
+binned,Binned calibration,-0.0003225436065232843,-0.00046981405531726784,-0.00019452342164943005,True,False,0.543746330005872,dev,"variants, out_of_sample, paired"
+isotonic,Isotonic calibration,-0.0003005706357061968,-0.0004253657492094728,-0.00018135984117823262,True,False,0.540223135642983,dev,"variants, out_of_sample, paired"
+lsc,LSC transformation (fitted),2.9750927344879348e-05,-7.034645668591694e-05,0.00010091470795207984,False,False,0.46643178704247407,dev,"variants, out_of_sample, paired"
+lsc_paper,LSC transformation (as published),0.00021971211804066746,0.00011560262917444317,0.0002974576273585774,False,True,0.40477588569191625,dev,"variants, out_of_sample, paired"

@@ -1,0 +1,8 @@
+method,label,n_rows,n_distinct_reward_levels,spearman_vs_original_score,rank_inversions_vs_original,table_sha256,gitignored,independence
+original,Original reward,6916,6915,1.0,0,6210e86ccb2b2cddc31d3e47147164383e631f72c8f09ab8149b13e74f3eb26e,True,one row per reward representation; all derived from the same DEV fit
+linear,Linear calibration,6916,6915,1.0,0,7ba537dfff1eabc79d3188742059f853c06cd28d83f2f394ceb7b26542dcb95c,True,one row per reward representation; all derived from the same DEV fit
+binary,Binary reward,6916,2,0.865992821570752,0,0682d60dfe342fae5e05d2a40019b36cded820f2d0c4a8ed1342133f331384e4,True,one row per reward representation; all derived from the same DEV fit
+binned,Binned calibration,6916,10,0.9949215113814005,0,227ac72ce6c686e732a6b5fe0c4e1649a53ad80a3de797d07d98fa5022c91f67,True,one row per reward representation; all derived from the same DEV fit
+isotonic,Isotonic calibration,6916,86,0.9970605723268913,0,3cd59e951ce56c4fea3bcc97134a25db2844761dc1c3828731ce593e1a67e217,True,one row per reward representation; all derived from the same DEV fit
+lsc,LSC transformation (fitted),6916,6915,1.0,0,61aa65f891f369efdc8e54a134afd83aaa9a6b6843a615b513b316c1862113c5,True,one row per reward representation; all derived from the same DEV fit
+lsc_paper,LSC transformation (as published),6916,6915,1.0,0,b50b58fa8af26626690b2a4bd2c2ca31f112166632a2ac709642687f56ab271f,True,one row per reward representation; all derived from the same DEV fit

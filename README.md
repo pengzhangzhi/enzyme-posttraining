@@ -610,6 +610,58 @@ Negative result: **20.5%** of runs improve the predicted mean and worsen the
 measured one. See `EXPERIMENT_F.md`; artifacts in
 `results/experimental_mean_analysis/`.
 
+> **Qualified by Experiment G.** Replicated on 5109 disjoint variants with
+> out-of-fold predictions, the coarse-versus-fine result above holds to three
+> decimals, but the *saturation* result does not: the top decile rises by
+> +0.044 (CI [+0.029, +0.058], z = -1.96 vs the same null), not the +0.007 and
+> z = -3.5 measured here on n = 128. Attenuation at the top is real but modest;
+> the flatness was partly small-sample noise. See `EXPERIMENT_G.md` §3.
+
+## Experiment G: post-training with calibrated rewards
+
+Does correcting the reward model's known limitations give post-training a
+better learning signal? **No — and the experiment can say so as a measured
+null rather than an unresolved one.**
+
+| Method | Experimental Mean |
+|---|---|
+| Uniform | 0.208 |
+| Pretrained | 0.229 |
+| Standard reward optimization | 0.248 ± 0.007 |
+| Calibrated reward (binned, pre-registered) | 0.248 ± 0.010 |
+
+Six reward representations were compared — original, linear, binary, binned,
+isotonic, and an LSC transform — plus the published LSC variant, at eight seeds
+each. None beat the raw reward.
+
+What makes the null interpretable is the `linear` arm. A positive affine
+rescaling of the reward is an **exact no-op** for `train.py`'s weights, so that
+arm's true effect is zero by construction. It moves the experimental mean by up
+to **0.020** across seeds — more than any difference between actual methods.
+The cause is pinned down: the `1e-8` epsilon in `objectives.py`'s
+`minmax_norm` leaves a `4e-6` residual in the weights, which 500 training steps
+amplify ~5000× into the endpoint. On fixed hardware the pipeline is otherwise
+bit-reproducible.
+
+Three other findings:
+
+- **Calibration does improve the predictor** (out-of-sample R² 0.232 → 0.254,
+  paired CI excluding zero) — it just doesn't improve post-training.
+- **It makes outcome estimates worse.** The two best calibration maps are the
+  two worst estimators of a post-trained model's measured mean. An exact
+  decomposition shows the raw score only looks better through error
+  cancellation.
+- **The 5-fold ensemble predictor is unusable for evaluation** — four of its
+  five members trained on the held-out labels (Spearman +0.81 vs +0.55
+  out-of-fold). No existing run uses it.
+
+Practical consequence for this repo: **three-seed arms differing by less than
+~0.03 cannot be distinguished**, which covers several objective comparisons in
+Experiments D and F. Findings that involve no training are unaffected.
+
+See `EXPERIMENT_G.md`; artifacts in `results/calibrated_rewards/`, protocol
+pre-registered in `results/calibrated_rewards/PROTOCOL.md`.
+
 ### Machine-readable results for papers and figures
 
 The tables in `REPORT.md` and `ABLATIONS.md` are hand-written prose. Do not

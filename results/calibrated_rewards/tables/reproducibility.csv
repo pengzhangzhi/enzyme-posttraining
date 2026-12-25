@@ -1,0 +1,13 @@
+execution,seed,hardware,reward_table,experimental_mean,mass_on_eval,population,independence
+frozen_H200,42,H200,identity,0.25127930081154526,0.2186982200302028,eval,repeated executions of one configuration
+frozen_H200,43,H200,identity,0.24044343344790087,0.19381124835656466,eval,repeated executions of one configuration
+frozen_H200,44,H200,identity,0.2528478921867676,0.21003006990840895,eval,repeated executions of one configuration
+rerun_a_A100,42,A100,identity,0.24399671265185638,0.20312966057342066,eval,repeated executions of one configuration
+rerun_a_A100,43,A100,identity,0.25799841901985254,0.18362128579735162,eval,repeated executions of one configuration
+rerun_a_A100,44,A100,identity,0.24948102260748295,0.20131325881005835,eval,repeated executions of one configuration
+rerun_b_A100,42,A100,identity,0.24399671265185638,0.20312966057342066,eval,repeated executions of one configuration
+rerun_b_A100,43,A100,identity,0.2579984190198773,0.18362128579733378,eval,repeated executions of one configuration
+rerun_b_A100,44,A100,identity,0.24948102260748295,0.20131325881005835,eval,repeated executions of one configuration
+rerun_c_A100,42,A100,identity,0.24399671265185638,0.20312966057342066,eval,repeated executions of one configuration
+rerun_c_A100,43,A100,identity,0.25799841901985254,0.18362128579735162,eval,repeated executions of one configuration
+rerun_c_A100,44,A100,identity,0.24948102260748295,0.20131325881005835,eval,repeated executions of one configuration

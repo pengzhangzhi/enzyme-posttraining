@@ -1,0 +1,19 @@
+a,b,seed,total_variation,population,independence
+rerun_a_A100,frozen_H200,42,0.4069174772661548,eval,paired executions
+rerun_a_A100,frozen_H200,43,0.4171017095701319,eval,paired executions
+rerun_a_A100,frozen_H200,44,0.4185821652824103,eval,paired executions
+rerun_b_A100,frozen_H200,42,0.4069174772661548,eval,paired executions
+rerun_b_A100,rerun_a_A100,42,0.0,eval,paired executions
+rerun_b_A100,frozen_H200,43,0.41710170957012055,eval,paired executions
+rerun_b_A100,rerun_a_A100,43,1.0325227799795062e-13,eval,paired executions
+rerun_b_A100,frozen_H200,44,0.4185821652824103,eval,paired executions
+rerun_b_A100,rerun_a_A100,44,0.0,eval,paired executions
+rerun_c_A100,frozen_H200,42,0.4069174772661548,eval,paired executions
+rerun_c_A100,rerun_a_A100,42,0.0,eval,paired executions
+rerun_c_A100,rerun_b_A100,42,0.0,eval,paired executions
+rerun_c_A100,frozen_H200,43,0.4171017095701319,eval,paired executions
+rerun_c_A100,rerun_a_A100,43,0.0,eval,paired executions
+rerun_c_A100,rerun_b_A100,43,1.0325227799795062e-13,eval,paired executions
+rerun_c_A100,frozen_H200,44,0.4185821652824103,eval,paired executions
+rerun_c_A100,rerun_a_A100,44,0.0,eval,paired executions
+rerun_c_A100,rerun_b_A100,44,0.0,eval,paired executions

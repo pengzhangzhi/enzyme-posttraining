@@ -1,0 +1,21 @@
+# Run `calib_lsc_seed48`
+
+- objective: **mean_activity** (eta=100.0, N=10, M=32, alpha=0.5)
+- generator: facebook/esm2_t12_35M_UR50D, full fine-tune, B=256, lr=1e-05, AdamW(wd=0.0), 500 steps, seed 48
+- reward: fold 0 of the MultiFit 2-head predictor, cached over the full 19L space
+- reward table sha256: `61aa65f891f369ef...`
+- code version: `2f6332d-dirty`, GPU: NVIDIA A100-SXM4-80GB
+
+| metric | pretrained ESM2 | after post-training | change |
+|---|---|---|---|
+| Mean activity (exact) | -9.65916 | -6.11596 | +3.543 |
+| Mean expression (exact) | -0.779331 | -0.340371 | +0.439 |
+| Expected best-of-10 activity (exact) | -0.84952 | -0.348015 | +0.5015 |
+| Expected hypervolume of 10 (MC) | 0.613926 | 0.632361 | +0.01843 |
+| Joint entropy (nats) | 8.11427 | 6.31677 | -1.797 |
+| Effective substitutions / position | 9.18079 | 1.52137 | -7.659 |
+| Expected unique mutations in 10 | 9.97672 | 9.89897 | -0.07774 |
+
+All "exact" metrics are computed by enumerating the full 19L mutation distribution, not by sampling.
+
+> These are **predictor** rewards, not measured biological fitness.  A higher training-predictor reward does not establish higher true fitness.

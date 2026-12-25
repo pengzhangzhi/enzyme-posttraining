@@ -1,0 +1,16 @@
+fold,split,n,role,split_file,split_file_sha256,independence
+0,train,4087,FIT,data/splits_fold0/fold_0_train.csv,d5bb141f62fb14856dac603ec6c64e988083849be641dc5dc1529543bac934d9,file-level provenance; not a statistical sample
+0,val,1022,FIT,data/splits_fold0/fold_0_val.csv,784875af4d1474d036959d83f6f865658299b6ecd8ace27f571b1c671b6b7250,file-level provenance; not a statistical sample
+0,test,1278,EVAL,data/splits_fold0/fold_0_test.csv,8af53ac84d84707a8251032a21c1f7cf56866f48962d5a69b828b1c26294825f,file-level provenance; not a statistical sample
+1,train,4087,FIT,data/splits_fold1/fold_1_train.csv,3e81989c403b4c6501862497ebc8a51437edb04ed6f655c53b8f4d848d034e71,file-level provenance; not a statistical sample
+1,val,1022,FIT,data/splits_fold1/fold_1_val.csv,d533cee4de73d7fc2979faf3295007daede603ffec7364c8f7d6bdf3c051ee73,file-level provenance; not a statistical sample
+1,test,1278,DEV,data/splits_fold1/fold_1_test.csv,cde0927c239bc1680889707a015cb809ed710979c8b543410fb231658da06f20,file-level provenance; not a statistical sample
+2,train,4088,FIT,data/splits_fold2/fold_2_train.csv,fab5111aab34eb400930b5bec5007a7fc79554c1c55b35892450a33ea4193f06,file-level provenance; not a statistical sample
+2,val,1022,FIT,data/splits_fold2/fold_2_val.csv,5405edfdf5849b8e3d9be6a83802388a84f77bb6af1a00fc3364372006b1ed9d,file-level provenance; not a statistical sample
+2,test,1277,DEV,data/splits_fold2/fold_2_test.csv,1c4889d419312b393de5a91bc900db421ce4d4ae7a67d3912e064d38c305e162,file-level provenance; not a statistical sample
+3,train,4088,FIT,data/splits_fold3/fold_3_train.csv,e9b1fa613c985fa9ada38b59a5ac6824a4e63ea0c695d34052ec08a69e475906,file-level provenance; not a statistical sample
+3,val,1022,FIT,data/splits_fold3/fold_3_val.csv,a1b1e1f7c1844b1fb66fc6ccd2de7fb15b7970565849db2cd4f9c841110ceda5,file-level provenance; not a statistical sample
+3,test,1277,DEV,data/splits_fold3/fold_3_test.csv,cfc8305d0c7e96a1fc007362a834d6bea3001db19b37534bb5ec1f9497cca0ec,file-level provenance; not a statistical sample
+4,train,4088,FIT,data/splits_fold4/fold_4_train.csv,514b14d2718a91ede108f54543f77740a3e187f4026497765e247b18a5297658,file-level provenance; not a statistical sample
+4,val,1022,FIT,data/splits_fold4/fold_4_val.csv,851a3cb47c94027829af78e40d5d51105c793f8e98801c79eca05e48f08835c1,file-level provenance; not a statistical sample
+4,test,1277,DEV,data/splits_fold4/fold_4_test.csv,8b24347e8221aa7e9cc0e5964f38015c2fd7a720cc2c9911595e1e685249c4c7,file-level provenance; not a statistical sample

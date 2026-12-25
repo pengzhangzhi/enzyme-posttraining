@@ -1,0 +1,57 @@
+method,label,seed,weight_mean_late,weight_max_late,frac_zero_reward_late,n_degenerate_steps,unique_sampled_late,independence
+original,Original reward,42,47.36506328582764,101.0,0.0,0,197.92,runs within arm
+original,Original reward,43,48.04751350402832,101.0,0.0,0,198.44,runs within arm
+original,Original reward,44,48.09102115631104,101.0,0.0,0,196.04,runs within arm
+original,Original reward,45,48.52444591522217,101.0,0.0,0,198.91,runs within arm
+original,Original reward,46,47.8868119430542,101.0,0.0,0,197.52,runs within arm
+original,Original reward,47,47.95157814025879,101.0,0.0,0,197.77,runs within arm
+original,Original reward,48,50.13620193481445,101.0,0.0,0,197.16,runs within arm
+original,Original reward,49,48.16237525939941,101.0,0.0,0,196.22,runs within arm
+linear,Linear calibration,42,47.75866668701172,101.0,0.0,0,198.54,runs within arm
+linear,Linear calibration,43,47.65947360992432,101.0,0.0,0,197.92,runs within arm
+linear,Linear calibration,44,47.638662338256836,101.0,0.0,0,199.13,runs within arm
+linear,Linear calibration,45,47.026046943664554,101.0,0.0,0,197.6,runs within arm
+linear,Linear calibration,46,48.29893577575684,101.0,0.0,0,198.66,runs within arm
+linear,Linear calibration,47,48.06248947143555,101.0,0.0,0,194.64,runs within arm
+linear,Linear calibration,48,51.68416408538818,101.0,0.0,0,197.76,runs within arm
+linear,Linear calibration,49,48.81006576538086,101.0,0.0,0,195.68,runs within arm
+binary,Binary reward,42,89.41015625,101.0,0.1158984375,0,199.18,runs within arm
+binary,Binary reward,43,90.7734375,101.0,0.102265625,0,200.51,runs within arm
+binary,Binary reward,44,91.3984375,101.0,0.096015625,0,198.43,runs within arm
+binary,Binary reward,45,90.86328125,101.0,0.1013671875,0,196.77,runs within arm
+binary,Binary reward,46,89.578125,101.0,0.11421875,0,198.56,runs within arm
+binary,Binary reward,47,91.265625,101.0,0.09734375,0,199.28,runs within arm
+binary,Binary reward,48,90.74609375,101.0,0.1025390625,0,198.62,runs within arm
+binary,Binary reward,49,91.10546875,101.0,0.0989453125,0,197.98,runs within arm
+binned,Binned calibration,42,68.8968879699707,101.0,0.00328125,0,193.96,runs within arm
+binned,Binned calibration,43,69.71207576751709,101.0,0.0045703125,0,193.4,runs within arm
+binned,Binned calibration,44,69.25696811676025,101.0,0.00515625,0,193.91,runs within arm
+binned,Binned calibration,45,69.06389724731446,101.0,0.004375,0,193.22,runs within arm
+binned,Binned calibration,46,68.90044181823731,101.0,0.00296875,0,192.77,runs within arm
+binned,Binned calibration,47,68.780288772583,101.0,0.002265625,0,191.93,runs within arm
+binned,Binned calibration,48,69.65985343933106,101.0,0.00453125,0,193.6,runs within arm
+binned,Binned calibration,49,68.98285720825196,101.0,0.0045703125,0,193.76,runs within arm
+isotonic,Isotonic calibration,42,52.02764114379883,101.0,0.0,0,193.36,runs within arm
+isotonic,Isotonic calibration,43,52.13896968841553,101.0,0.0,0,192.66,runs within arm
+isotonic,Isotonic calibration,44,52.327518730163575,101.0,3.90625e-05,0,193.87,runs within arm
+isotonic,Isotonic calibration,45,52.184510498046876,101.0,0.0,0,193.84,runs within arm
+isotonic,Isotonic calibration,46,51.27138172149658,101.0,0.0,0,193.74,runs within arm
+isotonic,Isotonic calibration,47,51.92395076751709,101.0,0.0,0,194.59,runs within arm
+isotonic,Isotonic calibration,48,52.64874603271485,101.0,0.0,0,192.9,runs within arm
+isotonic,Isotonic calibration,49,52.02894031524658,101.0,0.0,0,194.51,runs within arm
+lsc,LSC transformation (fitted),42,73.82613162994384,101.0,0.0,0,196.29,runs within arm
+lsc,LSC transformation (fitted),43,73.68753311157226,101.0,0.0,0,200.23,runs within arm
+lsc,LSC transformation (fitted),44,74.65882804870606,101.0,0.0,0,200.2,runs within arm
+lsc,LSC transformation (fitted),45,73.96975982666015,101.0,0.0,0,197.26,runs within arm
+lsc,LSC transformation (fitted),46,73.78328239440918,101.0,0.0,0,198.62,runs within arm
+lsc,LSC transformation (fitted),47,73.2747269821167,101.0,0.0,0,196.73,runs within arm
+lsc,LSC transformation (fitted),48,74.42700225830077,101.0,0.0,0,197.33,runs within arm
+lsc,LSC transformation (fitted),49,74.66378135681153,101.0,0.0,0,196.82,runs within arm
+lsc_paper,LSC transformation (as published),42,65.52278060913086,101.0,0.0,0,200.51,runs within arm
+lsc_paper,LSC transformation (as published),43,65.94966064453125,101.0,0.0,0,201.99,runs within arm
+lsc_paper,LSC transformation (as published),44,65.25099170684814,101.0,0.0,0,199.5,runs within arm
+lsc_paper,LSC transformation (as published),45,65.66736698150635,101.0,0.0,0,198.16,runs within arm
+lsc_paper,LSC transformation (as published),46,65.6334327697754,101.0,0.0,0,199.73,runs within arm
+lsc_paper,LSC transformation (as published),47,66.63490943908691,101.0,0.0,0,200.07,runs within arm
+lsc_paper,LSC transformation (as published),48,67.87031326293945,101.0,0.0,0,197.62,runs within arm
+lsc_paper,LSC transformation (as published),49,66.26106071472168,101.0,0.0,0,196.64,runs within arm

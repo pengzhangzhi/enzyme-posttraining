@@ -1,0 +1,27 @@
+{
+  "selected_method": "binned",
+  "selection_metric": "5-fold cross-validated affine_optimal_mse on DEV",
+  "selection_rule": "PROTOCOL.md section 5, fixed before any EVAL number existed",
+  "candidates_considered": [
+    "binary",
+    "binned",
+    "isotonic",
+    "lsc"
+  ],
+  "excluded_post_hoc_arms": [
+    "lsc_paper"
+  ],
+  "mse_oos": {
+    "original": 0.011694135327537967,
+    "linear": 0.011694135327537967,
+    "binary": 0.012417982302992339,
+    "binned": 0.011371591721014684,
+    "isotonic": 0.011393564691831769,
+    "lsc": 0.011723886254882847,
+    "lsc_paper": 0.011913847445578635
+  },
+  "reference_original_mse_oos": 0.011694135327537967,
+  "beats_original": true,
+  "n_dev": 5109,
+  "note": "`original` and `linear` are excluded as the reference and its null control; their MSE is identical by the affine invariance of the training weights."
+}

@@ -1,0 +1,86 @@
+method,label,quintile,mass,mass_minus_pretrained,population,independence
+uniform,Uniform,1,0.20031298904538347,0.04268985590561819,eval,exploratory
+uniform,Uniform,2,0.19953051643192488,0.04482252152746713,eval,exploratory
+uniform,Uniform,3,0.20031298904538347,0.0008735252058669762,eval,exploratory
+uniform,Uniform,4,0.19953051643192488,-0.026989160201290052,eval,exploratory
+uniform,Uniform,5,0.20031298904538347,-0.06139674243766219,eval,exploratory
+pretrained,Pretrained,1,0.15762313313976528,0.0,eval,exploratory
+pretrained,Pretrained,2,0.15470799490445775,0.0,eval,exploratory
+pretrained,Pretrained,3,0.1994394638395165,0.0,eval,exploratory
+pretrained,Pretrained,4,0.22651967663321493,0.0,eval,exploratory
+pretrained,Pretrained,5,0.26170973148304566,0.0,eval,exploratory
+standard,Standard reward optimization,1,0.06922560176247544,-0.08839753137728984,eval,exploratory
+standard,Standard reward optimization,2,0.11802777803864918,-0.036680216865808565,eval,exploratory
+standard,Standard reward optimization,3,0.24547858434363704,0.04603912050412054,eval,exploratory
+standard,Standard reward optimization,4,0.26090895347459236,0.034389276841377436,eval,exploratory
+standard,Standard reward optimization,5,0.30635908238064596,0.044649350897600304,eval,exploratory
+original,Original reward,1,0.07729626628187194,-0.08032686685789334,eval,exploratory
+original,Original reward,2,0.1295127034438727,-0.02519529146058505,eval,exploratory
+original,Original reward,3,0.21542774001631004,0.015988276176793548,eval,exploratory
+original,Original reward,4,0.2889199520275988,0.062400275394383864,eval,exploratory
+original,Original reward,5,0.2888433382303464,0.027133606747300754,eval,exploratory
+linear,Linear calibration,1,0.08918404342285258,-0.0684390897169127,eval,exploratory
+linear,Linear calibration,2,0.1178971833989255,-0.03681081150553224,eval,exploratory
+linear,Linear calibration,3,0.21273928169586828,0.013299817856351787,eval,exploratory
+linear,Linear calibration,4,0.2759948514404381,0.04947517480722319,eval,exploratory
+linear,Linear calibration,5,0.30418464004191553,0.04247490855886987,eval,exploratory
+binary,Binary reward,1,0.10814457501822294,-0.04947855812154234,eval,exploratory
+binary,Binary reward,2,0.1264788081026746,-0.028229186801783157,eval,exploratory
+binary,Binary reward,3,0.21340530481744366,0.013965840977927163,eval,exploratory
+binary,Binary reward,4,0.25944859757050087,0.032928920937285944,eval,exploratory
+binary,Binary reward,5,0.29252271449115796,0.030812983008112305,eval,exploratory
+binned,Binned calibration,1,0.07180995726558463,-0.08581317587418065,eval,exploratory
+binned,Binned calibration,2,0.1207051785022617,-0.034002816402196046,eval,exploratory
+binned,Binned calibration,3,0.22214243956778967,0.022702975728273178,eval,exploratory
+binned,Binned calibration,4,0.2833516639626815,0.05683198732946659,eval,exploratory
+binned,Binned calibration,5,0.30199076070168246,0.0402810292186368,eval,exploratory
+isotonic,Isotonic calibration,1,0.07977013628133203,-0.07785299685843325,eval,exploratory
+isotonic,Isotonic calibration,2,0.12798258327182027,-0.026725411632637475,eval,exploratory
+isotonic,Isotonic calibration,3,0.2290550997000551,0.029615635860538614,eval,exploratory
+isotonic,Isotonic calibration,4,0.29279895130820155,0.06627927467498662,eval,exploratory
+isotonic,Isotonic calibration,5,0.27039322943859107,0.008683497955545405,eval,exploratory
+lsc,LSC transformation (fitted),1,0.077264652231635,-0.08035848090813028,eval,exploratory
+lsc,LSC transformation (fitted),2,0.12934545725226992,-0.025362537652187822,eval,exploratory
+lsc,LSC transformation (fitted),3,0.20442064467671153,0.004981180837195037,eval,exploratory
+lsc,LSC transformation (fitted),4,0.3006243283338663,0.07410465170065139,eval,exploratory
+lsc,LSC transformation (fitted),5,0.2883449175055173,0.026635186022471613,eval,exploratory
+lsc_paper,LSC transformation (as published),1,0.07937563499291175,-0.07824749814685353,eval,exploratory
+lsc_paper,LSC transformation (as published),2,0.11966841214195258,-0.03503958276250517,eval,exploratory
+lsc_paper,LSC transformation (as published),3,0.21525234846488647,0.015812884625369977,eval,exploratory
+lsc_paper,LSC transformation (as published),4,0.2770703120573111,0.05055063542409616,eval,exploratory
+lsc_paper,LSC transformation (as published),5,0.3086332923429381,0.046923560859892466,eval,exploratory
+original,Original reward,1,0.07981371161253863,-0.07780942152722665,eval,exploratory
+original,Original reward,2,0.1089271169588164,-0.04578087794564134,eval,exploratory
+original,Original reward,3,0.23904085747877932,0.03960139363926282,eval,exploratory
+original,Original reward,4,0.27920982093290686,0.05269014429969193,eval,exploratory
+original,Original reward,5,0.2930084930169588,0.031298761533913144,eval,exploratory
+linear,Linear calibration,1,0.10103987953983155,-0.05658325359993373,eval,exploratory
+linear,Linear calibration,2,0.11318492448546165,-0.0415230704189961,eval,exploratory
+linear,Linear calibration,3,0.20821789007731528,0.008778426237798787,eval,exploratory
+linear,Linear calibration,4,0.2753734172872286,0.048853740654013655,eval,exploratory
+linear,Linear calibration,5,0.3021838886101629,0.040474157127117216,eval,exploratory
+binary,Binary reward,1,0.1285275857690438,-0.02909554737072148,eval,exploratory
+binary,Binary reward,2,0.12826373418851436,-0.026444260715943385,eval,exploratory
+binary,Binary reward,3,0.19622543294987307,-0.003214030889643421,eval,exploratory
+binary,Binary reward,4,0.24324133065016498,0.016721654016950055,eval,exploratory
+binary,Binary reward,5,0.30374191644240384,0.042032184959358176,eval,exploratory
+binned,Binned calibration,1,0.08731571703477893,-0.07030741610498635,eval,exploratory
+binned,Binned calibration,2,0.10266613099897537,-0.05204186390548238,eval,exploratory
+binned,Binned calibration,3,0.1958181228181993,-0.003621341021317198,eval,exploratory
+binned,Binned calibration,4,0.30066837401200747,0.07414869737879254,eval,exploratory
+binned,Binned calibration,5,0.3135316551360389,0.05182192365299326,eval,exploratory
+isotonic,Isotonic calibration,1,0.0868459643490795,-0.07077716879068578,eval,exploratory
+isotonic,Isotonic calibration,2,0.12215018492411552,-0.03255780998034223,eval,exploratory
+isotonic,Isotonic calibration,3,0.23118330931818387,0.031743845478667376,eval,exploratory
+isotonic,Isotonic calibration,4,0.2942905700592988,0.06777089342608389,eval,exploratory
+isotonic,Isotonic calibration,5,0.2655299713493224,0.00382023986627672,eval,exploratory
+lsc,LSC transformation (fitted),1,0.08216328601068056,-0.07545984712908473,eval,exploratory
+lsc,LSC transformation (fitted),2,0.11994253942043737,-0.03476545548402038,eval,exploratory
+lsc,LSC transformation (fitted),3,0.20611008762292582,0.006670623783409324,eval,exploratory
+lsc,LSC transformation (fitted),4,0.28025889127076153,0.053739214637546606,eval,exploratory
+lsc,LSC transformation (fitted),5,0.3115251956751948,0.04981546419214916,eval,exploratory
+lsc_paper,LSC transformation (as published),1,0.09123673044779125,-0.06638640269197403,eval,exploratory
+lsc_paper,LSC transformation (as published),2,0.11051382440254069,-0.044194170501917054,eval,exploratory
+lsc_paper,LSC transformation (as published),3,0.21316132434512233,0.013721860505605837,eval,exploratory
+lsc_paper,LSC transformation (as published),4,0.2616541553610399,0.03513447872782499,eval,exploratory
+lsc_paper,LSC transformation (as published),5,0.3234339654435058,0.06172423396046012,eval,exploratory

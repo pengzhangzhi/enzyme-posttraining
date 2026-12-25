@@ -1,0 +1,2 @@
+bit_reproducible_same_hardware,max_tv_same_hardware,mean_tv_cross_hardware,max_abs_mean_diff_cross_hardware,n_affine_null_seeds,affine_null_sd,affine_null_max_abs,affine_null_mean_tv,mdd_3_runs,mdd_8_runs,mdd_20_runs,reference_gain_standard_vs_pretrained,population,independence
+True,1.0325227799795062e-13,0.4142004507062323,0.017554985571951676,8,0.012776387269486789,0.020099216131204384,0.35335233963544094,0.029209254262004568,0.017886942177281505,0.011312695531188171,0.0196,eval,paired exact-null control; exploratory

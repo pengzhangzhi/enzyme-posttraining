@@ -1,0 +1,304 @@
+{
+  "experiment": "G -- post-training with calibrated rewards",
+  "created_utc": "2026-12-25T03:56:35.118804+00:00",
+  "git": {
+    "commit": "2f6332dbad95ab9b399585140f7180f54dfda526",
+    "remote": "git@github.com:pengzhangzhi/enzyme-posttraining.git",
+    "dirty": true
+  },
+  "protocol": "results/calibrated_rewards/PROTOCOL.md (pre-registered)",
+  "target": "OXDA_RHOTO, 19L = 6916 single mutants, 6387 measured",
+  "environment": {
+    "python": "3.11.18",
+    "numpy": "2.4.6",
+    "pandas": "3.1.2",
+    "platform": "Linux-5.14.0-687.66.1.el9_8.x86_64-x86_64-with-glibc2.34"
+  },
+  "inputs": {
+    "data/predictions_fold0.csv": {
+      "sha256": "c84565a056fcfc3ba2f36d0e4ac59d3a7bc314acd3c0464dfd6830c6b41ff963",
+      "bytes": 3154456
+    },
+    "data/predictions_fold0.meta.json": {
+      "sha256": "374fb620676542fdd6f85646dac288c2b0f54ac269a6903e48f2d22284b4b727",
+      "bytes": 3402
+    },
+    "data/predictions_ensemble.csv": {
+      "sha256": "bfab6367a635a3af6731901acd661c66f60dec307c66ce7566e1079435644674",
+      "bytes": 4779566
+    },
+    "data/wild_type.fasta": {
+      "sha256": "db0b81feb5920a33f6a8885e5c20ee33d841cfd8c5b56cb37f418f1af924b679",
+      "bytes": 582
+    },
+    "data/measured_labels_fold0.csv": {
+      "sha256": "274cce2402803985dea82a8712329b2086bd58bc601f8614105d115ebc466104",
+      "bytes": 316033
+    },
+    "data/measured_labels_fold1.csv": {
+      "sha256": "9d35b98387466e01629fe1f86be7647572e1a36cbad265ce3eea917543a15163",
+      "bytes": 316033
+    },
+    "data/measured_labels_fold2.csv": {
+      "sha256": "517831e0c91ed71c28783f290e775e402ed9c9f4ff341218d23e9ed2696a8d75",
+      "bytes": 316034
+    },
+    "data/measured_labels_fold3.csv": {
+      "sha256": "0ee82ffe03c6e027a56f9d3ef096961b4caa23aa0c1fa3ab8c871e10b800ad46",
+      "bytes": 316034
+    },
+    "data/measured_labels_fold4.csv": {
+      "sha256": "f65b1e8fdfb467d188061ac199267c001d6c8c2cd64173a4ee4411ce54412f26",
+      "bytes": 316034
+    },
+    "data/splits_fold0/fold_0_train.csv": {
+      "sha256": "d5bb141f62fb14856dac603ec6c64e988083849be641dc5dc1529543bac934d9"
+    },
+    "data/splits_fold0/fold_0_val.csv": {
+      "sha256": "784875af4d1474d036959d83f6f865658299b6ecd8ace27f571b1c671b6b7250"
+    },
+    "data/splits_fold0/fold_0_test.csv": {
+      "sha256": "8af53ac84d84707a8251032a21c1f7cf56866f48962d5a69b828b1c26294825f"
+    },
+    "data/splits_fold1/fold_1_train.csv": {
+      "sha256": "3e81989c403b4c6501862497ebc8a51437edb04ed6f655c53b8f4d848d034e71"
+    },
+    "data/splits_fold1/fold_1_val.csv": {
+      "sha256": "d533cee4de73d7fc2979faf3295007daede603ffec7364c8f7d6bdf3c051ee73"
+    },
+    "data/splits_fold1/fold_1_test.csv": {
+      "sha256": "cde0927c239bc1680889707a015cb809ed710979c8b543410fb231658da06f20"
+    },
+    "data/splits_fold2/fold_2_train.csv": {
+      "sha256": "fab5111aab34eb400930b5bec5007a7fc79554c1c55b35892450a33ea4193f06"
+    },
+    "data/splits_fold2/fold_2_val.csv": {
+      "sha256": "5405edfdf5849b8e3d9be6a83802388a84f77bb6af1a00fc3364372006b1ed9d"
+    },
+    "data/splits_fold2/fold_2_test.csv": {
+      "sha256": "1c4889d419312b393de5a91bc900db421ce4d4ae7a67d3912e064d38c305e162"
+    },
+    "data/splits_fold3/fold_3_train.csv": {
+      "sha256": "e9b1fa613c985fa9ada38b59a5ac6824a4e63ea0c695d34052ec08a69e475906"
+    },
+    "data/splits_fold3/fold_3_val.csv": {
+      "sha256": "a1b1e1f7c1844b1fb66fc6ccd2de7fb15b7970565849db2cd4f9c841110ceda5"
+    },
+    "data/splits_fold3/fold_3_test.csv": {
+      "sha256": "cfc8305d0c7e96a1fc007362a834d6bea3001db19b37534bb5ec1f9497cca0ec"
+    },
+    "data/splits_fold4/fold_4_train.csv": {
+      "sha256": "514b14d2718a91ede108f54543f77740a3e187f4026497765e247b18a5297658"
+    },
+    "data/splits_fold4/fold_4_val.csv": {
+      "sha256": "851a3cb47c94027829af78e40d5d51105c793f8e98801c79eca05e48f08835c1"
+    },
+    "data/splits_fold4/fold_4_test.csv": {
+      "sha256": "8b24347e8221aa7e9cc0e5964f38015c2fd7a720cc2c9911595e1e685249c4c7"
+    }
+  },
+  "data_roles": {
+    "FIT": "each predictor fold's own train+val; never used here",
+    "DEV": {
+      "definition": "union of the fold-1..4 test sets",
+      "n": 5109,
+      "predictions": "out-of-fold: each variant scored by the fold that held it out",
+      "used_for": [
+        "reward-model characterisation (G1)",
+        "calibration fitting and method selection (G2)",
+        "the affine rescaling that makes a representation an estimator (G4)"
+      ]
+    },
+    "EVAL": {
+      "definition": "the fold-0 test set",
+      "n": 1278,
+      "predictions": "the fold-0 predictor, out-of-sample there",
+      "used_for": [
+        "the single evaluation pass (G5)"
+      ],
+      "status": "EXPLORATORY -- inspected by Experiments D, E and F"
+    },
+    "disjointness": "DEV and EVAL are disjoint by construction; the five KFold test sets partition the 6387 measured variants"
+  },
+  "design": {
+    "affine_invariance": "train.py weights are 1 + eta * minmax_norm(g); minmax_norm is invariant to r -> a*r + b for a > 0, so `original` and `linear` are the same post-training method and calibration quality is scored modulo positive affine maps",
+    "score_scale": "predicted activity standardised within its own fold's 6916-row candidate table, a positive affine map",
+    "primary_calibration_metric": "5-fold cross-validated affine-optimal MSE on DEV",
+    "selection_rule": "PROTOCOL.md section 5, fixed before any EVAL number existed",
+    "selected_method": "binned",
+    "post_hoc_arms": [
+      "lsc_paper"
+    ],
+    "uncertainty": {
+      "variant-level": "nonparametric bootstrap over variants; paired bootstrap for between-method MSE differences",
+      "run-level": "cluster bootstrap over configuration families (every config field but the seed)",
+      "arm-level": "exact permutation over 3 vs 3 seeds (20 arrangements), so p < 0.1 is unreachable by construction"
+    },
+    "null_reference": "Gaussian copula matched to the observed Spearman and rank-mapped onto the empirical measured margin; identical to Experiment F",
+    "measured_scale": {
+      "activity_measured_min": -0.22454578775723,
+      "activity_measured_max": 0.444889371424248,
+      "expression_measured_min": -0.493337241603385,
+      "expression_measured_max": 0.432759323197628,
+      "n": 6387,
+      "source": "ProteinGym, Vanella et al. 2023 (published DMS)"
+    }
+  },
+  "reward_tables": {
+    "location": "data/predictions_calibrated_<method>.csv",
+    "tracked_by_git": false,
+    "reason": "transformed proprietary predictor output",
+    "rebuild": "results/calibrated_rewards/scripts/g3_build_reward_tables.py",
+    "methods": [
+      "original",
+      "linear",
+      "binary",
+      "binned",
+      "isotonic",
+      "lsc",
+      "lsc_paper"
+    ]
+  },
+  "runs": {
+    "new": [
+      "calib_binary_seed42",
+      "calib_binary_seed43",
+      "calib_binary_seed44",
+      "calib_binary_seed45",
+      "calib_binary_seed46",
+      "calib_binary_seed47",
+      "calib_binary_seed48",
+      "calib_binary_seed49",
+      "calib_binned_seed42",
+      "calib_binned_seed43",
+      "calib_binned_seed44",
+      "calib_binned_seed45",
+      "calib_binned_seed46",
+      "calib_binned_seed47",
+      "calib_binned_seed48",
+      "calib_binned_seed49",
+      "calib_isotonic_seed42",
+      "calib_isotonic_seed43",
+      "calib_isotonic_seed44",
+      "calib_isotonic_seed45",
+      "calib_isotonic_seed46",
+      "calib_isotonic_seed47",
+      "calib_isotonic_seed48",
+      "calib_isotonic_seed49",
+      "calib_linear_seed42",
+      "calib_linear_seed43",
+      "calib_linear_seed44",
+      "calib_linear_seed45",
+      "calib_linear_seed46",
+      "calib_linear_seed47",
+      "calib_linear_seed48",
+      "calib_linear_seed49",
+      "calib_lsc_paper_seed42",
+      "calib_lsc_paper_seed43",
+      "calib_lsc_paper_seed44",
+      "calib_lsc_paper_seed45",
+      "calib_lsc_paper_seed46",
+      "calib_lsc_paper_seed47",
+      "calib_lsc_paper_seed48",
+      "calib_lsc_paper_seed49",
+      "calib_lsc_seed42",
+      "calib_lsc_seed43",
+      "calib_lsc_seed44",
+      "calib_lsc_seed45",
+      "calib_lsc_seed46",
+      "calib_lsc_seed47",
+      "calib_lsc_seed48",
+      "calib_lsc_seed49",
+      "calib_original_seed42",
+      "calib_original_seed43",
+      "calib_original_seed44",
+      "calib_original_seed45",
+      "calib_original_seed46",
+      "calib_original_seed47",
+      "calib_original_seed48",
+      "calib_original_seed49"
+    ],
+    "n_new": 56,
+    "reused_standard_arm": [
+      "meanact_eta100",
+      "meanact_eta100_seed43",
+      "meanact_eta100_seed44"
+    ],
+    "reused_pretrained": "full_base_esm2",
+    "frozen_runs_for_the_retrospective": 322,
+    "matched_on": [
+      "objective",
+      "eta",
+      "num_steps",
+      "batch_size",
+      "learning_rate",
+      "model_name",
+      "temperature",
+      "weighting",
+      "seeds"
+    ],
+    "differs_only_in": "predictions_csv"
+  },
+  "scripts": [
+    "common_g.py",
+    "figures_g.py",
+    "g0_protocol_audit.py",
+    "g1_characterize.py",
+    "g2_calibration_compare.py",
+    "g3_build_reward_tables.py",
+    "g4_retrospective.py",
+    "g5_evaluate_runs.py",
+    "g6_reproducibility.py",
+    "provenance_g.py",
+    "verify.py"
+  ],
+  "tables": [
+    "affine_null.csv",
+    "appendix_results.csv",
+    "arm_comparison.csv",
+    "arm_quintiles.csv",
+    "bias_decomposition.csv",
+    "calibration_comparison.csv",
+    "calibration_curve.csv",
+    "calibration_paired.csv",
+    "calibration_transfer.csv",
+    "dev_ranking.csv",
+    "dev_reliability.csv",
+    "dev_saturation.csv",
+    "estimator_quality.csv",
+    "leakage_audit.csv",
+    "primary_results.csv",
+    "proposal_distances.csv",
+    "reproducibility.csv",
+    "reward_tables.csv",
+    "run_estimates.csv",
+    "split_provenance.csv",
+    "training_dynamics.csv",
+    "variance_components.csv",
+    "within_bin_selection.csv"
+  ],
+  "figures": [
+    "G_A_calibration",
+    "G_B_replication",
+    "G_C_estimator",
+    "G_D_post_training"
+  ],
+  "limitations": [
+    "EVAL is the fold-0 test set, already inspected in Experiments D, E and F, so every EVAL number is exploratory, not confirmatory. No untouched measured population exists for a fold-0-reward generator.",
+    "The calibration map is fit on folds 1-4 and applied to fold-0 scores. It is correct only where the fold-0 predictor is itself out-of-sample -- 1278 of 6916 candidates. On the other 5638 the fold-0 score is optimistic and so is its calibrated value.",
+    "The endpoint has a measured noise floor of sd 0.0128 (max 0.0201) per arm, established by an analytically exact no-op: `linear` is a positive affine rescaling of `original`, which train.py's weights are invariant to. No difference below that floor is interpretable, and at 8 runs per arm the minimum detectable difference is 0.0179 against a total post-training effect of 0.0196. Resolving a 10% method effect would need roughly 100 runs per arm.",
+    "The floor is chaos, not nondeterminism: on fixed hardware the pipeline is bit-reproducible (max TV 1.0e-13 across identical reruns). The 1e-8 epsilon in objectives.py's minmax_norm does not scale with the reward, leaving a 4.0e-06 residual in the training weights that 500 steps amplify ~5000x into the endpoint. Changing GPU model (H200 vs A100) perturbs the trajectory comparably, which is why the frozen Experiment D-F runs do not reproduce exactly on the A100s used here.",
+    "By extension, three-seed comparisons anywhere in this repository cannot resolve differences below roughly 0.03. This bears on several objective comparisons in Experiments D and F. It does not bear on findings that involve no training.",
+    "eta = 100 was inherited from the existing arms, not tuned for a calibrated reward, whose spacing eta multiplies differently.",
+    "Wang et al.'s LSC derivation assumes an exponential-tilt objective, pi* proportional to pi_0 exp(u/gamma). This repository's affine weighting with in-batch min-max normalisation discards the absolute reward scale that derivation depends on, so only the *shape* of LSC transfers, not the method.",
+    "Every reward is a frozen predictor score. The measured labels are published ProteinGym (Vanella et al. 2023) DMS values, not new measurements, and nothing here was validated in a laboratory.",
+    "The retrospective estimator comparison uses one target, one predictor family and one proposal shape; the bias cancellation that favours the coarse maps is specific to how concentrated these proposals are."
+  ],
+  "claims_not_made": [
+    "No claim that any method improves a biological property.",
+    "No claim that calibrated rewards beat the standard reward at this sample size; the seed spread exceeds the between-arm differences.",
+    "No claim that the DEV-fitted conditional mean is the correct reward for the affine weighting rule -- that rule is not an expected-value maximiser.",
+    "No causal claim that saturation explains the estimation bias; the decomposition is descriptive and both are measured on the same runs.",
+    "No confirmatory inference: classes B (reward-independent) and D (previously inspected) coincide on EVAL, as in Experiment F."
+  ]
+}
