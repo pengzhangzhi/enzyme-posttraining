@@ -19,6 +19,7 @@ __all__ = [
     "flatten",
     "expected_reward",
     "exact_expected_max",
+    "exact_expected_min",
     "reward_quantile",
     "discovery_probability",
     "expected_hypervolume_mc",
@@ -76,6 +77,13 @@ def exact_expected_max(
     cdf = cdf / cdf[-1]                      # guard against 1e-16 drift
     cdf_prev = torch.cat([cdf.new_zeros(1), cdf[:-1]])
     return float((r * (cdf.pow(N) - cdf_prev.pow(N))).sum())
+
+
+def exact_expected_min(
+    probs: torch.Tensor, values: torch.Tensor, N: int
+) -> float:
+    """Exact expected minimum of N independent draws from an enumerated law."""
+    return -exact_expected_max(probs, -values, N)
 
 
 def reward_quantile(probs: torch.Tensor, values: torch.Tensor, q: float) -> float:

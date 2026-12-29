@@ -1,18 +1,47 @@
 {
-  "scope": "Frozen Phase 4 baseline evaluation",
-  "source_commit": "48686f45f75ae10a3cf4bfec1c19c4a3df00cd8e",
-  "mc_seed": 814,
+  "source_commit": "48686f4",
+  "implementation_commit": "9e7e76998e21d460b454045f0762df4ca54ba6bb",
+  "tuning_seeds": [
+    900,
+    901
+  ],
+  "main_seeds": [
+    42,
+    43,
+    44
+  ],
+  "selected_eta": 60,
+  "training_array": "65212220",
+  "tuning_array": "65212127",
   "mc_groups_per_run": 100000,
-  "sha256": {
+  "files": {
     "results/worst_of_n/figures/baseline_budgets.csv": "c0496b1e3f42e9fae1adf3163ebb4444e332703404b8833f50ba387b19676aa2",
     "results/worst_of_n/figures/baseline_budgets.pdf": "ec5a6a93e83482b853e173ed9b518cb39aa5010513d3c90ea95f10aff0b495fb",
     "results/worst_of_n/figures/baseline_budgets.png": "f1bd0fa72dff2eb383d3e7639da388da27954abbff00d9cfaea17981989130a9",
     "results/worst_of_n/figures/baseline_cdf.csv": "c68b660f28a7cc84f64465cdbf0dea629c4bc05c347029d9e15ca2acaf90c3d0",
     "results/worst_of_n/figures/baseline_cdf.pdf": "4f187653afdfe1d646823e8c681fa69e86154e44e056193e9a9ce8c3207e8d02",
     "results/worst_of_n/figures/baseline_cdf.png": "e3160f4bc55c6ce640750d6645d4716f50d78ea3a426a2954f44652147862932",
+    "results/worst_of_n/figures/reward_cdf.csv": "bc8f6f18fba45e161073f73b1aca2135503bea840947db061ccb5cf77e5f2baf",
+    "results/worst_of_n/figures/reward_cdf.pdf": "f5d0a510395ada53b19001d8aa07d34ff4214b47b5523f03abda6cd381ead974",
+    "results/worst_of_n/figures/reward_cdf.png": "e4f72cf9958059cf296d7d9be625e5dbb1b64e626d497f9a13129149d78ea0ce",
+    "results/worst_of_n/figures/screening_budgets.csv": "20a977909d4574dcda75e2ddfd44732b1919944eee1dcc67317f2ad20e0feed0",
+    "results/worst_of_n/figures/screening_budgets.pdf": "0b78d35aafd839378a6a69bd12d0c6ae5e44724242e5a6c43b38a2822b0ac303",
+    "results/worst_of_n/figures/screening_budgets.png": "53e85a33a815a464cb95608e2f544e1ebf8a1ae6c1a09ad43db634bd08533b14",
+    "results/worst_of_n/figures/training_curves.csv": "72d696d01df8488aed1d8082541848c14d64c5d18b747ca71ab6b70c03f6bb4a",
+    "results/worst_of_n/figures/training_curves.pdf": "1cc91f68e40db4bea32db631c025546cb5bfa2d8003e2e0bccdd417e92aad4eb",
+    "results/worst_of_n/figures/training_curves.png": "4855dec9fcb8e4f6e56b8a070d6c9c46fad7180ebd325688c999116755fee854",
+    "results/worst_of_n/main.sbatch": "f3a87837df83f99582ddd4fd54c97efeeb912d556aee4a61c01adc9331db8b72",
+    "results/worst_of_n/tables/average_ranks.csv": "f95d59df551c9d0572355e3eef7fd441b6a97a01e80a9c4cba40ac4b76e5eec5",
     "results/worst_of_n/tables/baseline_cross_objective.csv": "6438d2de97637557a9a722e62fd655f5834edb88addfe00ef0ca4a71b72e9902",
     "results/worst_of_n/tables/baseline_cross_objective.tex": "a82391a4b7def8e439b559739546e1cfc8cd523bce429a5eca737797d44565d8",
     "results/worst_of_n/tables/baseline_metrics.csv": "4b454c386653d523124ef8d93e2d59df5a81f0c0e6f3a02ca813cec731fb5c01",
-    "results/worst_of_n/tables/baseline_primary.tex": "8965aa652a08d7a13474af6f46be13df79f20e01f8f50e04fe09a03fe09e28e2"
+    "results/worst_of_n/tables/baseline_primary.tex": "8965aa652a08d7a13474af6f46be13df79f20e01f8f50e04fe09a03fe09e28e2",
+    "results/worst_of_n/tables/cross_objective.csv": "33a8cb1293932a7a2bf89cd65f1e8c5e808f26e90e9089090fe44272aa45b2b6",
+    "results/worst_of_n/tables/cross_objective.tex": "d0950bd9ef8331827bd886ddeed212df09558c0c6ce2ffd19eba44e1178da365",
+    "results/worst_of_n/tables/primary.csv": "384bfa917b50eebcfdd86b2509f1ceabe640f094f95982e7dbd4f548ca9c570b",
+    "results/worst_of_n/tables/primary.tex": "5592ebeea2d58dc7de4b0bca17e959a02dc5961966ab5f9d18b17251f0d6f314",
+    "results/worst_of_n/tables/raw_evaluation.csv": "038697c1cf9a1ee518d9459a9d6ba8696d1cf31c5865f239fcdafd0b5cf57abc",
+    "results/worst_of_n/tune.sbatch": "512c518be480b6480c253343d84c892358074f44c7f59503aca827f169e63765",
+    "results/worst_of_n/tuning.json": "c1a5de4feade435a50cc9b984eac7b4f30f642aa76abfb67a6bc463d2e63dbeb"
   }
 }

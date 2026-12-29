@@ -1,0 +1,5 @@
+method,worst10,mean,best10
+base,3.8333333333333335,4.0,3.5
+best_of_n,3.1666666666666665,2.0,1.0
+mean_activity,1.0,1.0,2.0
+worst_of_n,2.0,3.0,3.5

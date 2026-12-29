@@ -29,6 +29,7 @@ __all__ = [
     "sample_reference_indices",
     "mean_reward",
     "best_of_n_reward",
+    "worst_of_n_reward",
     "preference_best_of_n_reward",
     "scalarized_reward",
     "hypervolume_2d",
@@ -150,6 +151,31 @@ def best_of_n_reward(
     return improvement.mean(dim=-1)                          # [B]
 
 
+def worst_of_n_reward(
+    activity: torch.Tensor,
+    N: int = 10,
+    M: int = 32,
+    generator: torch.Generator | None = None,
+    reference_activity: torch.Tensor | None = None,
+) -> torch.Tensor:
+    """Expected change in the minimum from adding each candidate to N-1 draws."""
+    if N < 1:
+        raise ValueError(f"N must be >= 1, got {N}")
+    if N == 1:
+        return mean_reward(activity)
+    B = activity.shape[0]
+    if reference_activity is None:
+        pool, exclude = activity, True
+    else:
+        pool, exclude = reference_activity, False
+    ref_idx = sample_reference_indices(
+        B, M, N - 1, exclude_self=exclude, pool_size=pool.shape[0],
+        device=activity.device, generator=generator,
+    )
+    ref_min = pool[ref_idx].min(dim=-1).values
+    return (activity[:, None] - ref_min).clamp(max=0).mean(dim=-1)
+
+
 # --------------------------------------------------------------------------
 # 6.3  Scalarised multi-objective
 # --------------------------------------------------------------------------
@@ -259,6 +285,7 @@ OBJECTIVES = (
     "mean_activity",
     "mean_expression",
     "best_of_n",
+    "worst_of_n",
     "scalarized",
     "hypervolume",
     "preference_best_of_n",
@@ -368,6 +395,12 @@ def marginal_reward(
         return mean_reward(expression)
     if objective == "best_of_n":
         return best_of_n_reward(
+            activity, N=N, M=M, generator=generator,
+            reference_activity=(None if reference_rewards is None
+                                else reference_rewards[:, 0]),
+        )
+    if objective == "worst_of_n":
+        return worst_of_n_reward(
             activity, N=N, M=M, generator=generator,
             reference_activity=(None if reference_rewards is None
                                 else reference_rewards[:, 0]),

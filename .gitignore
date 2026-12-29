@@ -37,3 +37,6 @@ slurm_logs/
 results/cross_enzyme/rewards/
 results/cross_enzyme/*_distribution.csv
 .tasks/
+
+results/worst_of_n/slurm/
+results/h_*/
