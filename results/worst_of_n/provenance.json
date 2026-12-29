@@ -1,0 +1,18 @@
+{
+  "scope": "Frozen Phase 4 baseline evaluation",
+  "source_commit": "48686f45f75ae10a3cf4bfec1c19c4a3df00cd8e",
+  "mc_seed": 814,
+  "mc_groups_per_run": 100000,
+  "sha256": {
+    "results/worst_of_n/figures/baseline_budgets.csv": "c0496b1e3f42e9fae1adf3163ebb4444e332703404b8833f50ba387b19676aa2",
+    "results/worst_of_n/figures/baseline_budgets.pdf": "ec5a6a93e83482b853e173ed9b518cb39aa5010513d3c90ea95f10aff0b495fb",
+    "results/worst_of_n/figures/baseline_budgets.png": "f1bd0fa72dff2eb383d3e7639da388da27954abbff00d9cfaea17981989130a9",
+    "results/worst_of_n/figures/baseline_cdf.csv": "c68b660f28a7cc84f64465cdbf0dea629c4bc05c347029d9e15ca2acaf90c3d0",
+    "results/worst_of_n/figures/baseline_cdf.pdf": "4f187653afdfe1d646823e8c681fa69e86154e44e056193e9a9ce8c3207e8d02",
+    "results/worst_of_n/figures/baseline_cdf.png": "e3160f4bc55c6ce640750d6645d4716f50d78ea3a426a2954f44652147862932",
+    "results/worst_of_n/tables/baseline_cross_objective.csv": "6438d2de97637557a9a722e62fd655f5834edb88addfe00ef0ca4a71b72e9902",
+    "results/worst_of_n/tables/baseline_cross_objective.tex": "a82391a4b7def8e439b559739546e1cfc8cd523bce429a5eca737797d44565d8",
+    "results/worst_of_n/tables/baseline_metrics.csv": "4b454c386653d523124ef8d93e2d59df5a81f0c0e6f3a02ca813cec731fb5c01",
+    "results/worst_of_n/tables/baseline_primary.tex": "8965aa652a08d7a13474af6f46be13df79f20e01f8f50e04fe09a03fe09e28e2"
+  }
+}
